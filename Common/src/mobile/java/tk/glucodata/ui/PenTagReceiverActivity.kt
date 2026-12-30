@@ -10,8 +10,8 @@ import android.os.Looper
 import tk.glucodata.InsulinPenManager
 import tk.glucodata.Log
 import tk.glucodata.MainActivity
-import tk.glucodata.NovoPen.PenUnattendedImportPolicy
 import tk.glucodata.NovoPen.Scan
+import tk.glucodata.NovoPenAccess
 
 /**
  * Receives an insulin-pen tap while the app is not in front. The system starts this
@@ -44,7 +44,7 @@ class PenTagReceiverActivity : Activity() {
             finish()
             return
         }
-        if (!PenUnattendedImportPolicy.isPenTag(tag.techList) || MainActivity.isInForeground()) {
+        if (!NovoPenAccess.isPenTag(tag.techList) || MainActivity.isInForeground()) {
             // Not a pen, or the app is up and its reader mode is the right home for the
             // tag: hand it on as the system would have, and get out of the way.
             forwardToMainActivity(intent)

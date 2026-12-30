@@ -39,7 +39,6 @@ import static tk.glucodata.Floating.setfloatglucose;
 import static tk.glucodata.Floating.shoulduseadb;
 import static tk.glucodata.GlucoseCurve.STEPBACK;
 import static tk.glucodata.Log.doLog;
-import static tk.glucodata.Log.showbytes;
 import static tk.glucodata.Natives.getInvertColors;
 import static tk.glucodata.Natives.hasNeedScan;
 import static tk.glucodata.Natives.setShownintro;
@@ -96,6 +95,7 @@ import kotlinx.coroutines.flow.StateFlow;
 import kotlinx.coroutines.flow.StateFlowKt;
 
 import java.util.ArrayDeque;
+import java.util.Arrays;
 import java.util.Deque;
 import java.util.List;
 
@@ -893,10 +893,6 @@ public class MainActivity extends AppCompatActivity implements NfcAdapter.Reader
      */
     private long nextpentime = 0L;
 
-    private static boolean isPenTag(String[] techs) {
-        return techs != null && techs.length > 0 && "android.nfc.tech.IsoDep".equals(techs[0]);
-    }
-
     private synchronized void startnfc(Tag tag, boolean fromReader, Runnable setup) {
         if (curve == null || (fromReader && !nfcResumed)) return;
         // Ottai debug ISO15693 dump (read-only): consumes the tap only when the
@@ -911,16 +907,14 @@ public class MainActivity extends AppCompatActivity implements NfcAdapter.Reader
             return;
         }
         var techs = tag.getTechList();
-        final boolean pen = !isWearable && isPenTag(techs);
-        if (!pen && !LibreNfc.accepts(tag, isLibreScanStepActive(setup), LibreNfc.globalEnabled(this))) return;
+        final var pen = !isWearable && NovoPenAccess.isPenTag(techs) ? NovoPenAccess.get() : null;
         long nu = System.currentTimeMillis();
-        if (pen) {
-            if (nu < nextpentime)
-                return;
+        if (pen != null) {
+            if (!pen.isEnabled() || nu < nextpentime) return;
             nextpentime = nu + 1000;
         } else {
-            if (nu < nexttime)
-                return;
+            if (!LibreNfc.accepts(tag, isLibreScanStepActive(setup), LibreNfc.globalEnabled(this))) return;
+            if (nu < nexttime) return;
             nexttime = nu + 1000 * 5;
         }
 
@@ -938,56 +932,19 @@ public class MainActivity extends AppCompatActivity implements NfcAdapter.Reader
         }
 
         );
-        String all = "onTagDiscovered: ";
-
-        if (techs != null) {
-            for (var t : techs) {
-                all += t;
-                all += " ";
+        if (doLog) Log.i(LOG_ID, "onTagDiscovered: " + Arrays.toString(techs));
+        if (pen != null) {
+            // Reader mode runs off the UI thread, but a forwarded TECH_DISCOVERED
+            // intent arrives on it. A pen read can take several seconds.
+            if (Thread.currentThread() == Looper.getMainLooper().getThread()) {
+                new Thread(() -> pen.onTag(this, tag), "NovoPen").start();
+            } else {
+                pen.onTag(this, tag);
             }
-            {
-                if (doLog) {
-                    Log.i(LOG_ID, all);
-                }
-                ;
-            }
-            ;
-
-            if (!isWearable) {
-                if (techs.length > 0) {
-                    switch (techs[0]) {
-                        case "android.nfc.tech.IsoDep": {
-                            if (doLog) {
-                                showbytes("tag", tag.getId());
-                            }
-                            ;
-                        }
-                            // Reader mode delivers off the main thread; a TECH_DISCOVERED
-                            // intent (the background receiver handing a pen on) arrives on
-                            // it, and a pen read is seconds of I/O — same split as below.
-                            if (Thread.currentThread().equals(Looper.getMainLooper().getThread())) {
-                                new Thread(() -> {
-                                    var scan = NovoPenAccess.get();
-                                    if (scan != null) scan.onTag(this, tag); }).start();
-                            } else {
-                                var scan = NovoPenAccess.get();
-                                if (scan != null) scan.onTag(this, tag);
-                            }
-                            // A full pen read takes seconds. Taps that arrived while it
-                            // was running are queued on this monitor and would each start
-                            // another read of the same pen, so re-arm the guard from now.
-                            nextpentime = System.currentTimeMillis() + 1000;
-                            return;
-                    }
-                }
-            }
-        } else {
-            if (doLog) {
-                Log.i(LOG_ID, all);
-            }
-            ;
+            // Ignore callbacks queued on this monitor during a reader-mode scan.
+            nextpentime = System.currentTimeMillis() + 1000;
+            return;
         }
-        ;
         if (!fromReader) scanningIntent = true;
         Runnable read = () -> {
             boolean success = false;

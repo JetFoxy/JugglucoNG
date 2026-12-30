@@ -5,6 +5,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import tk.glucodata.NovoPen.PenUnattendedImportPolicy.Plan
+import tk.glucodata.NovoPenAccess
 
 /**
  * A pen read with the app in the background has no sheet to untick a dose on, so the
@@ -65,10 +66,10 @@ class PenUnattendedImportPolicyTests {
 
     @Test
     fun onlyAnIsoDepTagIsAPen() {
-        assertTrue(PenUnattendedImportPolicy.isPenTag(arrayOf("android.nfc.tech.IsoDep", "android.nfc.tech.NfcA")))
-        assertTrue(PenUnattendedImportPolicy.isPenTag(arrayOf("android.nfc.tech.NfcA", "android.nfc.tech.IsoDep")))
-        assertFalse("a Libre sensor", PenUnattendedImportPolicy.isPenTag(arrayOf("android.nfc.tech.NfcV", "android.nfc.tech.NdefFormatable")))
-        assertFalse(PenUnattendedImportPolicy.isPenTag(emptyArray()))
-        assertFalse(PenUnattendedImportPolicy.isPenTag(null))
+        assertTrue(NovoPenAccess.isPenTag(arrayOf("android.nfc.tech.IsoDep", "android.nfc.tech.NfcA")))
+        assertTrue(NovoPenAccess.isPenTag(arrayOf("android.nfc.tech.NfcA", "android.nfc.tech.IsoDep")))
+        assertFalse("a Libre sensor", NovoPenAccess.isPenTag(arrayOf("android.nfc.tech.NfcV", "android.nfc.tech.NdefFormatable")))
+        assertFalse(NovoPenAccess.isPenTag(emptyArray()))
+        assertFalse(NovoPenAccess.isPenTag(null))
     }
 }
