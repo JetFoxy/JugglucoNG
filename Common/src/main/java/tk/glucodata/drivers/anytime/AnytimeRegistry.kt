@@ -31,6 +31,8 @@ package tk.glucodata.drivers.anytime
 
 import android.content.Context
 import android.content.SharedPreferences
+import android.util.Base64
+import java.util.BitSet
 import kotlin.math.roundToInt
 import tk.glucodata.Log
 import tk.glucodata.Natives
@@ -267,6 +269,37 @@ object AnytimeRegistry {
         val editor = prefs(c).edit()
         if (encoded.isNullOrBlank()) editor.remove(AnytimeConstants.PREF_CT3_NATIVE_STATE_PREFIX + id)
         else editor.putString(AnytimeConstants.PREF_CT3_NATIVE_STATE_PREFIX + id, encoded)
+        editor.apply()
+    }
+
+    /** Scheduling only. An anchor mismatch or unreadable cache just restarts the repair sweep. */
+    internal fun loadCt3RepairHint(c: Context, id: String, startMs: Long): Set<Int> {
+        val saved = prefs(c).getString(AnytimeConstants.PREF_CT3_REPAIR_HINT_PREFIX + id, null) ?: return emptySet()
+        if (startMs <= 0L || !saved.startsWith("$startMs:") || saved.length > 11_000) return emptySet()
+        val bits = try {
+            BitSet.valueOf(Base64.decode(saved.substringAfter(':'), Base64.NO_WRAP))
+        } catch (_: IllegalArgumentException) {
+            return emptySet()
+        }
+        if (bits.length() > 0x10000) return emptySet()
+        return buildSet {
+            var record = bits.nextSetBit(0)
+            while (record >= 0) {
+                add(record)
+                record = bits.nextSetBit(record + 1)
+            }
+        }
+    }
+
+    internal fun saveCt3RepairHint(c: Context, id: String, startMs: Long, tried: Set<Int>) {
+        val key = AnytimeConstants.PREF_CT3_REPAIR_HINT_PREFIX + id
+        val editor = prefs(c).edit()
+        if (startMs <= 0L || tried.isEmpty()) editor.remove(key) else {
+            // CT3 wire IDs are 16-bit. Even a whole session costs at most 8 KiB before encoding.
+            val bits = BitSet()
+            for (record in tried) if (record in 0..0xffff) bits.set(record)
+            editor.putString(key, "$startMs:" + Base64.encodeToString(bits.toByteArray(), Base64.NO_WRAP))
+        }
         editor.apply()
     }
 
@@ -778,6 +811,7 @@ object AnytimeRegistry {
             remove(AnytimeConstants.PREF_CALIBRATOR_FILTERED_PREV_PREFIX + sensorId)
             remove(AnytimeConstants.PREF_CALIBRATOR_LAST_ID_PREFIX + sensorId)
             remove(AnytimeConstants.PREF_CT3_NATIVE_STATE_PREFIX + sensorId)
+            remove(AnytimeConstants.PREF_CT3_REPAIR_HINT_PREFIX + sensorId)
             remove(AnytimeConstants.PREF_CT3_PROVISIONAL_PREFIX + sensorId)
             remove(AnytimeConstants.PREF_CT3_STOCK_PREFIX + sensorId)
             remove(AnytimeConstants.PREF_CT5_CIPHER_KEY_PREFIX + sensorId)

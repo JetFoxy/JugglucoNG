@@ -680,6 +680,10 @@ class AnytimeBleManager(
         }
         restoredGlucoseState = lastGlucoseId >= 0 || rawHistory.isNotEmpty()
         if (!restoredGlucoseState) forgetCt3Requests()
+        else if (AnytimeAlgorithm.isCt3Family(familyEntry) && ct3Requested.isEmpty() && ct3NotDelivered.isEmpty()) {
+            ct3Tried.clear()
+            ct3Tried += AnytimeRegistry.loadCt3RepairHint(context, id, sensorStartAtMs)
+        }
         freshPostLiveBackfillStarted = false
         freshOlderBackfillStarted = false
         pendingFreshOlderBackfillStartId = -1
@@ -1345,10 +1349,20 @@ class AnytimeBleManager(
      * counts across connections until every missing record had one, then a new round starts.
      */
     private fun ct3PullStart(missing: List<Int>): Int {
-        if (missing.all { it in ct3Requested || it in ct3Tried }) ct3Tried.clear()
+        if (ct3Tried.isNotEmpty() && missing.all { it in ct3Requested || it in ct3Tried }) {
+            ct3Tried.clear()
+            saveCt3RepairHint()
+        }
         val open = missing.filter { it !in ct3Requested && it !in ct3Tried }
         val all = missing.toHashSet()
         return open.firstOrNull { it - 1 !in all } ?: open.firstOrNull() ?: missing.first()
+    }
+
+    /** Save completed attempts, never an in-flight range. Never restore this into release evidence. */
+    private fun saveCt3RepairHint() {
+        val ctx = Applic.app ?: return
+        val id = SerialNumber ?: return
+        AnytimeRegistry.saveCt3RepairHint(ctx, id, sensorStartAtMs, ct3Tried + ct3NotDelivered)
     }
 
     /** Another session counts its records from 0 again. */
@@ -1356,6 +1370,7 @@ class AnytimeBleManager(
         ct3Requested.clear()
         ct3NotDelivered.clear()
         ct3Tried.clear()
+        if (AnytimeAlgorithm.isCt3Family(familyEntry)) saveCt3RepairHint()
     }
 
     private fun missingRawHistoryIds(lastId: Int): List<Int> = synchronized(rawAlgorithmWindow) {
@@ -2755,6 +2770,8 @@ class AnytimeBleManager(
 
     /** A new GATT session has proved nothing yet, including that it can carry data. */
     private fun beginGattSession() {
+        // One timeout only disables batched CT3 requests for the link that timed out.
+        if (AnytimeAlgorithm.isCt3Family(familyEntry)) legacySeriesHistorySupported = true
         ct3MissingAtLastPull = emptyList()
         ct3Tried += ct3NotDelivered
         ct3Requested.clear()
@@ -4620,7 +4637,7 @@ class AnytimeBleManager(
     private fun redoProvisionalCt3History(pullEnded: Boolean = false) {
         val ct3Qr = qr?.takeIf { AnytimeAlgorithm.usesCt3Port(it, familyEntry) } ?: return
         val missing = missingRawHistoryIds(lastGlucoseId)
-        if (pullEnded) ct3NotDelivered += missing.filter { it in ct3Requested }
+        if (pullEnded && ct3NotDelivered.addAll(missing.filter { it in ct3Requested })) saveCt3RepairHint()
         val (pending, held) = synchronized(ct3ProvisionalHistory) { ct3ProvisionalHistory.toMap() to ct3HeldBack.toSet() }
         if (pending.isEmpty()) return
         val firstMissing = firstMissingRawHistoryIdThrough(pending.keys.max()) ?: Int.MAX_VALUE
@@ -5115,6 +5132,9 @@ class AnytimeBleManager(
         if (sensorStartAtMs <= 0L || driftMs > intervalMs * 2L) {
             sensorStartAtMs = anchoredStartMs
             sensorstartmsec = anchoredStartMs
+            // The same raw series can refine its estimated start. A true ID rollback has
+            // already cleared the sweep, so carry the hint only for this continuing series.
+            if (ct3Tried.isNotEmpty() || ct3NotDelivered.isNotEmpty()) saveCt3RepairHint()
             if (warmupStartedAtMs == 0L || kotlin.math.abs(warmupStartedAtMs - anchoredStartMs) > intervalMs * 2L) {
                 warmupStartedAtMs = anchoredStartMs
             }

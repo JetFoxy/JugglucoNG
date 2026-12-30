@@ -819,9 +819,9 @@ Implemented:
   Only records that a sent request covered count as asked for, and nothing is assumed about the
   others. A request covers up to 15, so within these limits one connection asks for about 60 records
   of a gap that stays empty. The next one goes on behind them, and once all were asked for it starts
-  over (2026-12-30; before, each one asked for the same records again). This is not kept across an
-  app restart. If the sensor does not answer at all, a connection gets only a few records further:
-  after the first timeout they are requested one at a time. Before a reading is used, its own
+  over. After an app restart the same sensor session resumes behind completed attempts; an unfinished
+  request is not counted. A nonresponding sensor is asked for single records after a batch times out.
+  On the next connection it gets another batch probe before falling back to singles. Before a reading is used, its own
   connection must have asked for all of the gap, so if more than about 60 records never arrive, the
   readings after them can stay held.
   If they never arrive, what they held can't be guessed: a dip in the gap may leave no trace in the

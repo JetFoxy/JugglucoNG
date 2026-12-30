@@ -609,12 +609,27 @@ class AnytimeCt3MissingRecordsTests {
         assertEquals("one at a time after the first timeout", listOf(600, 615, 616), starts(700..704).distinct())
         reconnected()
         val second = starts(705..709)
-        assertEquals(listOf(617, 618, 619, 620), second.distinct())
-        assertEquals("the limit", 8, second.size)
-        assertFalse(knows(623))
-        reconnected()
-        assertEquals(listOf(621, 622, 623), starts(710..714).distinct().take(3))
-        assertTrue(knows(623))
+        assertEquals("probe the next untried block on a fresh link", 617, second.first())
+        assertTrue("623 was recovered in that block", knows(623))
+        assertTrue("bounded retries", second.size <= 10)
+    }
+
+    @Test
+    fun afterProcessRestartRepairResumesButPriorRequestsCannotReleaseLive() {
+        followed(599)
+        val first = requests(700..704)
+        val next = (600..699).first { id -> first.none { id in it } }
+        assertTrue(next > 600)
+        assertTrue("checkpoint matches this transmitter session", 600 in AnytimeRegistry.loadCt3RepairHint(Applic.app, ID, field("sensorStartAtMs").getLong(manager)))
+        stop()
+        start()
+        assertTrue("only the scheduler recovered the checkpoint", 600 in (field("ct3Tried").get(manager) as Set<*>))
+        events.clear()
+        rows.clear()
+        val second = requests(705..705)
+        assertEquals("past settled requests, not back to 600", next, second.first().first)
+        assertEquals(705, heldLiveId())
+        assertNothingShown("previous process is not evidence on this connection")
     }
 
     /** What did not arrive once may still do so later. */
@@ -667,7 +682,11 @@ class AnytimeCt3MissingRecordsTests {
         requests(700..704)
         reconnected()
         requests(705..705)
+        val oldStart = field("sensorStartAtMs").getLong(manager)
+        assertTrue("real, settled scheduling progress", AnytimeRegistry.loadCt3RepairHint(Applic.app, ID, oldStart).isNotEmpty())
+        assertTrue("same transmitter, different session", AnytimeRegistry.loadCt3RepairHint(Applic.app, ID, oldStart + RECORD_MS).isEmpty())
         live(5)
+        assertTrue("a rollback removes the old session's checkpoint", AnytimeRegistry.loadCt3RepairHint(Applic.app, ID, oldStart).isEmpty())
         for (name in listOf("ct3Tried", "ct3Requested", "ct3NotDelivered")) {
             assertEquals(name, emptySet<Int>(), field(name).get(manager))
         }

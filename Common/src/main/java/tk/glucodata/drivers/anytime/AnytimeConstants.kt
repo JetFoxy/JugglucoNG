@@ -713,6 +713,7 @@ object AnytimeConstants {
     const val PREF_CALIBRATOR_FILTERED_PREV_PREFIX = "anytime_calib_filtered_"
     const val PREF_CALIBRATOR_LAST_ID_PREFIX = "anytime_calib_last_id_"
     const val PREF_CT3_NATIVE_STATE_PREFIX = "anytime_ct3_native_state_"
+    const val PREF_CT3_REPAIR_HINT_PREFIX = "anytime_ct3_repair_hint_"
     const val PREF_CT3_PROVISIONAL_PREFIX = "anytime_ct3_provisional_"
     const val PREF_CT3_STOCK_PREFIX = "anytime_ct3_stock_"
     const val PREF_TEMPERATURE_HISTORY_PREFIX = "anytime_temp_history_"
