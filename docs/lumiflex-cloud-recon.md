@@ -365,3 +365,14 @@ the next overlapping poll. Expired alarm wakes reconcile and retire the native m
 deleting history. A selected historical non-Lumiflex sensor with native backing is preserved
 even when it has no active callback. Otherwise cleanup selects another available source or
 clears the selection.
+
+## 15. Live follower payload check (2026-12-30)
+
+A follower-account check against the official app showed provider history arriving through
+`getCgmRecordsByPageInfo?userId=<provider>` and a populated `ShareUserInfo.userTrend` row, but
+`userTrend.bloodGlucose`, `sensorId`, `status`, `historyStatus` and `calTemp` were all `null`.
+The trend request must carry the full `UserTrendInfo` field set (the official client posts a
+`HashMap<String, Object>` rather than only the `TrendInfo` subset); the server echoes exactly the
+keys supplied. JNG now sends `bloodGlucose`, the server-side `sensorId`, `status`, `historyStatus`
+and `calTemp` alongside the trend fields, and the uploader passes the confirmed server `sensorId`
+into the trend record instead of the local serial.

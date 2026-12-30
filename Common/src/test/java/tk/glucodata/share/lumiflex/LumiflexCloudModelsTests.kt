@@ -84,6 +84,8 @@ class LumiflexCloudModelsTests {
         assertEquals(-4, falling.trendValue)
         assertEquals("t-" + record.frontRecordId(), LumiflexTrend.fromRecord(record).trendId)
         assertEquals(time, rising.timeMs)
+        assertEquals(112, rising.mgdl)
+        assertEquals("SID1", rising.sensorId)
     }
 
     @Test

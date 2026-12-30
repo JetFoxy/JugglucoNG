@@ -55,7 +55,10 @@ class LumiflexCloudClientTests {
                 decrypt = { LumiflexCloudCrypto.decryptEnvelope(it, keys.second) },
             )
             val time = java.time.Instant.parse("2026-11-29T16:47:00Z").toEpochMilli()
-            val trend = LumiflexTrend(trendId = "trend-1", timeMs = time, trend = 2, trendValue = 2)
+            val trend = LumiflexTrend(
+                trendId = "trend-1", timeMs = time, trend = 2, trendValue = 2,
+                mgdl = 112, sensorId = "SID1",
+            )
             assertEquals(LumiflexCloudClient.SyncResult.Ok, client.saveTrend("tok", "u1", trend))
             val (url, body) = posts.single()
             assertTrue(url.endsWith("/userTrend/saveOrUpdateUserTrend"))
@@ -68,6 +71,11 @@ class LumiflexCloudClientTests {
             assertEquals("2026-11-29 16:47:00", json.getString("appTime"))
             assertEquals("UTC", json.getString("appTimeZone"))
             assertEquals("0", json.getString("dstOffset"))
+            assertEquals(112, json.getInt("bloodGlucose"))
+            assertEquals("SID1", json.getString("sensorId"))
+            assertEquals(0, json.getInt("status"))
+            assertEquals(0, json.getInt("historyStatus"))
+            assertEquals(0, json.getInt("calTemp"))
         } finally { java.util.TimeZone.setDefault(original) }
     }
 

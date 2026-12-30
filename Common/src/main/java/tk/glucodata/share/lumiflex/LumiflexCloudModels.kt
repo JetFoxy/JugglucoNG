@@ -80,6 +80,8 @@ data class LumiflexTrend(
     val timeMs: Long,
     val trend: Int,
     val trendValue: Int,
+    val mgdl: Int = 0,
+    val sensorId: String = "",
 ) {
     companion object {
         internal fun fromRecord(record: CgmRecord): LumiflexTrend {
@@ -93,7 +95,10 @@ data class LumiflexTrend(
                 rate > -3f -> -2
                 else -> -3
             }
-            return LumiflexTrend("t-" + record.frontRecordId(), record.timeMs, trend, record.trend)
+            return LumiflexTrend(
+                "t-" + record.frontRecordId(), record.timeMs, trend, record.trend,
+                record.mgdl, record.sensorId,
+            )
         }
     }
 }
