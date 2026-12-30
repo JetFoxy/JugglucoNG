@@ -341,6 +341,11 @@ settings row with a sheet behind it:
   Group related rows with `CardPosition` and a 2dp gap.
 - **Card** — status: where things stand, and the thing to do about it. Title first, actions
   at the bottom. A card holding one line of text is a row in costume; use a caption.
+- **Status banner** — System check and App updates share `StatusBanner`. Keep the title and
+  explanation on one leading edge, with the illustration behind them. Put progress below
+  the explanation. Use one primary action when the user can act, with a quieter text action
+  for alternatives. Let the buttons stack to keep the full labels readable. Show a close
+  button only when the prompt can be dismissed independently of the task.
 - **Control card** — one setting whose control doesn't fit a row's trailing slot: a slider,
   a `ConnectedButtonGroup`, or a switch that reveals one. Not the same as a
   `SettingsSwitchItem` (one setting, one trailing switch) or a `MasterSwitchCard` (the whole

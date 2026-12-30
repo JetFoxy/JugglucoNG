@@ -2632,7 +2632,7 @@
     <string name="app_updates_verifying_title">Verificando o download</string>
     <string name="app_updates_verifying_body">Conferindo a assinatura e a versão antes de instalar.</string>
     <string name="app_updates_ready_title">%1$s pronta para instalar</string>
-    <string name="app_updates_ready_body">O Android pedirá sua confirmação. O Glucy fecha e abre novamente; as conexões com os sensores são retomadas sozinhas.</string>
+    <string name="app_updates_ready_body">O Android pedirá sua confirmação</string>
     <string name="app_updates_up_to_date_title">Você está na versão mais recente</string>
     <string name="app_updates_last_checked">Última verificação %1$s</string>
     <string name="app_updates_never_checked">nunca</string>

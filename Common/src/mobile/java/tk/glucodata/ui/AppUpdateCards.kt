@@ -2,14 +2,13 @@
 
 package tk.glucodata.ui
 
-import androidx.compose.material3.LinearWavyProgressIndicator
-import tk.glucodata.ui.components.IconButtonTooltip
-import androidx.compose.material3.IconButtonDefaults
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.provider.Settings
+import android.text.BidiFormatter
+import android.text.TextDirectionHeuristics
 import android.text.format.Formatter
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -28,7 +27,6 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.FlowRowScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -39,6 +37,8 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -53,23 +53,25 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import tk.glucodata.ui.components.IconTile
 import tk.glucodata.R
+import tk.glucodata.ui.components.BannerAction
 import tk.glucodata.ui.components.CardPosition
+import tk.glucodata.ui.components.IconButtonTooltip
+import tk.glucodata.ui.components.IconTile
 import tk.glucodata.ui.components.SettingsItem
+import tk.glucodata.ui.components.StatusBanner
+import tk.glucodata.ui.symbols.Symbols
 import tk.glucodata.update.AppUpdateController
 import tk.glucodata.update.AppUpdateUiState
 import tk.glucodata.update.UpdateEligibility
 import tk.glucodata.update.UpdateError
 import tk.glucodata.update.UpdateStage
-import tk.glucodata.ui.symbols.Symbols
-import tk.glucodata.ui.util.rememberAdaptiveWindowMetrics
 
 /**
  * True when [DashboardAppUpdateBanner] would draw something.
@@ -202,28 +204,25 @@ internal fun AppUpdateStatusCard(
     val update = state.available
     val requestInstallPermission = rememberInstallPermissionRequest()
 
+    val colors = MaterialTheme.colorScheme
     if (state.error == UpdateError.INSTALL_PERMISSION) {
-        AppUpdateCard(
+        StatusBanner(
             modifier = modifier,
-            accent = MaterialTheme.colorScheme.error,
+            accent = colors.error,
+            container = colors.errorContainer,
             title = stringResource(R.string.app_updates_permission_title),
             body = stringResource(R.string.app_updates_permission_body),
             icon = Symbols.SecurityFilled,
-            elevated = true
-        ) {
-            AppUpdateFilledAction(
-                label = stringResource(R.string.app_updates_permission_action),
-                accent = MaterialTheme.colorScheme.error,
-                onClick = requestInstallPermission
-            )
-        }
+            primary = BannerAction(stringResource(R.string.app_updates_permission_action), requestInstallPermission),
+        )
         return
     }
 
     when (state.stage) {
-        UpdateStage.DOWNLOADING -> AppUpdateCard(
+        UpdateStage.DOWNLOADING -> StatusBanner(
             modifier = modifier,
-            accent = MaterialTheme.colorScheme.primary,
+            accent = colors.primary,
+            container = colors.primaryContainer,
             title = stringResource(R.string.app_updates_downloading_title),
             body = stringResource(
                 R.string.app_updates_downloading_body,
@@ -231,110 +230,93 @@ internal fun AppUpdateStatusCard(
                 Formatter.formatShortFileSize(context, state.totalBytes)
             ),
             icon = Symbols.DownloadFilled,
-            content = {
+            progress = { color ->
                 LinearWavyProgressIndicator(
                     progress = { state.downloadFraction },
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = Modifier.fillMaxWidth(),
+                    color = color,
+                    trackColor = color.copy(alpha = 0.2f),
                 )
             },
-            actions = {
-                AppUpdateTextAction(
-                    label = stringResource(R.string.app_updates_action_cancel),
-                    onClick = { AppUpdateController.cancelDownload(context) }
-                )
-            }
+            secondary = BannerAction(stringResource(R.string.app_updates_action_cancel)) {
+                AppUpdateController.cancelDownload(context)
+            },
         )
 
-        UpdateStage.VERIFYING -> AppUpdateCard(
+        UpdateStage.VERIFYING -> StatusBanner(
             modifier = modifier,
-            accent = MaterialTheme.colorScheme.primary,
+            accent = colors.primary,
+            container = colors.primaryContainer,
             title = stringResource(R.string.app_updates_verifying_title),
             body = stringResource(R.string.app_updates_verifying_body),
             icon = Symbols.SecurityFilled,
-            content = { LinearWavyProgressIndicator(modifier = Modifier.fillMaxWidth()) }
+            progress = { color ->
+                LinearWavyProgressIndicator(
+                    modifier = Modifier.fillMaxWidth(),
+                    color = color,
+                    trackColor = color.copy(alpha = 0.2f),
+                )
+            },
         )
 
-        // Reached when the system prompt was dismissed or the install failed. The normal path
-        // goes from VERIFYING straight into that prompt without stopping here.
-        UpdateStage.READY_TO_INSTALL, UpdateStage.INSTALLING -> AppUpdateCard(
+        // The dashboard normally goes straight to the Android prompt after verification.
+        UpdateStage.READY_TO_INSTALL, UpdateStage.INSTALLING -> StatusBanner(
             modifier = modifier,
-            accent = MaterialTheme.colorScheme.primary,
-            title = stringResource(R.string.app_updates_ready_title, update?.versionName.orEmpty()),
+            accent = colors.primary,
+            container = colors.primaryContainer,
+            title = stringResource(R.string.app_updates_ready_title, update?.versionName.orEmpty().asUpdateMetadata()),
             body = state.error?.let { updateErrorText(it) }
                 ?: stringResource(R.string.app_updates_ready_body),
             icon = Symbols.SystemUpdateFilled,
-            elevated = true
-        ) {
-            AppUpdateTextAction(
-                label = stringResource(R.string.app_updates_action_discard),
-                onClick = { AppUpdateController.cancelDownload(context) }
-            )
-            AppUpdateFilledAction(
-                label = stringResource(R.string.app_updates_action_install),
-                accent = MaterialTheme.colorScheme.primary,
-                onClick = {
-                    if (UpdateEligibility.canRequestPackageInstalls(context)) {
-                        AppUpdateController.install(context)
-                    } else {
-                        requestInstallPermission()
-                    }
+            primary = BannerAction(stringResource(R.string.app_updates_action_install)) {
+                if (UpdateEligibility.canRequestPackageInstalls(context)) {
+                    AppUpdateController.install(context)
+                } else {
+                    requestInstallPermission()
                 }
-            )
-        }
+            },
+            secondary = BannerAction(stringResource(R.string.app_updates_action_discard)) {
+                AppUpdateController.cancelDownload(context)
+            },
+        )
 
         UpdateStage.IDLE -> when {
-            state.error != null -> AppUpdateCard(
+            state.error != null -> StatusBanner(
                 modifier = modifier,
-                accent = MaterialTheme.colorScheme.error,
+                accent = colors.error,
+                container = colors.errorContainer,
                 title = stringResource(R.string.app_updates_error_title),
                 body = updateErrorText(state.error),
                 icon = Symbols.Error,
                 onDismiss = onDismiss,
-                elevated = true
             )
 
             update != null -> {
                 val oneTap = host == AppUpdateCardHost.DASHBOARD
-                AppUpdateCard(
+                StatusBanner(
                     modifier = modifier,
-                    accent = MaterialTheme.colorScheme.tertiary,
+                    accent = colors.tertiary,
+                    container = colors.tertiaryContainer,
                     title = stringResource(R.string.app_updates_card_title),
-                    body = if (oneTap) {
-                        stringResource(
-                            R.string.app_updates_latest_value,
-                            update.versionName,
-                            Formatter.formatShortFileSize(context, update.artifact.sizeBytes)
-                        )
-                    } else {
-                        stringResource(
-                            R.string.app_updates_card_body,
-                            update.versionName,
-                            Formatter.formatShortFileSize(context, update.artifact.sizeBytes)
-                        )
-                    },
+                    body = stringResource(
+                        R.string.app_updates_latest_value,
+                        update.versionName,
+                        Formatter.formatShortFileSize(context, update.artifact.sizeBytes),
+                    ).asUpdateMetadata(),
                     icon = Symbols.DownloadFilled,
                     onDismiss = onDismiss,
-                    elevated = true
-                ) {
-                    if (onViewDetails != null) {
-                        AppUpdateTextAction(
-                            label = stringResource(R.string.app_updates_action_view),
-                            onClick = onViewDetails
+                    primary = BannerAction(
+                        stringResource(
+                            if (oneTap) R.string.app_updates_action_download_install
+                            else R.string.app_updates_action_download
                         )
-                    }
-                    AppUpdateFilledAction(
-                        label = if (oneTap) {
-                            downloadActionLabel()
-                        } else {
-                            stringResource(R.string.app_updates_action_download)
-                        },
-                        accent = MaterialTheme.colorScheme.tertiary,
-                        // From the dashboard, one press does the whole job — an "Install" button
-                        // in between would ask for the same decision twice. On the screen the
-                        // two steps stay separate; that is where a user manages the update.
-                        onClick = { AppUpdateController.startDownload(context, autoInstall = oneTap) }
-                    )
-                }
+                    ) {
+                        AppUpdateController.startDownload(context, autoInstall = oneTap)
+                    },
+                    secondary = onViewDetails?.let {
+                        BannerAction(stringResource(R.string.app_updates_action_view), it)
+                    },
+                )
             }
 
             else -> Unit
@@ -342,21 +324,12 @@ internal fun AppUpdateStatusCard(
     }
 }
 
-/**
- * "Download and install" is the honest label — it says where the tap ends. It is also around
- * 150 dp wide, which a narrow device or a large accessibility font turns into a wrapped or
- * clipped row, so those get the short form rather than a broken layout.
- */
+/** Keep version suffixes and file sizes in reading order in an RTL layout. */
 @Composable
-private fun downloadActionLabel(): String {
-    val widthDp = rememberAdaptiveWindowMetrics().widthDp
-    val fontScale = LocalDensity.current.fontScale
-    val roomy = widthDp >= 380 && fontScale <= 1.15f
-    return stringResource(
-        if (roomy) R.string.app_updates_action_download_install
-        else R.string.app_updates_action_download
-    )
-}
+private fun String.asUpdateMetadata(): String =
+    if (LocalLayoutDirection.current == LayoutDirection.Rtl) {
+        BidiFormatter.getInstance(true).unicodeWrap(this, TextDirectionHeuristics.LTR)
+    } else this
 
 /** Sends the user to grant "install unknown apps", and resumes the install when they come back. */
 @Composable
@@ -396,18 +369,7 @@ private fun Context.launchInstallPermission(launch: (Intent) -> Unit) {
     }
 }
 
-/**
- * The card shared by the dashboard banner and the App updates screen.
- *
- * Every metric here is copied from [tk.glucodata.ui.components.SettingsItem] on purpose —
- * 16 dp padding, a 40 dp/12 dp icon tile, a 12 dp gap — so the card's text column starts at
- * exactly the same x as the text in every settings row on the same screen. The first version
- * had the title next to the icon and the body under it, which put the two halves of one
- * sentence on two different left edges, neither of which matched the rows below.
- *
- * The only thing that deviates from a row is the corner radius: 20 dp, so it reads as a card
- * rather than another list item.
- */
+/** Legacy icon-tile layout still used by the rename and profile announcements. */
 @Composable
 internal fun AppUpdateCard(
     accent: Color,
@@ -417,7 +379,6 @@ internal fun AppUpdateCard(
     icon: ImageVector? = null,
     onDismiss: (() -> Unit)? = null,
     elevated: Boolean = false,
-    content: (@Composable () -> Unit)? = null,
     header: (@Composable () -> Unit)? = null,
     actions: (@Composable FlowRowScope.() -> Unit)? = null
 ) {
@@ -437,7 +398,7 @@ internal fun AppUpdateCard(
                 AppUpdateIconTile(icon = icon, color = accent)
                 Spacer(Modifier.width(12.dp))
             }
-            // One column: title, body, progress and buttons all hang off a single left edge.
+            // Keep the title, body and buttons on one leading edge.
             Column(modifier = Modifier.weight(1f)) {
                 if (header != null) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -468,11 +429,6 @@ internal fun AppUpdateCard(
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
-                }
-
-                if (content != null) {
-                    Spacer(Modifier.height(16.dp))
-                    content()
                 }
 
                 if (actions != null) {

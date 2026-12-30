@@ -2688,7 +2688,7 @@
     <string name="app_updates_verifying_title">正在校验下载</string>
     <string name="app_updates_verifying_body">安装前检查签名与版本。</string>
     <string name="app_updates_ready_title">%1$s 已可安装</string>
-    <string name="app_updates_ready_body">Android 会请你确认。Glucy 将关闭并重新打开；传感器连接会自动恢复。</string>
+    <string name="app_updates_ready_body">Android 会请你确认</string>
     <string name="app_updates_up_to_date_title">你使用的已是最新版本</string>
     <string name="app_updates_last_checked">上次检查：%1$s</string>
     <string name="app_updates_never_checked">从未</string>

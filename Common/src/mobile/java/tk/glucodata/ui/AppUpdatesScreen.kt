@@ -61,6 +61,7 @@ import tk.glucodata.ui.components.CardPosition
 import tk.glucodata.ui.components.SectionLabel
 import tk.glucodata.ui.components.SettingsItem
 import tk.glucodata.ui.components.SettingsSwitchItem
+import tk.glucodata.ui.components.StatusBanner
 import tk.glucodata.update.AppUpdateController
 import tk.glucodata.update.AppUpdateUiState
 import tk.glucodata.update.UpdateAutoCheckPolicy
@@ -307,16 +308,14 @@ private fun UnsupportedCard(state: AppUpdateUiState) {
             val installer = remember(context) {
                 UpdateEligibility.installerPackage(context).orEmpty()
             }
-            AppUpdateCard(
-                accent = MaterialTheme.colorScheme.secondary,
+            StatusBanner(
                 title = stringResource(R.string.app_updates_unsupported_store_title),
                 body = stringResource(R.string.app_updates_unsupported_store_body, installer),
                 icon = Symbols.StorefrontFilled
             )
         }
 
-        else -> AppUpdateCard(
-            accent = MaterialTheme.colorScheme.secondary,
+        else -> StatusBanner(
             title = stringResource(R.string.app_updates_unsupported_debug_title),
             body = stringResource(R.string.app_updates_unsupported_debug_body),
             icon = Symbols.DeveloperModeFilled

@@ -2743,7 +2743,7 @@ Pressing OK will generate a connection on this phone and display a QR code that 
     <string name="app_updates_verifying_title">Праверка спампаванага</string>
     <string name="app_updates_verifying_body">Правяраем подпіс і версію перад усталёўкай.</string>
     <string name="app_updates_ready_title">%1$s гатовая да ўсталёўкі</string>
-    <string name="app_updates_ready_body">Android папросіць пацвярджэнне. Glucy закрыецца і адкрыецца зноў; сувязь з сэнсарамі адновіцца сама.</string>
+    <string name="app_updates_ready_body">Android папросіць пацвярджэнне</string>
     <string name="app_updates_up_to_date_title">У вас апошняя версія</string>
     <string name="app_updates_last_checked">Апошняя праверка: %1$s</string>
     <string name="app_updates_never_checked">ніколі</string>

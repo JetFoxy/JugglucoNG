@@ -28,23 +28,18 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyItemScope
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
@@ -52,9 +47,7 @@ import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SegmentedListItem
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -65,25 +58,15 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.compositeOver
-import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Density
-import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
@@ -103,13 +86,13 @@ import tk.glucodata.alerts.AlertType
 import tk.glucodata.alerts.CustomAlertRepository
 import tk.glucodata.alerts.FullScreenIntentReadiness
 import tk.glucodata.data.settings.FloatingSettingsRepository
-import tk.glucodata.ui.components.AdaptiveButtonRow
 import tk.glucodata.ui.components.AppScaffold
 import tk.glucodata.ui.components.AppTopBar
-import tk.glucodata.ui.components.DeviceCardDefaults
+import tk.glucodata.ui.components.BannerAction
 import tk.glucodata.ui.components.IconButtonTooltip
 import tk.glucodata.ui.components.IconSectionHeader
 import tk.glucodata.ui.components.SettingsItem
+import tk.glucodata.ui.components.StatusBanner
 import tk.glucodata.ui.components.scrollsUnderTopBar
 import tk.glucodata.ui.symbols.Symbols
 import tk.glucodata.ui.util.readableOn
@@ -452,100 +435,33 @@ private fun CgmReadinessSummaryCard(
 ) {
     // Keep the quick action tied to the issue being described, even with several checks pending.
     val issue = items.minByOrNull { it.status } ?: return
-    val dismiss = stringResource(R.string.cgm_readiness_dismiss_action)
     val review = if (items.size == 1) {
         stringResource(R.string.cgm_readiness_review_action)
     } else {
         stringResource(R.string.cgm_readiness_review_count, items.size)
     }
     val colors = MaterialTheme.colorScheme
-    val accent = issue.status.statusColor()
-    val container = issue.status.containerColor()
-    val illustration = rememberVectorPainter(issue.action.illustration())
-    val ink = accent.copy(alpha = 0.12f)
-    val illustrated = ink.compositeOver(container)
-    val foreground = when (issue.status) {
-        CgmReadinessStatus.Critical -> colors.onErrorContainer
-        CgmReadinessStatus.Warning -> colors.onSurface
-        else -> colors.onSecondaryContainer
-    }.readableOn(container, colors.onSurface, otherBackground = illustrated)
-    val supporting = colors.onSurfaceVariant.readableOn(container, foreground, otherBackground = illustrated)
-    val actionColor = accent.semanticReadableOn(container, minRatio = 3f, otherBackground = illustrated)
-    val onActionColor = when (issue.status) {
-        CgmReadinessStatus.Critical -> colors.onError
-        CgmReadinessStatus.Warning -> colors.surface
-        else -> colors.onSecondary
-    }.readableOn(actionColor, colors.surface)
-
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        shape = DeviceCardDefaults.Shape,
-        color = container,
-    ) {
-        Column(
-            modifier = Modifier.drawBehind {
-                // Fit the tilted artwork inside the card and above stacked actions on tall banners.
-                val inset = 8.dp.toPx()
-                val side = minOf(size.height - 2 * inset, size.width * 0.48f).coerceAtLeast(0f)
-                val direction = if (layoutDirection == LayoutDirection.Ltr) 1f else -1f
-                val pivot = Offset(center.x + direction * (center.x - side / 2), inset + side * 0.54f)
-                withTransform({
-                    rotate(-18f * direction, pivot)
-                    translate(pivot.x - side / 2, pivot.y - side / 2)
-                }) {
-                    with(illustration) { draw(Size(side, side), colorFilter = ColorFilter.tint(ink)) }
-                }
-            }.padding(top = 4.dp, bottom = 12.dp),
-        ) {
-            BoxWithConstraints(Modifier.fillMaxWidth()) {
-                val largeTitle = maxWidth >= 64.dp + 192.dp * LocalDensity.current.fontScale
-                val severity = stringResource(issue.status.labelRes())
-                Row(modifier = Modifier.padding(start = 16.dp, end = 4.dp)) {
-                    Text(
-                        text = stringResource(issue.titleRes),
-                        style = if (largeTitle) MaterialTheme.typography.titleLargeEmphasized
-                            else MaterialTheme.typography.titleMediumEmphasized,
-                        color = foreground,
-                        modifier = Modifier.weight(1f).padding(top = 12.dp, end = 12.dp).semantics {
-                            heading()
-                            stateDescription = severity
-                        },
-                    )
-                    IconButtonTooltip(dismiss) {
-                        IconButton(onClick = onDismiss, shapes = IconButtonDefaults.shapes()) {
-                            Icon(Symbols.CloseFilled, contentDescription = dismiss, tint = supporting)
-                        }
-                    }
-                }
-            }
-            Text(
-                text = stringResource(issue.detailRes),
-                style = MaterialTheme.typography.bodyLarge,
-                color = supporting,
-                modifier = Modifier.padding(horizontal = 16.dp),
-            )
-            AdaptiveButtonRow(modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp)) {
-                FilledTonalButton(
-                    onClick = { onAction(issue.action) },
-                    colors = ButtonDefaults.filledTonalButtonColors(
-                        containerColor = actionColor,
-                        contentColor = onActionColor,
-                    ),
-                    shapes = ButtonDefaults.shapes(),
-                ) {
-                    Text(stringResource(issue.action.label), textAlign = TextAlign.Center)
-                }
-                TextButton(
-                    onClick = onOpenReadiness,
-                    modifier = Modifier.wrapContentWidth(),
-                    shapes = ButtonDefaults.shapes(),
-                    colors = ButtonDefaults.textButtonColors(contentColor = supporting),
-                ) {
-                    Text(review, textAlign = TextAlign.Center)
-                }
-            }
-        }
-    }
+    StatusBanner(
+        title = stringResource(issue.titleRes),
+        body = stringResource(issue.detailRes),
+        icon = issue.action.illustration(),
+        container = issue.status.containerColor(),
+        accent = issue.status.statusColor(),
+        titleColor = when (issue.status) {
+            CgmReadinessStatus.Critical -> colors.onErrorContainer
+            CgmReadinessStatus.Warning -> colors.onSurface
+            else -> colors.onSecondaryContainer
+        },
+        onAccent = when (issue.status) {
+            CgmReadinessStatus.Critical -> colors.onError
+            CgmReadinessStatus.Warning -> colors.surface
+            else -> colors.onSecondary
+        },
+        status = stringResource(issue.status.labelRes()),
+        onDismiss = onDismiss,
+        primary = BannerAction(stringResource(issue.action.label)) { onAction(issue.action) },
+        secondary = BannerAction(review, onOpenReadiness),
+    )
 }
 
 private fun CgmReadinessAction.illustration(): ImageVector = when (this) {

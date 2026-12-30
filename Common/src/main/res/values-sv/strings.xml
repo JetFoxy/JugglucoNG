@@ -2674,7 +2674,7 @@ Pressing OK will generate a connection on this phone and display a QR code that 
     <string name="app_updates_verifying_title">Kontrollerar nedladdningen</string>
     <string name="app_updates_verifying_body">Signatur och version kontrolleras före installation.</string>
     <string name="app_updates_ready_title">%1$s klar att installera</string>
-    <string name="app_updates_ready_body">Android ber om bekräftelse. Glucy stängs och öppnas igen; sensoranslutningar återupptas av sig själva.</string>
+    <string name="app_updates_ready_body">Android ber om bekräftelse</string>
     <string name="app_updates_up_to_date_title">Du har den senaste versionen</string>
     <string name="app_updates_last_checked">Senast kontrollerad %1$s</string>
     <string name="app_updates_never_checked">aldrig</string>

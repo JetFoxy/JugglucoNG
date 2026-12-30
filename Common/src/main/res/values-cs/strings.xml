@@ -2829,7 +2829,7 @@ Stlačením OK se v tomto telefonu vytvoří připojení a zobrazí se QR kód, 
     <string name="app_updates_verifying_title">Ověřuje se stažený soubor</string>
     <string name="app_updates_verifying_body">Před inštalací se kontroluje podpis a verze.</string>
     <string name="app_updates_ready_title">%1$s je připravená na instalaci</string>
-    <string name="app_updates_ready_body">Android vás požádá o potvrzení. Glucy se zavře a znovu otevře; připojení senzorů se obnoví samy.</string>
+    <string name="app_updates_ready_body">Android vás požádá o potvrzení</string>
     <string name="app_updates_up_to_date_title">Máte nejnovější verzi</string>
     <string name="app_updates_last_checked">Naposledy zkontrolováno %1$s</string>
     <string name="app_updates_never_checked">nikdy</string>

@@ -2782,7 +2782,7 @@ OK дарснаар энэ утсан дээр холболт үүсч, өөр A
     <string name="app_updates_verifying_title">Татсаныг шалгаж байна</string>
     <string name="app_updates_verifying_body">Суулгахын өмнө гарын үсэг, хувилбарыг шалгаж байна.</string>
     <string name="app_updates_ready_title">%1$s суулгахад бэлэн</string>
-    <string name="app_updates_ready_body">Android танаас баталгаажуулалт асууна. Glucy хаагдаад дахин нээгдэнэ; мэдрэгчийн холболт өөрөө сэргэнэ.</string>
+    <string name="app_updates_ready_body">Android танаас баталгаажуулалт асууна</string>
     <string name="app_updates_up_to_date_title">Та хамгийн сүүлийн хувилбартай байна</string>
     <string name="app_updates_last_checked">Сүүлд шалгасан: %1$s</string>
     <string name="app_updates_never_checked">хэзээ ч үгүй</string>

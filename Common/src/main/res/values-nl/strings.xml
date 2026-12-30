@@ -2716,7 +2716,7 @@ Als je op OK drukt, wordt er een verbinding gemaakt op deze telefoon en wordt er
     <string name="app_updates_verifying_title">Download controleren</string>
     <string name="app_updates_verifying_body">Handtekening en versie worden gecontroleerd voor het installeren.</string>
     <string name="app_updates_ready_title">%1$s klaar om te installeren</string>
-    <string name="app_updates_ready_body">Android vraagt om bevestiging. Glucy sluit en opent opnieuw; sensorverbindingen komen vanzelf terug.</string>
+    <string name="app_updates_ready_body">Android vraagt om bevestiging</string>
     <string name="app_updates_up_to_date_title">Je hebt de nieuwste versie</string>
     <string name="app_updates_last_checked">Laatst gecontroleerd %1$s</string>
     <string name="app_updates_never_checked">nooit</string>

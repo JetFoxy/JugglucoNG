@@ -2785,7 +2785,7 @@ Durch Drücken von „OK“ wird eine Verbindung auf diesem Telefon hergestellt 
     <string name="app_updates_verifying_title">Download wird geprüft</string>
     <string name="app_updates_verifying_body">Signatur und Version werden vor der Installation geprüft.</string>
     <string name="app_updates_ready_title">%1$s bereit zur Installation</string>
-    <string name="app_updates_ready_body">Android fragt nach einer Bestätigung. Glucy schließt sich und startet neu; Sensorverbindungen kommen von selbst zurück.</string>
+    <string name="app_updates_ready_body">Android fragt nach einer Bestätigung</string>
     <string name="app_updates_up_to_date_title">Du hast die neueste Version</string>
     <string name="app_updates_last_checked">Zuletzt geprüft %1$s</string>
     <string name="app_updates_never_checked">nie</string>

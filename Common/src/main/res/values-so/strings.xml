@@ -2864,7 +2864,7 @@ Marka la cadaadiyo OK waxay dhalin doontaa xidhiidh teleefankan oo waxa ay soo b
     <string name="app_updates_verifying_title">Soo dejinta ayaa la hubinayaa</string>
     <string name="app_updates_verifying_body">Saxeexa iyo nooca ayaa la hubinayaa ka hor rakibaadda.</string>
     <string name="app_updates_ready_title">%1$s waa diyaar u yahay rakibaad</string>
-    <string name="app_updates_ready_body">Android ayaa ku weydiin doona xaqiijin. Glucy wuu xirmi doonaa oo dib u furmi doonaa; xiriirka dareemayaasha ayaa iskiis u soo noqonaya.</string>
+    <string name="app_updates_ready_body">Android ayaa ku weydiin doona xaqiijin</string>
     <string name="app_updates_up_to_date_title">Waxaad haysataa nooca ugu dambeeyay</string>
     <string name="app_updates_last_checked">Markii ugu dambeysay la hubiyay %1$s</string>
     <string name="app_updates_never_checked">waligeed</string>

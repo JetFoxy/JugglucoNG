@@ -2900,7 +2900,7 @@ Al tocar OK se generará una conexión en este teléfono y se mostrará un códi
      <string name="app_updates_verifying_title">Verificando descarga</string>
      <string name="app_updates_verifying_body">Comprobando la firma y la versión antes de instalar.</string>
      <string name="app_updates_ready_title">%1$s listo para instalar</string>
-     <string name="app_updates_ready_body">Android te pedirá confirmación. Glucy se cierra y se reabre; las conexiones del sensor se reanudan por sí solas.</string>
+     <string name="app_updates_ready_body">Android te pedirá confirmación</string>
      <string name="app_updates_up_to_date_title">Estás en la última versión</string>
      <string name="app_updates_last_checked">Última comprobación %1$s</string>
      <string name="app_updates_never_checked">nunca</string>

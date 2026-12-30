@@ -2889,7 +2889,7 @@ Stlačením OK sa v tomto telefóne vytvorí pripojenie a zobrazí sa QR kód, k
     <string name="app_updates_verifying_title">Overuje sa stiahnutý súbor</string>
     <string name="app_updates_verifying_body">Pred inštaláciou sa kontroluje podpis a verzia.</string>
     <string name="app_updates_ready_title">%1$s je pripravená na inštaláciu</string>
-    <string name="app_updates_ready_body">Android vás požiada o potvrdenie. Glucy sa zavrie a znovu otvorí; pripojenia senzorov sa obnovia samy.</string>
+    <string name="app_updates_ready_body">Android vás požiada o potvrdenie</string>
     <string name="app_updates_up_to_date_title">Máte najnovšiu verziu</string>
     <string name="app_updates_last_checked">Naposledy skontrolované %1$s</string>
     <string name="app_updates_never_checked">nikdy</string>

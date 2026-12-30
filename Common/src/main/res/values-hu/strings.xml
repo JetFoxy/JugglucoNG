@@ -2759,7 +2759,7 @@ Az OK megnyomása létrehoz egy kapcsolatot ezen a telefonon, és megjelenít eg
     <string name="app_updates_verifying_title">Letöltés ellenőrzése</string>
     <string name="app_updates_verifying_body">Aláírás és verzió ellenőrzése telepítés előtt.</string>
     <string name="app_updates_ready_title">%1$s telepítésre kész</string>
-    <string name="app_updates_ready_body">Az Android megerősítést kér. A Glucy bezárul és újra megnyílik; a szenzorkapcsolatok automatikusan helyreállnak.</string>
+    <string name="app_updates_ready_body">Az Android megerősítést kér</string>
     <string name="app_updates_up_to_date_title">A ‘legújabb\' verzió van telepítve</string>
     <string name="app_updates_last_checked">Utolsó ellenőrzés: %1$s</string>
     <string name="app_updates_never_checked">soha</string>

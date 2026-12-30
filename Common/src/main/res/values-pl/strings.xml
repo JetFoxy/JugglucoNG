@@ -2711,7 +2711,7 @@
     <string name="app_updates_verifying_title">Weryfikacja pobranego pliku</string>
     <string name="app_updates_verifying_body">Sprawdzanie podpisu i wersji przed instalacją.</string>
     <string name="app_updates_ready_title">%1$s gotowa do instalacji</string>
-    <string name="app_updates_ready_body">Android poprosi o potwierdzenie. Glucy zamknie się i uruchomi ponownie; połączenia z sensorami wrócą same.</string>
+    <string name="app_updates_ready_body">Android poprosi o potwierdzenie</string>
     <string name="app_updates_up_to_date_title">Masz najnowszą wersję</string>
     <string name="app_updates_last_checked">Ostatnie sprawdzenie: %1$s</string>
     <string name="app_updates_never_checked">nigdy</string>

@@ -2675,7 +2675,7 @@ Pressing OK will generate a connection on this phone and display a QR code that 
     <string name="app_updates_verifying_title">A verificar a transferência</string>
     <string name="app_updates_verifying_body">A conferir a assinatura e a versão antes de instalar.</string>
     <string name="app_updates_ready_title">%1$s pronta para instalar</string>
-    <string name="app_updates_ready_body">O Android vai pedir confirmação. O Glucy fecha e volta a abrir; as ligações aos sensores retomam sozinhas.</string>
+    <string name="app_updates_ready_body">O Android vai pedir confirmação</string>
     <string name="app_updates_up_to_date_title">Está na versão mais recente</string>
     <string name="app_updates_last_checked">Última verificação %1$s</string>
     <string name="app_updates_never_checked">nunca</string>
