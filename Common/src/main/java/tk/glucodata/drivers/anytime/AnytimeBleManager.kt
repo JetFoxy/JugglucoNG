@@ -498,6 +498,12 @@ class AnytimeBleManager(
 
     /** Those of them that are still missing after the pull that asked for them has ended. */
     private val ct3NotDelivered = java.util.concurrent.ConcurrentHashMap.newKeySet<Int>()
+
+    /**
+     * The same from earlier connections. Decides only where a pull starts, not whether a reading can
+     * be used: for that every connection asks for itself.
+     */
+    private val ct3Tried = java.util.concurrent.ConcurrentHashMap.newKeySet<Int>()
     private var ct3HistoryTimeouts: Int = 0
 
     /**
@@ -673,6 +679,7 @@ class AnytimeBleManager(
             rawHistory.forEach { rawAlgorithmWindow[it.glucoseId] = it }
         }
         restoredGlucoseState = lastGlucoseId >= 0 || rawHistory.isNotEmpty()
+        if (!restoredGlucoseState) forgetCt3Requests()
         freshPostLiveBackfillStarted = false
         freshOlderBackfillStarted = false
         pendingFreshOlderBackfillStartId = -1
@@ -1334,12 +1341,22 @@ class AnytimeBleManager(
 
     /**
      * The first gap that was not asked for yet, or else the first record that was not, such as the
-     * rest of a long gap. The ones before it had their turn; the sensor may not have them.
+     * rest of a long gap. The ones before it had their turn; the sensor may not have them. That
+     * counts across connections until every missing record had one, then a new round starts.
      */
-    private fun ct3PullStart(missing: List<Int>): Int =
-        missing.filterIndexed { i, id -> i == 0 || missing[i - 1] != id - 1 }.firstOrNull { it !in ct3Requested }
-            ?: missing.firstOrNull { it !in ct3Requested }
-            ?: missing.first()
+    private fun ct3PullStart(missing: List<Int>): Int {
+        if (missing.all { it in ct3Requested || it in ct3Tried }) ct3Tried.clear()
+        val open = missing.filter { it !in ct3Requested && it !in ct3Tried }
+        val all = missing.toHashSet()
+        return open.firstOrNull { it - 1 !in all } ?: open.firstOrNull() ?: missing.first()
+    }
+
+    /** Another session counts its records from 0 again. */
+    private fun forgetCt3Requests() {
+        ct3Requested.clear()
+        ct3NotDelivered.clear()
+        ct3Tried.clear()
+    }
 
     private fun missingRawHistoryIds(lastId: Int): List<Int> = synchronized(rawAlgorithmWindow) {
         (0..lastId).filterNot(rawAlgorithmWindow::containsKey)
@@ -1369,14 +1386,16 @@ class AnytimeBleManager(
         if (isCt5()) return nextId
         val needsNativeHistory = qr?.isFactoryCalibration == true
         if (!needsNativeHistory) return nextId
-        val firstMissing = firstMissingRawHistoryIdThrough(lastGlucoseId)
-        if (firstMissing == null) return nextId
+        val missing = missingRawHistoryIds(lastGlucoseId)
+        if (missing.isEmpty()) return nextId
+        // The first one, unless an earlier connection asked for it in vain (CT3 only).
+        val startId = ct3PullStart(missing)
         Log.i(
             TAG,
-            "Raw JNI history is incomplete after restore; seeding native history from id=$firstMissing " +
+            "Raw JNI history is incomplete after restore; seeding native history from id=$startId " +
                     "(lastId=$lastGlucoseId cached=${synchronized(rawAlgorithmWindow) { rawAlgorithmWindow.size }})"
         )
-        return firstMissing
+        return startId
     }
 
     private fun postInitBackfillStartId(): Int {
@@ -1534,6 +1553,7 @@ class AnytimeBleManager(
             ct3HeldBack.clear()
         }
         ct3HeldLiveId = -1
+        forgetCt3Requests()
         saveCt3ProvisionalHistory()
         stopHistoryBackfill()
         interruptedBackfillReason = ""
@@ -1754,7 +1774,7 @@ class AnytimeBleManager(
 
     private fun maybeResumeInterruptedBackfill(): Boolean {
         if (historyBackfillActive || phase != Phase.STREAMING) return false
-        val from = interruptedBackfillFromId
+        var from = interruptedBackfillFromId
         if (from < 0) {
             if (shouldResumeCt2ManualBackfill(isCt2(), from, ct2ManualBackfillNextStopBefore)) {
                 Log.i(TAG, "Resuming remaining CT2 manual backfill below id=$ct2ManualBackfillNextStopBefore")
@@ -1767,6 +1787,10 @@ class AnytimeBleManager(
         interruptedBackfillReason = ""
         interruptedBackfillFromId = -1
         interruptedBackfillStopBeforeId = Int.MAX_VALUE
+        if (from in ct3Tried) {
+            // It ended there because the sensor did not answer.
+            from = missingRawHistoryIds(minOf(lastGlucoseId, stopBefore - 1)).firstOrNull { it > from && it !in ct3Tried } ?: from
+        }
         Log.i(TAG, "Resuming interrupted backfill ($reason) from id=$from")
         startHistoryBackfill("$reason(resumed)", fromId = from, stopBeforeId = stopBefore)
         return true
@@ -2732,6 +2756,7 @@ class AnytimeBleManager(
     /** A new GATT session has proved nothing yet, including that it can carry data. */
     private fun beginGattSession() {
         ct3MissingAtLastPull = emptyList()
+        ct3Tried += ct3NotDelivered
         ct3Requested.clear()
         ct3NotDelivered.clear()
         synchronized(sessionLock) {

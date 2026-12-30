@@ -6,6 +6,7 @@ import android.bluetooth.BluetoothGattCharacteristic
 import android.content.Context
 import android.os.HandlerThread
 import java.lang.reflect.Proxy
+import java.time.Duration
 import java.util.TreeMap
 import java.util.UUID
 import kotlin.concurrent.thread
@@ -142,11 +143,9 @@ class AnytimeCt3MissingRecordsTests {
 
     private val tx = BluetoothGattCharacteristic(UUID.randomUUID(), BluetoothGattCharacteristic.PROPERTY_WRITE, 0)
 
-    /** Sends the next request of the running pull. @return the records it asks for, or null once it has ended. */
-    private fun nextRequest(): IntRange? {
-        if (!pullsStarted()) return null
+    private fun connection(): BluetoothGatt {
         val connection = SuperGattCallback::class.java.getDeclaredField("mBluetoothGatt").apply { isAccessible = true }
-        val gatt = connection.get(manager) as BluetoothGatt? ?: run {
+        return connection.get(manager) as BluetoothGatt? ?: run {
             val device = ShadowBluetoothDevice.newInstance(ADDRESS)
             ShadowBluetoothGatt.newInstance(device).also {
                 Shadow.extract<AnytimeMtuGattShadow>(it).peer = device
@@ -154,8 +153,15 @@ class AnytimeCt3MissingRecordsTests {
                 field("charWrite").set(manager, tx)
             }
         }
+    }
+
+    /** Sends the next request of the running pull. @return the records it asks for, or null once it has ended. */
+    private fun nextRequest(): IntRange? {
+        if (!pullsStarted()) return null
+        val gatt = connection()
         val written = Shadow.extract<AnytimeMtuGattShadow>(gatt).writes
-        val before = written.size
+        // A pull resumed on a new connection has sent its first request by itself.
+        val before = written.size - if (field("historyPullInFlight").getBoolean(manager)) 1 else 0
         (field("historyBackfillRunnable").get(manager) as Runnable).run()
         if (!pullsStarted()) return null
         shadowOf((field("handlerThread").get(manager) as HandlerThread).looper).idle()
@@ -174,6 +180,44 @@ class AnytimeCt3MissingRecordsTests {
 
     /** The sensor leaves a request unanswered. */
     private fun noAnswer() = (field("historyPullTimeoutRunnable").get(manager) as Runnable).run()
+
+    /** The connection drops, and on the next one the sensor says that its session is still running. */
+    private fun reconnected() {
+        call("clearGattCallbacks")
+        call("clearGattReferences")
+        call("beginGattSession")
+        val gatt = connection()
+        call("handleResetResponse", ByteArray(14).also { it[0] = 0x11; it[2] = 1 })
+        val looper = shadowOf((field("handlerThread").get(manager) as HandlerThread).looper)
+        looper.idleFor(Duration.ofMillis(500))
+        manager.onCharacteristicWrite(gatt, tx, BluetoothGatt.GATT_SUCCESS)
+        looper.idle()
+    }
+
+    /**
+     * What is asked for on one connection, with live readings [lives]. Of the missing records the
+     * sensor has only [there]; for the others it says so, or doesn't answer. Without the requests for
+     * records after the last reading, with which a pull on a new connection ends.
+     */
+    private fun requests(lives: IntRange, there: Int? = null, answersEmpty: Boolean = true): List<IntRange> {
+        val asked = mutableListOf<IntRange>()
+        fun untilThePullEnds() {
+            while (true) {
+                val ids = nextRequest() ?: return
+                if (ids.first <= field("lastGlucoseId").getInt(manager)) asked += ids
+                assertTrue("${asked.size} requests", asked.size < 100)
+                if (there != null && there in ids) answer(there) else if (answersEmpty) answer() else noAnswer()
+            }
+        }
+        untilThePullEnds()
+        for (id in lives) {
+            live(id)
+            untilThePullEnds()
+        }
+        return asked
+    }
+
+    private fun knows(id: Int) = (field("rawAlgorithmWindow").get(manager) as Map<*, *>).containsKey(id)
 
     /** Records [ids] arrive in one pull that then ends. */
     private fun pulled(ids: Iterable<Int>, complete: Boolean = true) {
@@ -544,6 +588,91 @@ class AnytimeCt3MissingRecordsTests {
     }
 
     /** One record came in late and another went missing: as many as before, but not the same. */
+    /** From the review of #1330: each connection spent its requests on the same records. */
+    @Test
+    fun aLaterConnectionReachesARecordBehindTheOnesTheSensorNoLongerHas() {
+        followed(599)
+        val first = requests(700..704, there = 690)
+        assertEquals("the limit", listOf(600, 600, 615, 615, 630, 630), first.map { it.first })
+
+        reconnected()
+        val second = requests(705..709, there = 690)
+        assertEquals("behind them", listOf(645, 645, 660, 660, 675, 675, 690), second.map { it.first }.take(7))
+        assertTrue(knows(690))
+        assertFalse(knows(689))
+    }
+
+    @Test
+    fun withoutAnyAnswerALaterConnectionGoesOnToo() {
+        followed(599)
+        fun starts(lives: IntRange) = requests(lives, there = 623, answersEmpty = false).map { it.first }
+        assertEquals("one at a time after the first timeout", listOf(600, 615, 616), starts(700..704).distinct())
+        reconnected()
+        val second = starts(705..709)
+        assertEquals(listOf(617, 618, 619, 620), second.distinct())
+        assertEquals("the limit", 8, second.size)
+        assertFalse(knows(623))
+        reconnected()
+        assertEquals(listOf(621, 622, 623), starts(710..714).distinct().take(3))
+        assertTrue(knows(623))
+    }
+
+    /** What did not arrive once may still do so later. */
+    @Test
+    fun afterEveryMissingRecordWasAskedForANewRoundStarts() {
+        followed(599)
+        var id = 700
+        fun connection(there: Int? = null): Set<Int> =
+            requests(id..id + 3, there).flatten().toSet().also { id += 4; reconnected() }
+        val missing = (600..699).toSet()
+        val asked = mutableSetOf<Int>()
+        var connections = 0
+        while (!asked.containsAll(missing)) {
+            asked += connection()
+            assertTrue("${++connections} connections", connections < 4)
+        }
+        repeat(3) { if (!knows(690)) connection(there = 690) }
+        assertTrue(knows(690))
+    }
+
+    /** Only where a pull starts carries over. Before a reading is used, its connection asks for all of them. */
+    @Test
+    fun whatAnEarlierConnectionAskedForDoesNotReleaseAReading() {
+        followed(659)
+        val shown = (700..740).first { id -> requests(id..id); heldLiveId() < 0 }
+        reconnected()
+        events.clear()
+        rows.clear()
+        assertEquals(setOf(660, 675), requests(shown + 1..shown + 1).map { it.first }.toSet())
+        assertEquals(shown + 1, heldLiveId())
+        assertNothingShown("690 to 699 were not asked for on this connection")
+        requests(shown + 2..shown + 2)
+        assertEquals(complete.getValue(shown + 2), newestRow().second, 6f)
+    }
+
+    @Test
+    fun aRequestThatTheConnectionDroppedOnIsRepeatedFirst() {
+        followed(599)
+        live(641)
+        assertEquals(600..614, nextRequest())
+        answer(*(600..614).toList().toIntArray())
+        assertEquals(615..629, nextRequest())
+        reconnected()
+        assertEquals(615..629, nextRequest())
+    }
+
+    @Test
+    fun aNewSessionForgetsWhatWasAskedForBefore() {
+        followed(599)
+        requests(700..704)
+        reconnected()
+        requests(705..705)
+        live(5)
+        for (name in listOf("ct3Tried", "ct3Requested", "ct3NotDelivered")) {
+            assertEquals(name, emptySet<Int>(), field(name).get(manager))
+        }
+    }
+
     @Test
     fun aNewGapIsAskedForAfterTheTriesForAnotherOneAreUsedUp() {
         followed(699)
