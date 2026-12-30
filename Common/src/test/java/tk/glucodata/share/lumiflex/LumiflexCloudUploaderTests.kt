@@ -87,14 +87,14 @@ class LumiflexCloudUploaderTests {
         settings.account = "account"
         val queue = LumiflexCloudQueue(context)
         queue.remove(queue.peek())
-        val posts = mutableListOf<String>()
+        val posts = mutableListOf<Pair<String, String>>()
         val transport = object : LumiflexCloudClient.Transport {
             override fun post(
                 url: String,
                 body: String,
                 headers: Map<String, String>,
             ): LumiflexCloudClient.HttpResult {
-                posts += url
+                posts += url to body
                 return LumiflexCloudClient.HttpResult(200, """{"code":200}""")
             }
 
@@ -108,9 +108,13 @@ class LumiflexCloudUploaderTests {
             sleep = {},
             sensorIds = { _ -> LumiflexCloudClient.DeviceList.Ok(mapOf("SN1" to "SID1")) },
         )
-        queue.enqueue(CgmRecord("SN1", "SID1", 0, 1, System.currentTimeMillis() - 60_000L, 100, 2), owner = "account")
+        queue.enqueue(CgmRecord("SN1", "SN1", 0, 1, System.currentTimeMillis() - 60_000L, 100, 2), owner = "account")
         assertTrue(up.flush() is LumiflexCloudUploader.FlushResult.Success)
-        assertEquals(1, posts.count { it.endsWith("/userTrend/saveOrUpdateUserTrend") })
+        val trendPosts = posts.filter { it.first.endsWith("/userTrend/saveOrUpdateUserTrend") }
+        assertEquals(1, trendPosts.size)
+        val trend = org.json.JSONObject(trendPosts.single().second)
+        assertEquals(100, trend.getInt("bloodGlucose"))
+        assertEquals("SID1", trend.getString("sensorId"))
         assertTrue(settings.lastTrendMs > 0L)
     }
 

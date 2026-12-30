@@ -174,7 +174,7 @@ class LumiflexCloudUploader(
                 if (candidate != null && nowMs - candidate.timeMs in 0..10 * 60_000L &&
                     (current == null || candidate.timeMs > current.timeMs)
                 ) {
-                    newestFresh = candidate
+                    newestFresh = candidate.copy(sensorId = sensorId)
                 }
                 index = end
             }

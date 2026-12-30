@@ -200,6 +200,11 @@ class LumiflexCloudClient(
             .put("dstOffset", rules.getDaylightSavings(java.time.Instant.ofEpochMilli(trend.timeMs)).seconds.toString())
             .put("userId", userId)
             .put("appTimeZone", zone.id)
+            .put("bloodGlucose", trend.mgdl)
+            .put("sensorId", trend.sensorId)
+            .put("status", 0)
+            .put("historyStatus", 0)
+            .put("calTemp", 0)
             .toString()
         return classifySync(post(LumiflexCloudConstants.PATH_USER_TREND, body, token, userId))
     }
