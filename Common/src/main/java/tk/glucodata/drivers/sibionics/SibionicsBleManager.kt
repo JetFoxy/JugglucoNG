@@ -722,6 +722,9 @@ class SibionicsBleManager(
         val context = Applic.app ?: return false
         synchronized(algorithmLock) {
             if (algorithmSelection == selection) return true
+            // Standby messages are selection-only, not an exact replay checkpoint.
+            // Never install a V3 boundary change on an active collecting watch.
+            if (requiresPhoneRebuild(algorithm.currentSelection(), selection)) return false
             algorithmSelection = selection
             algorithm.setSelection(selection)
             algorithmStateDirty = true
@@ -3151,11 +3154,32 @@ class SibionicsBleManager(
 
     override fun getCustomAlgorithmMode(): Int = algorithmSelection.storageId
 
+    private fun requiresPhoneRebuild(applied: SibionicsAlgorithmSelection, requested: SibionicsAlgorithmSelection) =
+        applied != requested && (applied.model.isVendorFree || requested.model.isVendorFree)
+
+    internal fun isWatchAlgorithmSwitchBlocked(mode: Int): Boolean = synchronized(algorithmLock) {
+        val selection = SibionicsAlgorithmSelection.fromStorage(mode)
+        if (algorithmSelection == selection ||
+            !requiresPhoneRebuild(algorithm.currentSelection(), selection)) return@synchronized false
+        if (Applic.isWearable) {
+            return@synchronized tk.glucodata.WearSensorClaim.isDirectRequested() || tk.glucodata.AutoSensorSwitch.isEnabled()
+        }
+        // A still-requested route may acquire the sensor again during replay.
+        // Do not infer the watch has stood down from a transient local sample.
+        tk.glucodata.AutoSensorSwitch.isEnabled() ||
+            tk.glucodata.WearRoutingRequest.directNodes().any { node ->
+                tk.glucodata.WearRoutingRequest.assignedSensors(node).any { SensorIdentity.matches(it, SerialNumber) }
+            } ||
+            SensorOwnershipRuntime.peerReportsOwning(SerialNumber) ||
+            (runCatching { Applic.useWearos() }.getOrDefault(false) && !SensorOwnershipRuntime.readsLocally(SerialNumber))
+    }
+
     override fun setCustomAlgorithmMode(mode: Int): Boolean {
         val selection = SibionicsAlgorithmSelection.fromStorage(mode)
-        if (algorithmSelection == selection) return true
-        rebuildAfterNextSourceSample = false
         val deferLiveSwitch = synchronized(algorithmLock) {
+            if (algorithmSelection == selection) return true
+            if (isWatchAlgorithmSwitchBlocked(mode)) return false
+            rebuildAfterNextSourceSample = false
             val previousApplied = algorithm.currentSelection()
             algorithmSelection = selection
             // Switching across a vendor-free boundary (V3 <-> Stock/V2) or toggling

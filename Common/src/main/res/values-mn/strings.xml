@@ -2854,6 +2854,7 @@ OK дарснаар энэ утсан дээр холболт үүсч, өөр A
     </plurals>
     <string name="status_watch_reading">Цаг энэ мэдрэгчийг уншиж байна</string>
     <string name="return_sensor_to_phone">Мэдрэгчийг утсанд буцаах</string>
+    <string name="sibionics_v3_return_to_phone">Adaptive V3-ыг өөрчлөхөөс өмнө мэдрэгчийг утсанд буцааж, автомат шилжилтийг унтраана уу.</string>
     <string name="clone_take_over_sensor">Мэдрэгчийг авах</string>
     <string name="clone_return_sensor_to_sender">Мэдрэгчийг илгээгчид буцаах</string>
     <string name="wear_prediction_title">Таамаглал</string>

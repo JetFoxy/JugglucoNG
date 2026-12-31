@@ -2773,6 +2773,7 @@ Tamam\'a basmak bağlantı için QR kod görüntüleyecektir. QR kodu diğer tel
     </plurals>
     <string name="status_watch_reading">Sensörü saat okuyor</string>
     <string name="return_sensor_to_phone">Sensörü telefona geri al</string>
+    <string name="sibionics_v3_return_to_phone">Adaptive V3 ayarını değiştirmeden önce sensörü telefona geri alın ve otomatik geçişi kapatın.</string>
     <string name="clone_take_over_sensor">Sensörü devral</string>
     <string name="clone_return_sensor_to_sender">Sensörü gönderene geri ver</string>
     <string name="wear_prediction_title">Tahmin</string>

@@ -2903,6 +2903,7 @@ Stlačením OK se v tomto telefonu vytvoří připojení a zobrazí se QR kód, 
     </plurals>
     <string name="status_watch_reading">Hodinky čtou tento senzor</string>
     <string name="return_sensor_to_phone">Vrátit senzor telefonu</string>
+    <string name="sibionics_v3_return_to_phone">Před změnou Adaptive V3 vraťte senzor telefonu a vypněte automatické přepínání.</string>
     <string name="clone_take_over_sensor">Převzít senzor</string>
     <string name="clone_return_sensor_to_sender">Vrátit senzor odesílateli</string>
     <string name="wear_prediction_title">Předpověď</string>

@@ -2972,6 +2972,7 @@ Al tocar OK se generará una conexión en este teléfono y se mostrará un códi
      </plurals>
      <string name="status_watch_reading">El reloj está leyendo este sensor</string>
      <string name="return_sensor_to_phone">Devolver sensor al teléfono</string>
+     <string name="sibionics_v3_return_to_phone">Devuelve el sensor al teléfono y desactiva el cambio automático antes de modificar Adaptive V3.</string>
      <string name="clone_take_over_sensor">Tomar el control del sensor</string>
      <string name="clone_return_sensor_to_sender">Devolver sensor al remitente</string>
      <string name="wear_prediction_title">Predicción</string>

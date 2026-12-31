@@ -2831,6 +2831,7 @@ Az OK megnyomása létrehoz egy kapcsolatot ezen a telefonon, és megjelenít eg
     </plurals>
     <string name="status_watch_reading">Az óra olvassa ezt a szenzort</string>
     <string name="return_sensor_to_phone">Szenzor visszaadása a telefonnak</string>
+    <string name="sibionics_v3_return_to_phone">Az Adaptive V3 módosítása előtt add vissza a szenzort a telefonnak, és kapcsold ki az automatikus váltást.</string>
     <string name="clone_take_over_sensor">Szenzor átvétele</string>
     <string name="clone_return_sensor_to_sender">Szenzor visszaadása a küldőnek</string>
     <string name="wear_prediction_title">Előrejelzés</string>

@@ -2760,6 +2760,7 @@
     </plurals>
     <string name="status_watch_reading">手表正在读取此传感器</string>
     <string name="return_sensor_to_phone">将传感器切回手机</string>
+    <string name="sibionics_v3_return_to_phone">更改 Adaptive V3 前，请将传感器切回手机并关闭自动切换。</string>
     <string name="clone_take_over_sensor">接管传感器</string>
     <string name="clone_return_sensor_to_sender">将传感器交还给发送端</string>
     <string name="wear_prediction_title">预测</string>

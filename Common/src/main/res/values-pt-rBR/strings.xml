@@ -2704,6 +2704,7 @@
     </plurals>
     <string name="status_watch_reading">O relógio está lendo este sensor</string>
     <string name="return_sensor_to_phone">Devolver o sensor ao celular</string>
+    <string name="sibionics_v3_return_to_phone">Devolva o sensor ao celular e desative a troca automática antes de alterar o Adaptive V3.</string>
     <string name="clone_take_over_sensor">Assumir o sensor</string>
     <string name="clone_return_sensor_to_sender">Devolver o sensor ao emissor</string>
     <string name="wear_prediction_title">Previsão</string>

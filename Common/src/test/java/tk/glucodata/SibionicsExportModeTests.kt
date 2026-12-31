@@ -2,6 +2,8 @@ package tk.glucodata
 
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -1221,6 +1223,55 @@ class SibionicsExportModeTests {
         fun method(name: String, vararg types: Class<*>) =
             clazz.getDeclaredMethod(name, *types).apply { isAccessible = true }
         fun currentAlg() = field("algorithm").get(callback) as tk.glucodata.drivers.sibionics.SibionicsAlgorithmContext
+
+        // Standby delivery is not a replay checkpoint. Neither a model change
+        // nor a V3 calibration toggle may mutate the running context or preferences.
+        val before = currentAlg().snapshot()
+        SensorBluetooth.gattcallbacks.add(callback)
+        assertFalse(tk.glucodata.drivers.ManagedSensorRuntime.integratesUserCalibration(sensor, false))
+        val stockCalibrated = tk.glucodata.drivers.sibionics.SibionicsAlgorithmSelection.STOCK_CALIBRATED
+        val v3Calibrated = tk.glucodata.drivers.sibionics.SibionicsAlgorithmSelection.ADAPTIVE_V3_CALIBRATED
+        assertFalse(callback.applyPhoneAlgorithmSelection(stockCalibrated))
+        assertFalse(callback.applyPhoneAlgorithmSelection(v3Calibrated))
+        assertEquals(v3, registry.loadAlgorithmSelection(context, sensor))
+        assertEquals(v3.storageId, callback.getCustomAlgorithmMode())
+        assertFalse(callback.integratesUserCalibration(false))
+        assertArrayEquals(before, currentAlg().snapshot())
+        assertFalse(tk.glucodata.drivers.ManagedSensorRuntime.integratesUserCalibration(sensor, false))
+
+        // A requested Direct route is a blocker even before the peer proves ownership.
+        if (!Applic.isWearable) {
+            val routes = context.getSharedPreferences("wear_routing_request", 0)
+            routes.edit().putBoolean("direct.v3-guard-test", true)
+                .putString("sensor.v3-guard-test", sensor).commit()
+            try {
+                assertTrue(callback.isWatchAlgorithmSwitchBlocked(stockCalibrated.storageId))
+                assertFalse(callback.setCustomAlgorithmMode(stockCalibrated.storageId))
+                assertEquals(v3, registry.loadAlgorithmSelection(context, sensor))
+                assertArrayEquals(before, currentAlg().snapshot())
+            } finally {
+                routes.edit().remove("direct.v3-guard-test").remove("sensor.v3-guard-test").commit()
+            }
+        }
+
+        // Automatic ownership must not acquire this lane halfway through a
+        // phone-authored rebuild. Reject before storing any requested selection;
+        // after turning Auto off, the existing explicit phone rebuild can proceed.
+        val prefs = context.getSharedPreferences("tk.glucodata_preferences", 0)
+        val oldAuto = prefs.getBoolean(AutoSensorSwitch.PREF_KEY, false)
+        val hadAuto = prefs.contains(AutoSensorSwitch.PREF_KEY)
+        prefs.edit().putBoolean(AutoSensorSwitch.PREF_KEY, true).commit()
+        try {
+            assertFalse(callback.setCustomAlgorithmMode(stockCalibrated.storageId))
+            assertFalse(callback.setCustomAlgorithmMode(v3Calibrated.storageId))
+            assertEquals(v3, registry.loadAlgorithmSelection(context, sensor))
+            assertEquals(v3.storageId, callback.getCustomAlgorithmMode())
+            assertFalse(callback.integratesUserCalibration(false))
+            assertArrayEquals(before, currentAlg().snapshot())
+        } finally {
+            if (hadAuto) prefs.edit().putBoolean(AutoSensorSwitch.PREF_KEY, oldAuto).commit()
+            else prefs.edit().remove(AutoSensorSwitch.PREF_KEY).commit()
+        }
 
         // 1) Switching V3 -> STOCK mid-session defers live switch; a V120 AUTH_ACCEPTED
         //    reconnect must NOT overwrite the active V3 selection onto an unadvanced vendor core.
