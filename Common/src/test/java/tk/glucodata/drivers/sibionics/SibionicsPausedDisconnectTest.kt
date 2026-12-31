@@ -331,12 +331,85 @@ class SibionicsPausedDisconnectTest {
         assertEquals(1, radio.discoverCalls)
         assertSame(a, gatt())
 
+        val beforeReconnect = System.currentTimeMillis()
         advance(500L)
         assertEquals(2, radio.discoverCalls)
         assertNull(gatt())
         assertEquals(SibionicsLinkPhase.IDLE, phase())
         assertTrue(radio.closes > 0)
+        val reconnectDue = field("reconnectDueAtMs").getLong(driver)
+        assertTrue("Expected normal 8s reconnect backoff after repeated refusal", reconnectDue - beforeReconnect >= 7_000L)
+    }
+
+    @Test fun discoverySecurityExceptionDoesNotRetryAndUsesNormalBackoff() {
+        assertTrue(driver.connectDevice(0))
+        val a = awaitAttempt()
+        val radio = Shadow.extract<GattStub>(a)
+        radio.discoverFailure = SecurityException("missing BLUETOOTH_CONNECT")
+
+        driver.onConnectionStateChange(a, BluetoothGatt.GATT_SUCCESS, BluetoothProfile.STATE_CONNECTED)
+        drain()
+        val before = System.currentTimeMillis()
+        advance(250L)
+        assertEquals(1, radio.discoverCalls)
+        assertNull(gatt())
+        assertEquals(SibionicsLinkPhase.IDLE, phase())
+        assertTrue(radio.closes > 0)
+        val reconnectDue = field("reconnectDueAtMs").getLong(driver)
+        assertTrue("Expected normal 8s reconnect backoff on SecurityException", reconnectDue - before >= 7_000L)
+        advance(1_000L)
+        assertEquals(1, radio.discoverCalls)
+    }
+
+    @Test fun acceptedDiscoveryWithoutCallbackLogsStartAndTimesOutSetup() {
+        assertTrue(driver.connectDevice(0))
+        val a = awaitAttempt()
+        val radio = Shadow.extract<GattStub>(a)
+
+        driver.onConnectionStateChange(a, BluetoothGatt.GATT_SUCCESS, BluetoothProfile.STATE_CONNECTED)
+        drain()
+        advance(250L)
+        assertEquals(1, radio.discoverCalls)
+        assertEquals(SibionicsLinkPhase.DISCOVERING, phase())
+        assertTrue(
+            SensorTraceRing.snapshot().any {
+                it.contains("SibionicsManaged") && it.contains("discoverServices started=true")
+            },
+        )
+
+        advance(15_000L)
+        assertNull(gatt())
+        assertEquals(SibionicsLinkPhase.IDLE, phase())
+        assertTrue(radio.closes > 0)
         assertTrue(field("reconnectDueAtMs").getLong(driver) > 0L)
+        assertTrue(
+            SensorTraceRing.snapshot().any {
+                it.contains("SibionicsManaged") && it.contains("GATT setup timeout phase=DISCOVERING")
+            },
+        )
+    }
+
+    @Test fun lateServicesDiscoveredFromRetiredGattDoesNotCancelReplacementDiscovery() {
+        assertTrue(driver.connectDevice(0))
+        val a = awaitAttempt()
+        driver.onConnectionStateChange(a, BluetoothGatt.GATT_SUCCESS, BluetoothProfile.STATE_CONNECTED)
+        drain()
+        pausedRelease(a)
+        driver.setPause(false)
+        assertTrue(driver.connectDevice(0))
+        val b = awaitAttempt()
+        val radioB = Shadow.extract<GattStub>(b)
+
+        driver.onConnectionStateChange(b, BluetoothGatt.GATT_SUCCESS, BluetoothProfile.STATE_CONNECTED)
+        drain()
+        assertEquals(SibionicsLinkPhase.DISCOVERING, phase())
+        assertEquals(0, radioB.discoverCalls)
+
+        driver.onServicesDiscovered(a, BluetoothGatt.GATT_SUCCESS)
+        advance(250L)
+        assertEquals(1, radioB.discoverCalls)
+        assertSame(b, gatt())
+        assertEquals(SibionicsLinkPhase.DISCOVERING, phase())
     }
 
     @Test fun refusalOnSupersededGattDoesNotTearDownReplacementConnection() {

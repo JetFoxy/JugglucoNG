@@ -1157,8 +1157,15 @@ class SibionicsBleManager(
         phase == Phase.STREAMING && super.isRssiLinkConnected(gatt)
 
     override fun onServicesDiscovered(gatt: BluetoothGatt, status: Int) {
-        if (!isCurrentGattCallback(gatt, "services discovered")) return
-        cancelPendingDiscovery()
+        val current = synchronized(this@SibionicsBleManager) {
+            if (!isCurrentGattCallback(gatt, "services discovered")) {
+                false
+            } else {
+                cancelPendingDiscovery()
+                true
+            }
+        }
+        if (!current) return
         if (status != BluetoothGatt.GATT_SUCCESS) {
             handler.removeCallbacks(setupStageTimeoutRunnable)
             noteLink(SibionicsLinkNotice.SERVICE_MISSING, status)
@@ -3685,11 +3692,15 @@ class SibionicsBleManager(
                 Log.stack(SibionicsConstants.TAG, "discoverServices failed serial=$SerialNumber", it)
             }
             .getOrDefault(false)
-        if (started) return@Runnable
+        if (started) {
+            Log.i(SibionicsConstants.TAG, "discoverServices started=true serial=$SerialNumber")
+            return@Runnable
+        }
         val cause = failure?.let { "threw ${it.javaClass.simpleName}: ${it.message}" } ?: "refused"
+        val retryable = failure !is SecurityException
         synchronized(this@SibionicsBleManager) {
             if (stop || uiPaused || phase != Phase.DISCOVERING || !isCurrentGatt(gatt)) return@Runnable
-            if (discoveryRetries < DISCOVERY_MAX_RETRIES) {
+            if (retryable && discoveryRetries < DISCOVERY_MAX_RETRIES) {
                 discoveryRetries++
                 pendingDiscoveryGatt = gatt
                 Log.w(
@@ -3701,7 +3712,7 @@ class SibionicsBleManager(
                 Log.w(SibionicsConstants.TAG, "discoverServices $cause; reconnecting serial=$SerialNumber")
                 noteLink(SibionicsLinkNotice.SERVICE_MISSING)
                 prepareForReconnect()
-                scheduleReconnect("discoverServices $cause", delayMs = 500L)
+                scheduleReconnect("discoverServices $cause")
             }
         }
     }
