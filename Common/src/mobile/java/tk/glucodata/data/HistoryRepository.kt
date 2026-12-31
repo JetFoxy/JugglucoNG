@@ -1200,6 +1200,7 @@ class HistoryRepository internal constructor(private val database: HistoryDataba
                                 existing?.firstStoredAt,
                                 incoming.firstStoredAt,
                             ),
+                            rate = incoming.rate ?: existing?.rate,
                         )
                     }
                     // The record may be smoothed or calibrated, so comparing it
