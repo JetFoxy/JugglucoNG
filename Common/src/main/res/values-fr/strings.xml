@@ -810,6 +810,7 @@ Pressing OK will generate a connection on this phone and display a QR code that 
     <string name="libreview_active_desc">Activer le téléchargement LibreView</string>
     <string name="libreview_config">LibreView</string>
     <string name="libreview_current">Afficher la glycémie actuelle</string>
+    <string name="libreview_current_desc">Les nouvelles mesures peuvent déclencher un envoi. L’historique est envoyé dans les deux cas. Pour voir les deux courbes sur Libre 1/2, choisissez %1$s dans le mode de données du capteur.</string>
     <string name="libreview_desc">Synchroniser avec Abbott LibreView</string>
     <string name="libreview_email">Courriel</string>
     <string name="libreview_get_account_id">Obtenir l\'identifiant du compte</string>

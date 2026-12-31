@@ -179,6 +179,23 @@ class HistoryChartModelBuilderTests {
     }
 
     @Test
+    fun libreStreamAndHistoryKeepsMinuteReadingsAndJoinsOnlyAvailableHistory() {
+        val points = (0..31).map { minute ->
+            val history = when (minute) {
+                0 -> 95f
+                15 -> 106f
+                else -> 0f
+            }
+            GlucosePoint(NOW + minute * MINUTE, 100f + minute, history).also { it.sensorSerial = "A" }
+        }
+        val input = HistoryChartModelBuilder.SeriesInput("A", true, viewMode = 2, colorArgb = 0, points = points)
+        val chart = HistoryChartModelBuilder.build(listOf(input), MainSensorOwnership.NONE, noCalibration).primary!!
+        assertEquals(points.map { it.value }, chart.runs.flatMap { it.points }.map { it.value })
+        val history = chart.secondaryLanes.single { it.kind == ChartLaneKind.RAW }.runs.single()
+        assertEquals(listOf(95f, 106f), history.points.map { it.value })
+    }
+
+    @Test
     fun aPeerInADualViewModeKeepsItsOtherLane() {
         // Sibionics as a peer in auto+raw: its main run is the auto lane, and
         // its raw signal is a lane beside it — it must not vanish because it is

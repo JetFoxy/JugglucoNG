@@ -972,6 +972,7 @@ Durch Drücken von „OK“ wird eine Verbindung auf diesem Telefon hergestellt 
     <string name="libreview_active_desc">LibreView-Upload aktivieren</string>
     <string name="libreview_config">LibreView</string>
     <string name="libreview_current">Aktuellen Glukosewert anzeigen</string>
+    <string name="libreview_current_desc">Neue Messwerte können Uploads auslösen. Der Verlauf wird in beiden Fällen übertragen. Für beide Kurven bei Libre 1/2 im Datenmodus des Sensors %1$s wählen.</string>
     <string name="libreview_desc">Synchronisierung mit Abbott LibreView</string>
     <string name="libreview_email">E-Mail</string>
     <string name="libreview_get_account_id">Konto-ID anfordern</string>

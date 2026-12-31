@@ -618,6 +618,7 @@ OK дарснаар энэ утсан дээр холболт үүсч, өөр A
     <string name="libreview_active">LibreView рүү илгээх</string>
     <string name="libreview_active_desc">LibreView ачаалахын идэвхжүүлэх</string>
     <string name="libreview_current">Одоогийн глюкозыг харуулах</string>
+    <string name="libreview_current_desc">Шинэ заалт ирэхэд илгээлт эхэлж болно. Аль ч тохиолдолд түүхийг илгээнэ. Libre 1/2-ын хоёр шугамыг харахын тулд мэдрэгчийн өгөгдлийн горимоос %1$s-г сонгоно уу.</string>
     <string name="libreview_is_viewed">Үзсэнээр тэмдэглэх</string>
     <string name="libreview_send_numbers">Инсулин/Нүүрс ус илгээх</string>
     <string name="libreview_send_now">Одоо илгээх</string>

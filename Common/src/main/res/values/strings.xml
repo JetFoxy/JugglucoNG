@@ -679,6 +679,7 @@ Pressing OK will generate a connection on this phone and display a QR code that 
     <string name="libreview_active">Send to LibreView</string>
     <string name="libreview_active_desc">Enable LibreView upload</string>
     <string name="libreview_current">Show current glucose</string>
+    <string name="libreview_current_desc">New readings can trigger uploads. History uploads either way. To see both lines on Libre 1/2, choose %1$s in the sensor’s data mode.</string>
     <string name="libreview_is_viewed">Mark as Viewed</string>
     <string name="libreview_send_numbers">Send Insulin/Carbs</string>
     <string name="libreview_send_now">Send now</string>

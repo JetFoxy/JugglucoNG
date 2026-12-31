@@ -851,6 +851,7 @@
     <string name="libreview_active_desc">启用 LibreView 上传</string>
     <string name="libreview_config">LibreView</string>
     <string name="libreview_current">显示当前血糖</string>
+    <string name="libreview_current_desc">新读数可触发上传。无论开关是否开启，都会上传历史记录。要查看 Libre 1/2 的两条曲线，请在传感器的数据模式中选择“%1$s”。</string>
     <string name="libreview_desc">与 Abbott LibreView 同步</string>
     <string name="libreview_email">电子邮件</string>
     <string name="libreview_get_account_id">获取账户ID</string>

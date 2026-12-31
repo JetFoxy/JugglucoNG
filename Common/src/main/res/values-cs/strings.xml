@@ -630,6 +630,7 @@ Stlačením OK se v tomto telefonu vytvoří připojení a zobrazí se QR kód, 
     <string name="libreview_active">Odesílat do LibreView</string>
     <string name="libreview_active_desc">Zapnout nahrávání do LibreView</string>
     <string name="libreview_current">Zobrazit aktuální glukózu</string>
+    <string name="libreview_current_desc">Nové hodnoty mohou spustit odesílání. Historie se odesílá v obou případech. Pro zobrazení obou křivek Libre 1/2 vyberte v režimu dat senzoru %1$s.</string>
     <string name="libreview_is_viewed">Označit jak zobrazené</string>
     <string name="libreview_send_numbers">Odesílat inzulin/sacharidy</string>
     <string name="libreview_send_now">Odeslat nyní</string>

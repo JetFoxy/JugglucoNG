@@ -897,6 +897,7 @@
     <string name="libreview_active_desc">Włącz przesyłanie LibreView</string>
     <string name="libreview_config">LibreView</string>
     <string name="libreview_current">Pokaż aktualną glukozę</string>
+    <string name="libreview_current_desc">Nowe odczyty mogą uruchamiać wysyłanie. Historia jest wysyłana w obu przypadkach. Aby zobaczyć obie linie na Libre 1/2, wybierz %1$s w trybie danych sensora.</string>
     <string name="libreview_desc">Synchronizuj z Abbott LibreView</string>
     <string name="libreview_email">E-mail</string>
     <string name="libreview_get_account_id">Uzyskaj identyfikator konta</string>

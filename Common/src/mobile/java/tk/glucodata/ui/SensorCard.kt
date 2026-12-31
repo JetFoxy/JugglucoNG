@@ -3053,33 +3053,54 @@ fun SensorCard(
                     stringResource(R.string.auto_raw),
                     stringResource(R.string.raw_auto)
                 )
-                ConnectedButtonGroup(
-                    options = modeLabels.indices.toList(),
-                    selectedOption = sensor.viewMode,
-                    onOptionSelected = { viewModel.setCalibrationMode(sensor.serial, it) },
-                    labelText = { modeLabels[it] },
-                    label = {
-                        Text(
-                            text = modeLabels[it],
-                            maxLines = 1,
-                            softWrap = false,
-                            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
-                            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-                            modifier = Modifier
-                        )
-                    },
-                    modifier = Modifier.fillMaxWidth(),
-                    selectedContainerColor = MaterialTheme.colorScheme.primary,
-                    selectedContentColor = MaterialTheme.colorScheme.onPrimary,
-                    unselectedContainerColor = MaterialTheme.colorScheme.surfaceContainer,
-                    unselectedContentColor = MaterialTheme.colorScheme.onSurface
-                )
                 if (isLibreStreamHistory) {
+                    Column(Modifier.selectableGroup()) {
+                        modeLabels.forEachIndexed { mode, label ->
+                            val selected = sensor.viewMode == mode
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .heightIn(min = 48.dp)
+                                    .selectable(
+                                        selected = selected,
+                                        role = Role.RadioButton,
+                                        onClick = { viewModel.setCalibrationMode(sensor.serial, mode) }
+                                    ),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(12.dp)
+                            ) {
+                                RadioButton(selected = selected, onClick = null)
+                                Text(label, style = MaterialTheme.typography.bodyLarge)
+                            }
+                        }
+                    }
                     Spacer(modifier = Modifier.height(8.dp))
                     Text(
                         stringResource(R.string.libre_history_mode_caption),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                } else {
+                    ConnectedButtonGroup(
+                        options = modeLabels.indices.toList(),
+                        selectedOption = sensor.viewMode,
+                        onOptionSelected = { viewModel.setCalibrationMode(sensor.serial, it) },
+                        labelText = { modeLabels[it] },
+                        label = {
+                            Text(
+                                text = modeLabels[it],
+                                maxLines = 1,
+                                softWrap = false,
+                                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                                textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                                modifier = Modifier
+                            )
+                        },
+                        modifier = Modifier.fillMaxWidth(),
+                        selectedContainerColor = MaterialTheme.colorScheme.primary,
+                        selectedContentColor = MaterialTheme.colorScheme.onPrimary,
+                        unselectedContainerColor = MaterialTheme.colorScheme.surfaceContainer,
+                        unselectedContentColor = MaterialTheme.colorScheme.onSurface
                     )
                 }
                 Spacer(modifier = Modifier.height(20.dp))

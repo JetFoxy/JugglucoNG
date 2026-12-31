@@ -834,6 +834,7 @@ Pressing OK will generate a connection on this phone and display a QR code that 
     <string name="libreview_active_desc">Уключыць загрузку LibreView</string>
     <string name="libreview_config">LibreView</string>
     <string name="libreview_current">Паказаць бягучы ўзровень глюкозы</string>
+    <string name="libreview_current_desc">Новыя паказанні могуць запускаць адпраўку. Гісторыя адпраўляецца ў абодвух выпадках. Каб бачыць абедзве лініі Libre 1/2, выберыце %1$s у рэжыме даных сенсара.</string>
     <string name="libreview_desc">Сінхранізацыя з Abbott LibreView</string>
     <string name="libreview_email">Электронная пошта</string>
     <string name="libreview_get_account_id">Атрымаць ідэнтыфікатар уліковага запісу</string>

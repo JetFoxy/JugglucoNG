@@ -654,6 +654,7 @@ Marka la cadaadiyo OK waxay dhalin doontaa xidhiidh teleefankan oo waxa ay soo b
     <string name="libreview_active">U dir LibreView</string>
     <string name="libreview_active_desc">Daar gelinta LibreView</string>
     <string name="libreview_current">Muuji Gulukooska Hadda</string>
+    <string name="libreview_current_desc">Akhrisyada cusub ayaa bilaabi kara dirista. Labada xaaladoodba taariikhda waa la diraa. Si aad u aragto labada xariiq ee Libre 1/2, ka dooro %1$s habka xogta dareemaha.</string>
     <string name="libreview_is_viewed">U calaamadee sidii loo arkay</string>
     <string name="libreview_send_numbers">Soo dir Insulin/Carbs</string>
     <string name="libreview_send_now">Hadda dir</string>

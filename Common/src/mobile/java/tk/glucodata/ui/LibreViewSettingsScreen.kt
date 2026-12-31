@@ -448,6 +448,10 @@ fun LibreViewSettingsScreen(navController: NavController) {
                 )
                 SettingsSwitchItem(
                     title = stringResource(R.string.libreview_current),
+                    subtitle = stringResource(
+                        R.string.libreview_current_desc,
+                        stringResource(R.string.stream_history_mode)
+                    ),
                     searchAnchor = SettingsSearchAnchors.forRow(R.string.libreview_current),
                     checked = libreCurrent,
                     onCheckedChange = { libreCurrent = it },

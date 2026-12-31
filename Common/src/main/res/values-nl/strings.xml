@@ -919,6 +919,7 @@ Als je op OK drukt, wordt er een verbinding gemaakt op deze telefoon en wordt er
     <string name="libreview_active_desc">Schakel LibreView-upload in</string>
     <string name="libreview_config">LibreView</string>
     <string name="libreview_current">Toon huidige glucose</string>
+    <string name="libreview_current_desc">Nieuwe metingen kunnen een upload starten. De geschiedenis wordt in beide gevallen verzonden. Kies %1$s in de gegevensmodus van de sensor om beide lijnen voor Libre 1/2 te zien.</string>
     <string name="libreview_desc">Synchroniseren met Abbott LibreView</string>
     <string name="libreview_email">E-mail</string>
     <string name="libreview_get_account_id">Account-ID ophalen</string>

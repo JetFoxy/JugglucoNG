@@ -424,6 +424,7 @@
     <string name="libreview_active">Отправлять в LibreView</string>
     <string name="libreview_active_desc">Включить загрузку в LibreView</string>
     <string name="libreview_current">Показывать текущую глюкозу</string>
+    <string name="libreview_current_desc">Новые показания могут запускать отправку. История отправляется в обоих случаях. Чтобы видеть обе линии Libre 1/2, выберите %1$s в режиме данных сенсора.</string>
     <string name="libreview_is_viewed">Отмечать как просмотренные</string>
     <string name="libreview_send_numbers">Отправлять инсулин/углеводы</string>
     <string name="libreview_send_now">Отправить сейчас</string>

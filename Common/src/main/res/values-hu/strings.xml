@@ -621,6 +621,7 @@ Az OK megnyomása létrehoz egy kapcsolatot ezen a telefonon, és megjelenít eg
     <string name="libreview_active">Küldés a LibreView-ba</string>
     <string name="libreview_active_desc">LibreView-feltöltés engedélyezése</string>
     <string name="libreview_current">Aktuális glükózérték megjelenítése</string>
+    <string name="libreview_current_desc">Az új értékek feltöltést indíthatnak. Az előzmények mindkét esetben feltöltődnek. A Libre 1/2 mindkét görbéjéhez válaszd a szenzor adatmódjai közül ezt: %1$s.</string>
     <string name="libreview_is_viewed">Megjelölés megtekintettként</string>
     <string name="libreview_send_numbers">Inzulin/szénhidrát küldése</string>
     <string name="libreview_send_now">Küldés most</string>

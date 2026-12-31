@@ -840,6 +840,7 @@ Pressing OK will generate a connection on this phone and display a QR code that 
     <string name="libreview_active_desc">Aktivera LibreView-uppladdning</string>
     <string name="libreview_config">LibreView</string>
     <string name="libreview_current">Visa aktuell glukos</string>
+    <string name="libreview_current_desc">Nya värden kan starta en uppladdning. Historiken laddas upp i båda fallen. Välj %1$s i sensorns dataläge för att se båda kurvorna för Libre 1/2.</string>
     <string name="libreview_desc">Synkronisera med Abbott LibreView</string>
     <string name="libreview_email">E-post</string>
     <string name="libreview_get_account_id">Få konto-ID</string>
