@@ -27,6 +27,7 @@ import org.robolectric.shadows.ShadowBluetoothDevice
 import tk.glucodata.Applic
 import tk.glucodata.Natives
 import tk.glucodata.SensorBluetooth
+import tk.glucodata.SensorTraceRing
 import tk.glucodata.SuperGattCallback
 import java.util.UUID
 import java.util.concurrent.LinkedBlockingQueue
@@ -76,11 +77,23 @@ class SibionicsPausedDisconnectTest {
         }
         var closes = 0
         var disconnects = 0
+        var discoverCalls = 0
+        var rssiReads = 0
+        val discoverResults = ArrayDeque<Boolean>()
+        var discoverFailure: RuntimeException? = null
         val priorities = mutableListOf<Int>()
         @Implementation fun getDevice(): BluetoothDevice = peer
         @Implementation fun getService(uuid: UUID): BluetoothGattService? =
             service.takeIf { uuid == it.uuid }
-        @Implementation fun discoverServices(): Boolean = true
+        @Implementation fun discoverServices(): Boolean {
+            discoverCalls++
+            discoverFailure?.let { throw it }
+            return discoverResults.removeFirstOrNull() ?: true
+        }
+        @Implementation fun readRemoteRssi(): Boolean {
+            rssiReads++
+            return true
+        }
         @Implementation fun requestConnectionPriority(priority: Int): Boolean {
             priorities.add(priority)
             return true
@@ -100,10 +113,16 @@ class SibionicsPausedDisconnectTest {
     private lateinit var driver: SibionicsBleManager
     private val gattField = SuperGattCallback::class.java.getDeclaredField("mBluetoothGatt").apply { isAccessible = true }
     private val pendingField = SuperGattCallback::class.java.getDeclaredField("connectPending").apply { isAccessible = true }
+    private val rssiLinkMethod = SibionicsBleManager::class.java
+        .getDeclaredMethod("isRssiLinkConnected", BluetoothGatt::class.java)
+        .apply { isAccessible = true }
     private fun field(name: String) = SibionicsBleManager::class.java.getDeclaredField(name).apply { isAccessible = true }
     private fun gatt() = gattField.get(driver) as BluetoothGatt?
     private fun phase() = field("phase").get(driver) as SibionicsLinkPhase
+    private fun rssiAllowed(gatt: BluetoothGatt) = rssiLinkMethod.invoke(driver, gatt) as Boolean
     private fun drain() = shadowOf((field("handler").get(driver) as Handler).looper).idle()
+    private fun advance(delayMs: Long) =
+        shadowOf((field("handler").get(driver) as Handler).looper).idleFor(delayMs, TimeUnit.MILLISECONDS)
 
     @Before fun setUp() {
         Applic.app = RuntimeEnvironment.getApplication() as TestApplication
@@ -259,5 +278,103 @@ class SibionicsPausedDisconnectTest {
         assertFalse(pendingField.getBoolean(driver))
         assertTrue(opened.isEmpty())
         assertEquals(0, Shadow.extract<GattStub>(a).closes)
+    }
+
+    @Test fun staleGattDoesNotRunPendingServiceDiscoveryAfterDisconnect() {
+        assertTrue(driver.connectDevice(0))
+        val a = awaitAttempt()
+        val radio = Shadow.extract<GattStub>(a)
+        driver.onConnectionStateChange(a, BluetoothGatt.GATT_SUCCESS, BluetoothProfile.STATE_CONNECTED)
+        drain()
+        assertEquals(SibionicsLinkPhase.DISCOVERING, phase())
+        assertEquals(0, radio.discoverCalls)
+
+        driver.onConnectionStateChange(a, 19, BluetoothProfile.STATE_DISCONNECTED)
+        drain()
+        advance(1_000L)
+        assertEquals(0, radio.discoverCalls)
+    }
+
+    @Test fun discoveryRefusalRetriesOnceBeforeSucceeding() {
+        assertTrue(driver.connectDevice(0))
+        val a = awaitAttempt()
+        val radio = Shadow.extract<GattStub>(a)
+        radio.discoverResults.addLast(false)
+        radio.discoverResults.addLast(true)
+
+        driver.onConnectionStateChange(a, BluetoothGatt.GATT_SUCCESS, BluetoothProfile.STATE_CONNECTED)
+        drain()
+        advance(250L)
+        assertEquals(1, radio.discoverCalls)
+        assertEquals(SibionicsLinkPhase.DISCOVERING, phase())
+        assertSame(a, gatt())
+
+        advance(500L)
+        assertEquals(2, radio.discoverCalls)
+        assertEquals(SibionicsLinkPhase.DISCOVERING, phase())
+        assertSame(a, gatt())
+        assertEquals(0, radio.closes)
+    }
+
+    @Test fun repeatedDiscoveryRefusalTearsDownAndSchedulesReconnect() {
+        assertTrue(driver.connectDevice(0))
+        val a = awaitAttempt()
+        val radio = Shadow.extract<GattStub>(a)
+        radio.discoverResults.addLast(false)
+        radio.discoverResults.addLast(false)
+
+        driver.onConnectionStateChange(a, BluetoothGatt.GATT_SUCCESS, BluetoothProfile.STATE_CONNECTED)
+        drain()
+        advance(250L)
+        assertEquals(1, radio.discoverCalls)
+        assertSame(a, gatt())
+
+        advance(500L)
+        assertEquals(2, radio.discoverCalls)
+        assertNull(gatt())
+        assertEquals(SibionicsLinkPhase.IDLE, phase())
+        assertTrue(radio.closes > 0)
+        assertTrue(field("reconnectDueAtMs").getLong(driver) > 0L)
+    }
+
+    @Test fun rssiPollingIsSuppressedDuringSetupAndAllowedWhileStreaming() {
+        assertTrue(driver.connectDevice(0))
+        val a = awaitAttempt()
+        driver.onConnectionStateChange(a, BluetoothGatt.GATT_SUCCESS, BluetoothProfile.STATE_CONNECTED)
+        drain()
+        assertEquals(SibionicsLinkPhase.DISCOVERING, phase())
+        assertFalse(rssiAllowed(a))
+
+        driver.onServicesDiscovered(a, BluetoothGatt.GATT_SUCCESS)
+        assertEquals(SibionicsLinkPhase.ENABLING_NOTIFY, phase())
+        assertFalse(rssiAllowed(a))
+
+        val radio = Shadow.extract<GattStub>(a)
+        driver.onDescriptorWrite(a, radio.notify.getDescriptor(SibionicsConstants.CCCD), BluetoothGatt.GATT_SUCCESS)
+        emitEmptyPage(a)
+        drain()
+        assertEquals(SibionicsLinkPhase.STREAMING, phase())
+        assertTrue(rssiAllowed(a))
+    }
+
+    @Test fun connectionParamsUpdatesLogCurrentGattAndIgnoreStaleGatt() {
+        assertTrue(driver.connectDevice(0))
+        val a = awaitAttempt()
+        driver.onConnectionStateChange(a, BluetoothGatt.GATT_SUCCESS, BluetoothProfile.STATE_CONNECTED)
+        drain()
+
+        driver.onConnectionUpdated(a, 12, 0, 500, BluetoothGatt.GATT_SUCCESS)
+        val afterCurrent = SensorTraceRing.snapshot()
+        assertTrue(
+            afterCurrent.any {
+                it.contains("SibionicsManaged") &&
+                    it.contains("conn params interval=12 latency=0 timeout=500 status=0 phase=DISCOVERING")
+            },
+        )
+
+        val stale = Shadow.newInstanceOf(BluetoothGatt::class.java)
+        driver.onConnectionUpdated(stale, 80, 4, 600, BluetoothGatt.GATT_SUCCESS)
+        val afterStale = SensorTraceRing.snapshot()
+        assertFalse(afterStale.any { it.contains("conn params interval=80 latency=4 timeout=600") })
     }
 }
