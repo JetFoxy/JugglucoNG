@@ -229,6 +229,7 @@ public   View addnumberview(MainActivity context,final int bron,final long time,
     else  {
         valueedit = geteditview(context,new editfocus());
         }
+    valueedit.setHint(R.string.value);
     valueedit.setMinEms(isWearable?2:4);
 
         deletebutton = new Button(context);
@@ -1033,7 +1034,6 @@ static EditText geteditview(Context context,View.OnFocusChangeListener focus) {
     under.setMinEms(2);
     under.setOnFocusChangeListener(focus);
     under.setSelectAllOnFocus(true);
-    under.setMinHeight(GlucoseCurve.dpToPx(50));
     closekeyboard(under) ;
     return under;
 }

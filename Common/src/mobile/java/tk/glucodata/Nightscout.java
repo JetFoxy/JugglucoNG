@@ -81,6 +81,7 @@ public static void show(Activity context,View parent) {
 	String key=Natives.getApiSecret();
 	String[] oldkey={key};
     var editkey= new EditText(context);
+    tk.glucodata.util.labelInput(secret, editkey);
         editkey.setImeOptions(editoptions);
         editkey.setInputType(InputType.TYPE_TEXT_VARIATION_PASSWORD);
         editkey.setTransformationMethod(new PasswordTransformationMethod());
@@ -90,8 +91,11 @@ public static void show(Activity context,View parent) {
        var visible = new CheckBox(context);
        //visible.setText(R.string.visible);
        visible.setButtonDrawable(R.drawable.password_visible);
+       visible.setContentDescription(visible.getContext().getString(R.string.show_password));
 /*      visible.setMinimumWidth(0); visible.setMinWidth(0);*/
         visible.setOnCheckedChangeListener( (buttonView,  isChecked)-> {
+               buttonView.setContentDescription(buttonView.getContext().getString(
+                       isChecked ? R.string.hide_password : R.string.show_password));
                         editkey.setInputType(isChecked?InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD:InputType.TYPE_TEXT_VARIATION_PASSWORD);
                         if(isChecked)
                                         editkey.setTransformationMethod(null);
@@ -101,10 +105,12 @@ public static void show(Activity context,View parent) {
 	 var labport=getlabel(context,"SSL "+context.getString(R.string.port));
 	var oldport=Natives.getsslport();
   	var portview=getnumedit(context, ""+oldport);
+	tk.glucodata.util.labelInput(labport, portview);
                         
 	 var labinterval=getlabel(context,R.string.interval);
 	int interval=Natives.getinterval();
   	var intervalview=getnumedit(context, ""+interval);
+	tk.glucodata.util.labelInput(labinterval, intervalview);
    
 	save.setOnClickListener(
 		v -> {

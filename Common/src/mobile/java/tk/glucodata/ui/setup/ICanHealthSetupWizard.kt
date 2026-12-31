@@ -6,6 +6,7 @@
 
 package tk.glucodata.ui.setup
 
+import tk.glucodata.ui.components.ExpressiveTextField
 import tk.glucodata.ui.components.SensorWizardHero
 import tk.glucodata.ui.components.rememberSensorHeroCompact
 import androidx.compose.material3.ButtonDefaults
@@ -29,7 +30,6 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -305,7 +305,7 @@ private fun ICanHealthManualEntryDialog(
         title = { Text(stringResource(R.string.enter_code_manually)) },
         text = {
             Column {
-                OutlinedTextField(
+                ExpressiveTextField(
                     value = value,
                     onValueChange = { input ->
                         value = input.uppercase().filter { it.isLetterOrDigit() }
@@ -313,7 +313,7 @@ private fun ICanHealthManualEntryDialog(
                     label = { Text(stringResource(R.string.serial_number_label)) },
                     placeholder = { Text(ICAN_HEALTH_ONBOARDING_EXAMPLE) },
                     supportingText = {
-                        Text(stringResource(R.string.serial_number_supporting, ICAN_HEALTH_ONBOARDING_EXAMPLE))
+                        Text(stringResource(R.string.field_example, ICAN_HEALTH_ONBOARDING_EXAMPLE))
                     },
                     keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = KeyboardType.Ascii),
                     singleLine = true,

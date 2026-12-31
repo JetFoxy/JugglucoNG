@@ -87,6 +87,7 @@ void mkchangelabel(MainActivity context,Runnable onsave,View parent) {
         TextView labeltext = new TextView(context);
         labeltext.setText(R.string.numlabel);
         label = new EditText(context);
+        tk.glucodata.util.labelInput(labeltext, label);
         label.setInputType(InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD);
 
         label.setImeOptions(editoptions);
@@ -96,6 +97,7 @@ void mkchangelabel(MainActivity context,Runnable onsave,View parent) {
             TextView prectext = new TextView(context);
             prectext.setText(R.string.roundto);
             labelprec = new EditText(context);
+            tk.glucodata.util.labelInput(prectext, labelprec);
             labelprec.setInputType(InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_FLAG_DECIMAL);
             labelprec.setMinEms(3);
          labelprec.setImeOptions(editoptions);
@@ -104,6 +106,7 @@ void mkchangelabel(MainActivity context,Runnable onsave,View parent) {
         TextView weighttext = new TextView(context);
         weighttext.setText(R.string.weight);
         labelweight = new EditText(context);
+        tk.glucodata.util.labelInput(weighttext, labelweight);
         labelweight.setInputType( InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_FLAG_DECIMAL);
         labelweight.setMinEms(3);
         labelweight.setImeOptions(editoptions);

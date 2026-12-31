@@ -1,5 +1,6 @@
 package tk.glucodata.ui
 
+import tk.glucodata.ui.components.ExpressiveTextField
 import tk.glucodata.ui.components.IconButtonTooltip
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.foundation.layout.Arrangement
@@ -11,7 +12,6 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -41,7 +41,7 @@ fun MQAccountFields(
 
     Column(
         modifier = modifier,
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+        verticalArrangement = Arrangement.spacedBy(20.dp),
     ) {
         if (title != null) {
             Text(
@@ -57,7 +57,7 @@ fun MQAccountFields(
             )
         }
 
-        OutlinedTextField(
+        ExpressiveTextField(
             value = phone,
             onValueChange = onPhoneChange,
             label = {
@@ -75,7 +75,7 @@ fun MQAccountFields(
             value = password,
             onValueChange = onPasswordChange,
         )
-        OutlinedTextField(
+        ExpressiveTextField(
             value = apiBaseUrl,
             onValueChange = onApiBaseUrlChange,
             label = { Text(stringResource(R.string.mq_api_url_label)) },

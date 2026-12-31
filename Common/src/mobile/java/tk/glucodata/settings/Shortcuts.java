@@ -241,12 +241,14 @@ void mkshort(MainActivity act) {
 if(shortedit==null) {
 	TextView label=getlabel(act,R.string.shortcut);
 	labedit=new EditText(act);
+	tk.glucodata.util.labelInput(label, labedit);
 	labedit.setInputType(InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD);
 
 	labedit.setImeOptions( EditorInfo.IME_FLAG_NO_EXTRACT_UI| EditorInfo.IME_FLAG_NO_FULLSCREEN| EditorInfo.IME_ACTION_DONE);
 	labedit.setMinEms(7);
 	TextView value=getlabel(act,R.string.value);
 	valedit=new EditText(act);
+	tk.glucodata.util.labelInput(value, valedit);
 	valedit.setMinEms(3);
 	valedit.setInputType(InputType.TYPE_CLASS_NUMBER |InputType.TYPE_NUMBER_FLAG_DECIMAL);//| InputType.IME_FLAG_NO_FULLSCREEN);
 

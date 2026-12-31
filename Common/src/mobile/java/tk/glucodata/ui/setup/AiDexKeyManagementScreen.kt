@@ -1,5 +1,6 @@
 package tk.glucodata.ui.setup
 
+import tk.glucodata.ui.components.ExpressiveTextField
 import androidx.compose.material3.ButtonDefaults
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -29,7 +30,6 @@ import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -280,7 +280,8 @@ internal fun AiDexKeyManagementScreen(
                     modifier = Modifier.padding(16.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
-                    OutlinedTextField(
+                    ExpressiveTextField(
+                        characterLimit = 32,
                         value = serialInput,
                         onValueChange = {
                             serialInput = it.take(32)
@@ -290,6 +291,9 @@ internal fun AiDexKeyManagementScreen(
                         label = { Text(stringResource(R.string.serial_number_label)) },
                         singleLine = true,
                         isError = serialInput.isNotBlank() && normalizedSerial == null,
+                        supportingText = if (serialInput.isNotBlank() && normalizedSerial == null) {
+                            { Text(stringResource(R.string.invalid_code_format)) }
+                        } else null,
                         enabled = !busy,
                         modifier = Modifier.fillMaxWidth(),
                     )
@@ -472,7 +476,8 @@ internal fun AiDexKeyManagementScreen(
                                 label = { Text(stringResource(it.labelRes)) },
                                 modifier = Modifier.fillMaxWidth(),
                             )
-                            OutlinedTextField(
+                            ExpressiveTextField(
+                                characterLimit = 11,
                                 value = phone,
                                 onValueChange = {
                                     phone = it.filter(Char::isDigit).take(11)
@@ -481,6 +486,9 @@ internal fun AiDexKeyManagementScreen(
                                 label = { Text(stringResource(R.string.ottai_phone_hint)) },
                                 leadingIcon = { Text("+86") },
                                 isError = phone.isNotBlank() && normalizedPhone == null,
+                                supportingText = if (phone.isNotBlank() && normalizedPhone == null) {
+                                    { Text(stringResource(R.string.sms_contact_invalid)) }
+                                } else null,
                                 singleLine = true,
                                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
                                 enabled = !busy,
@@ -516,7 +524,7 @@ internal fun AiDexKeyManagementScreen(
                                 ) {
                                     Text(stringResource(R.string.ottai_send_code))
                                 }
-                                OutlinedTextField(
+                                ExpressiveTextField(
                                     value = code,
                                     onValueChange = { code = it.filter(Char::isDigit) },
                                     label = { Text(stringResource(R.string.ottai_code_hint)) },
@@ -526,7 +534,7 @@ internal fun AiDexKeyManagementScreen(
                                     modifier = Modifier.fillMaxWidth(),
                                 )
                             } else {
-                                OutlinedTextField(
+                                ExpressiveTextField(
                                     value = password,
                                     onValueChange = { password = it },
                                     label = { Text(stringResource(R.string.ottai_password_hint)) },

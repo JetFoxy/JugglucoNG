@@ -10,12 +10,23 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.*
 import androidx.compose.ui.unit.dp
 import tk.glucodata.R
 import tk.glucodata.ui.symbols.Symbols
+
+@Composable
+internal fun PasswordVisibilityButton(visible: Boolean, enabled: Boolean = true, onClick: () -> Unit) {
+    val action = stringResource(if (visible) R.string.hide_password else R.string.show_password)
+    IconButtonTooltip(action) {
+        IconButton(onClick = onClick, enabled = enabled, shapes = IconButtonDefaults.shapes()) {
+            Icon(if (visible) Symbols.VisibilityOffFilled else Symbols.VisibilityFilled, action)
+        }
+    }
+}
 
 /** The password control shared with the MQ account form. */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -28,8 +39,8 @@ fun AccountPasswordField(
     supportingText: String? = null,
     onDone: () -> Unit = {},
 ) {
-    var visible by rememberSaveable { mutableStateOf(false) }
-    OutlinedTextField(
+    var visible by rememberSaveable(enabled) { mutableStateOf(false) }
+    ExpressiveTextField(
         value = value, onValueChange = onValueChange,
         label = { Text(stringResource(R.string.password)) },
         singleLine = true, enabled = enabled,
@@ -39,12 +50,7 @@ fun AccountPasswordField(
         visualTransformation = if (visible) VisualTransformation.None else PasswordVisualTransformation(),
         supportingText = supportingText?.let { { Text(it) } },
         trailingIcon = {
-            val description = stringResource(if (visible) R.string.hide_password else R.string.show_password)
-            IconButtonTooltip(description) {
-                IconButton(onClick = { visible = !visible }, shapes = IconButtonDefaults.shapes()) {
-                    Icon(if (visible) Symbols.VisibilityOffFilled else Symbols.VisibilityFilled, description)
-                }
-            }
+            PasswordVisibilityButton(visible, enabled = enabled) { visible = !visible }
         },
         modifier = modifier.fillMaxWidth(),
     )
@@ -80,8 +86,14 @@ fun AccountPhoneField(
             if (text != latestValue) latestChange(text)
         }
     }
-    OutlinedTextField(
-        state = field, enabled = enabled, isError = isError,
+    TextField(
+        state = field, enabled = enabled, isError = enabled && isError,
+        shape = ExpressiveFieldDefaults.shape,
+        colors = ExpressiveFieldDefaults.colors(),
+        supportingText = if (enabled && isError) {
+            { Text(stringResource(R.string.sms_contact_invalid)) }
+        } else null,
+        trailingIcon = if (enabled && isError) ({ Icon(Symbols.Error, contentDescription = null) }) else null,
         label = { Text(label) }, lineLimits = TextFieldLineLimits.SingleLine,
         placeholder = placeholder?.let { { Text(it) } },
         inputTransformation = InputTransformation {
@@ -89,7 +101,7 @@ fun AccountPhoneField(
             if (normalized != asCharSequence().toString()) replace(0, length, normalized)
         },
         outputTransformation = outputTransformation,
-        labelPosition = TextFieldLabelPosition.Attached(alwaysMinimize = inlinePrefix),
+        labelPosition = TextFieldLabelPosition.Attached(alwaysMinimize = inlinePrefix || LocalDensity.current.fontScale >= 1.3f),
         suffix = suffix,
         prefix = if (inlinePrefix) ({ Text(prefix) }) else null,
         leadingIcon = if (inlinePrefix) null else ({

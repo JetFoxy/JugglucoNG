@@ -1,5 +1,6 @@
 package tk.glucodata.ui.setup
 
+import tk.glucodata.ui.components.ExpressiveTextField
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.OutputTransformation
@@ -228,7 +229,7 @@ private fun InvitationContact(form: Editor, enabled: Boolean) {
         shape = DeviceCardDefaults.Shape,
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
     ) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(20.dp)) {
             Text(form.recipient, style = MaterialTheme.typography.titleMedium)
             ConnectedButtonGroup(
                 options = listOf(false, true), selectedOption = form.phone, enabled = enabled,
@@ -274,7 +275,7 @@ private fun InvitationContact(form: Editor, enabled: Boolean) {
                         (form.address.length >= 3 && SyaiSharing.callingCode(form.address) == null),
                 )
             } else {
-                OutlinedTextField(
+                ExpressiveTextField(
                     value = form.address, onValueChange = { form.address = it.trim() },
                     label = { Text(email) }, singleLine = true, enabled = enabled,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email,
@@ -282,7 +283,7 @@ private fun InvitationContact(form: Editor, enabled: Boolean) {
                     modifier = Modifier.fillMaxWidth(),
                 )
             }
-            OutlinedTextField(
+            ExpressiveTextField(
                 value = form.note, onValueChange = { form.note = it },
                 label = { Text(stringResource(R.string.sms_contact_label)) },
                 singleLine = true, enabled = enabled,

@@ -56,7 +56,7 @@ Corner radii come from the M3 Expressive scale: **4, 8, 12, 16, 20, 28, 32, full
 |---:|---|
 | 4 | Inner corners of grouped rows and connected buttons |
 | 12 | Settings rows and groups (`cardShape`), icon tiles, small tiles |
-| 16 | Cards inside cards, list containers |
+| 16 | Text fields, cards inside cards, list containers |
 | 20 | Status cards beside settings rows |
 | 28 | Dialogs, bottom sheets, large hero containers |
 | full | Buttons, chips, pills, circular indicators (`CircleShape`) |
@@ -158,6 +158,7 @@ Reach for these before building a surface by hand.
 | A setting that reveals more | `ExpandableSettingsCard`, `DisclosingSwitchCard` | same |
 | A feature's on/off hero | `MasterSwitchCard` | same |
 | A setting with its own inline controls (slider, button group) | Control card, composed locally; see below | `DataSmoothingSettingsScreen.kt` |
+| Text, numbers or credentials | `ExpressiveTextField`, `AccountPhoneField`, `AccountPasswordField` | `components/ExpressiveTextField.kt`, `components/AccountFields.kt` |
 | The label and value over a slider | `SliderHeader` + `SliderHeaderStyle`; `SettingsSlider` in a `SettingsControlsCard`; see Sliders | `components/SliderHeader.kt` |
 | A destructive row | `DangerItem` | same |
 | A thing the app is connected to (Clone link, meter) | `DeviceCard` + `DevicePauseButton`; see Device cards | `components/DeviceCard.kt` |
@@ -373,6 +374,56 @@ settings row with a sheet behind it:
     multi-select group).
 - **Dialog** — a decision that blocks: confirmation, short text entry, 2–4 exclusive options.
 - **Bottom sheet** — a task with its own content, or one that needs the screen behind it.
+
+### Text fields and input
+
+Follow the June 2026 [Expressive specifications](https://m3.material.io/components/text-fields/specs),
+[field guidelines](https://m3.material.io/components/text-fields/guidelines) and
+[accessibility guidance](https://m3.material.io/components/text-fields/accessibility).
+
+- Use `ExpressiveTextField` for phone forms, setup, dialogs and sheets. The filled default
+  uses `surfaceContainer`, 16dp corners, a 56dp minimum height, 16dp horizontal insets
+  and no bottom indicator. The label moves above the value **inside** the container.
+  Keep the caret primary, text `onSurface` and labels `onSurfaceVariant`. Preserve the
+  Material focus, selection, hover, error and disabled states. When the parent has the
+  same tone, change the backing surface or use an outlined form throughout.
+- Leave 20dp between independent fields. Keep related fields on the same leading edge.
+  Use the available column on compact screens and constrain the form on wide screens.
+  `AdaptiveFieldRow` stacks short numeric fields when labels, values and units need the
+  width. Reserve connected corners for two or three closely related answers with short
+  supporting text. Each error still belongs to its own field.
+- Give each field a short, translated label. Keep it visible when populated. A nearby
+  persistent caption may label a compact value if accessibility exposes the same name.
+  Put examples in placeholders or supporting text. Move instructions and optionality out
+  of long labels before they wrap. Never ellipsize a label, unit or correction.
+- Use `GlucoseFieldLabel` for glucose inputs in the app's selected unit. Show the
+  quantity or threshold name alone. Keep the unit in accessibility descriptions
+  and omit it from the visible trigger choices and their summaries. Show units
+  explicitly in unit selectors, mixed-unit contexts and exported values.
+- Put other units and fixed prefixes outside the editable value. Keep the existing parser,
+  decimal separator handling, selection and IME actions. Use one line for short answers
+  and let notes and templates grow. State-based phone formatting and selection-aware
+  template editing use Material `TextField` with `ExpressiveFieldDefaults` directly.
+- Keep pickers distinct from text fields. Use a single tappable row with the current
+  choice and a trailing chevron. Clip the press indication to the row shape.
+- Replace help with a specific correction at the same location. Set `isError` and use
+  the error icon unless the slot already has a necessary action. Allow help to wrap.
+  `characterLimit` displays the existing limit. Filtering and validation stay with the
+  owner. Use `readOnly` for selectable fixed values and `enabled = false` for unavailable
+  controls, including their actions.
+- Clear is appropriate for a reversible draft. Opt in with `clearable` only if an empty
+  edit is safe. Keep password visibility and scan actions available in their own slots.
+  Use a translated description and at least 48dp per target. Never announce a secret
+  through a label or error message.
+- Keep search, secure PIN pads, time entry and value steppers specialised. A
+  `BasicTextField` needs an accessible label, a visible caret and a full-size edit target.
+  On Wear, keep one short input per step and use Wear colours and type. For existing
+  Android Views use the themed `EditText` and link the caption with `android:labelFor`
+  or `util.labelInput`. Keep compact Wear insets.
+- Verify empty, focused, populated, erroneous, disabled and read-only states in light
+  and dark themes. Check narrow widths, large fonts, RTL, keyboard navigation, selection
+  and assistive labels. Exercise both glucose units where relevant. The
+  `ExpressiveTextFieldTests` renders are in `Common/build/outputs/layout-regressions/`.
 
 ### Sliders
 

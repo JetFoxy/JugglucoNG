@@ -2,12 +2,11 @@
 
 package tk.glucodata.ui
 
-import tk.glucodata.ui.components.AdaptiveTrailingRow
-import tk.glucodata.ui.components.IconButtonTooltip
-import androidx.compose.material3.IconButtonDefaults
-import androidx.compose.material3.ButtonDefaults
+import tk.glucodata.ui.components.ExpressiveTextField
+import tk.glucodata.ui.components.PasswordVisibilityButton
 import android.widget.Toast
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -25,16 +24,12 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -43,7 +38,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
@@ -61,7 +55,6 @@ import tk.glucodata.ui.components.AppTopBar
 import tk.glucodata.ui.components.scrollsUnderTopBar
 import tk.glucodata.ui.components.CardPosition
 import tk.glucodata.ui.components.CompactSheetDragHandle
-import tk.glucodata.ui.components.SectionLabel
 import tk.glucodata.ui.components.StyledSwitch
 import tk.glucodata.ui.components.StableModalBottomSheet
 import tk.glucodata.ui.components.cardShape
@@ -177,7 +170,6 @@ fun ApiSourceSettingsScreen(navController: NavController) {
         )
     }
 
-    val activeAlpha = if (enabled) 1f else 0.68f
     val isVk = preset == ApiGlucoseSourceRegistry.PRESET_VK_DIRECT
     val isTelegram = preset == ApiGlucoseSourceRegistry.PRESET_TELEGRAM_BOT
     val isCredentialPreset = isVk || isTelegram
@@ -201,7 +193,6 @@ fun ApiSourceSettingsScreen(navController: NavController) {
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             item("api_source_card") {
-                SectionLabel(stringResource(R.string.api_source_title), topPadding = 0.dp)
                 Surface(
                     modifier = Modifier.fillMaxWidth(),
                     shape = cardShape(CardPosition.SINGLE),
@@ -219,7 +210,7 @@ fun ApiSourceSettingsScreen(navController: NavController) {
                             SourceIcon(enabled)
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
-                                    text = stringResource(apiSourcePresetTitle(preset)),
+                                    text = stringResource(R.string.api_source_import_readings),
                                     style = MaterialTheme.typography.titleMedium
                                 )
                                 Text(
@@ -240,16 +231,16 @@ fun ApiSourceSettingsScreen(navController: NavController) {
                         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.42f))
 
                         Column(
-                            modifier = Modifier.alpha(activeAlpha),
-                            verticalArrangement = Arrangement.spacedBy(12.dp)
+                            verticalArrangement = Arrangement.spacedBy(20.dp)
                         ) {
-                            SourcePresetRow(
-                                preset = preset,
-                                onChangePreset = { showPresetSheet = true }
+                            ApiChoiceRow(
+                                label = stringResource(R.string.api_source_preset),
+                                value = stringResource(apiSourcePresetTitle(preset)),
+                                onClick = { showPresetSheet = true }
                             )
 
                             if (isCredentialPreset) {
-                                OutlinedTextField(
+                                ExpressiveTextField(
                                     value = token,
                                     onValueChange = {
                                         token = it
@@ -275,21 +266,14 @@ fun ApiSourceSettingsScreen(navController: NavController) {
                                         PasswordVisualTransformation()
                                     },
                                     trailingIcon = {
-                                        IconButtonTooltip(if (showSecret) stringResource(R.string.hide_password) else stringResource(R.string.show_password)) {
-                                            IconButton(onClick = { showSecret = !showSecret }, shapes = IconButtonDefaults.shapes()) {
-                                                Icon(
-                                                    if (showSecret) Symbols.VisibilityOffFilled else Symbols.VisibilityFilled,
-                                                    contentDescription = if (showSecret) stringResource(R.string.hide_password) else stringResource(R.string.show_password)
-                                                )
-                                            }
-                                        }
+                                        PasswordVisibilityButton(showSecret) { showSecret = !showSecret }
                                     },
                                     keyboardOptions = KeyboardOptions(
-                                        keyboardType = KeyboardType.Text,
+                                        keyboardType = KeyboardType.Password,
                                         imeAction = ImeAction.Next
                                     )
                                 )
-                                OutlinedTextField(
+                                ExpressiveTextField(
                                     value = peerId,
                                     onValueChange = {
                                         peerId = if (isTelegram) {
@@ -331,7 +315,7 @@ fun ApiSourceSettingsScreen(navController: NavController) {
                             }
 
                             if (isVk) {
-                                OutlinedTextField(
+                                ExpressiveTextField(
                                     value = apiVersion,
                                     onValueChange = {
                                         apiVersion = it
@@ -347,14 +331,16 @@ fun ApiSourceSettingsScreen(navController: NavController) {
                                 )
                             }
 
-                            OutlinedTextField(
+                            ExpressiveTextField(
                                 value = url,
                                 onValueChange = {
-                                    url = it
-                                    persist()
+                                    if ('\r' !in it && '\n' !in it) {
+                                        url = it
+                                        persist()
+                                    }
                                 },
                                 modifier = Modifier.fillMaxWidth(),
-                                singleLine = true,
+                                maxLines = 3,
                                 label = { Text(stringResource(R.string.api_source_url_label)) },
                                 leadingIcon = { Icon(Symbols.LinkFilled, contentDescription = null) },
                                 keyboardOptions = KeyboardOptions(
@@ -364,7 +350,7 @@ fun ApiSourceSettingsScreen(navController: NavController) {
                             )
 
                             if (!isVk) {
-                                OutlinedTextField(
+                                ExpressiveTextField(
                                     value = headers,
                                     onValueChange = {
                                         headers = it
@@ -381,7 +367,7 @@ fun ApiSourceSettingsScreen(navController: NavController) {
                                 )
                             }
 
-                            OutlinedTextField(
+                            ExpressiveTextField(
                                 value = pollSeconds,
                                 onValueChange = {
                                     pollSeconds = it.filter { ch -> ch.isDigit() }
@@ -424,39 +410,6 @@ private fun SourceIcon(enabled: Boolean) {
 }
 
 @Composable
-private fun SourcePresetRow(
-    preset: String,
-    onChangePreset: () -> Unit
-) {
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        shape = cardShape(CardPosition.SINGLE, radius = 10.dp),
-        color = MaterialTheme.colorScheme.surfaceContainer
-    ) {
-        AdaptiveTrailingRow(
-            modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
-            trailingContent = {
-                TextButton(onClick = onChangePreset, shapes = ButtonDefaults.shapes(), contentPadding = ButtonDefaults.TextButtonContentPadding) {
-                    Text(stringResource(R.string.outbound_api_change_preset))
-                }
-            }
-        ) {
-            Column {
-                Text(
-                    text = stringResource(R.string.api_source_preset),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-                Text(
-                    text = stringResource(apiSourcePresetTitle(preset)),
-                    style = MaterialTheme.typography.bodyLarge
-                )
-            }
-        }
-    }
-}
-
-@Composable
 private fun SourcePresetPickerSheet(
     title: String,
     presets: List<SourcePresetSpec>,
@@ -472,7 +425,8 @@ private fun SourcePresetPickerSheet(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(start = 16.dp, end = 16.dp, bottom = 24.dp),
+                .verticalScroll(rememberScrollState())
+                .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             Text(
@@ -482,9 +436,8 @@ private fun SourcePresetPickerSheet(
             )
             presets.forEach { preset ->
                 Surface(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clickable { onPreset(preset.id) },
+                    onClick = { onPreset(preset.id) },
+                    modifier = Modifier.fillMaxWidth(),
                     shape = cardShape(CardPosition.SINGLE, radius = 12.dp),
                     color = MaterialTheme.colorScheme.surfaceContainerHigh
                 ) {

@@ -2,6 +2,8 @@
 
 package tk.glucodata.ui
 
+import tk.glucodata.ui.components.ExpressiveTextField
+import tk.glucodata.ui.components.GlucoseFieldLabel
 import tk.glucodata.ui.util.readableOn
 import tk.glucodata.ui.util.semanticReadableOn
 import tk.glucodata.ui.util.formatUiPercent
@@ -1846,9 +1848,8 @@ fun SensorCard(
             title = { Text(stringResource(R.string.calibrate_sensor_title)) },
             text = {
                 val isMmol = tk.glucodata.ui.util.GlucoseFormatter.isMmolApp()
-                val unitLabel = if (isMmol) "mmol/L" else "mg/dL"
                 Column {
-                    Text(stringResource(R.string.calibrate_sensor_desc, unitLabel))
+                    Text(stringResource(R.string.calibrate_sensor_desc))
                     Spacer(modifier = Modifier.height(8.dp))
                     Text(
                         text = stringResource(R.string.calibrate_sensor_timing_note),
@@ -1856,7 +1857,7 @@ fun SensorCard(
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     Spacer(modifier = Modifier.height(12.dp))
-                    androidx.compose.material3.OutlinedTextField(
+                    ExpressiveTextField(
                         value = calibrationInputText,
                         onValueChange = { newVal ->
                             calibrationInputText = if (isMmol) {
@@ -1871,7 +1872,7 @@ fun SensorCard(
                                 newVal.filter { c -> c.isDigit() }
                             }
                         },
-                        label = { Text(stringResource(R.string.glucose_with_unit, unitLabel)) },
+                        label = { GlucoseFieldLabel(stringResource(R.string.glucose)) },
                         keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
                             keyboardType = if (isMmol)
                                 androidx.compose.ui.text.input.KeyboardType.Decimal
@@ -1952,7 +1953,7 @@ fun SensorCard(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 Spacer(modifier = Modifier.height(20.dp))
-                androidx.compose.material3.OutlinedTextField(
+                ExpressiveTextField(
                     value = mqQrInput,
                     onValueChange = { mqQrInput = it.trim().uppercase(java.util.Locale.US) },
                     label = { Text(stringResource(R.string.scan_sensor_qr)) },
@@ -2011,7 +2012,6 @@ fun SensorCard(
             dragHandle = { BottomSheetDefaults.DragHandle() }
         ) {
             val isMmol = tk.glucodata.ui.util.GlucoseFormatter.isMmolApp()
-            val unitLabel = if (isMmol) "mmol/L" else "mg/dL"
             val inputValue = mqCalibrationInputText.toFloatOrNull()
             val glucoseMgDl = inputValue?.let {
                 (if (isMmol) tk.glucodata.ui.util.GlucoseFormatter.mmolToMg(it) else it).toInt()
@@ -2030,12 +2030,12 @@ fun SensorCard(
                 )
                 Spacer(modifier = Modifier.height(8.dp))
                 Text(
-                    text = stringResource(R.string.mq_manual_calibration_desc, unitLabel),
+                    text = stringResource(R.string.mq_manual_calibration_desc),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 Spacer(modifier = Modifier.height(20.dp))
-                androidx.compose.material3.OutlinedTextField(
+                ExpressiveTextField(
                     value = mqCalibrationInputText,
                     onValueChange = { newVal ->
                         mqCalibrationInputText = if (isMmol) {
@@ -2052,7 +2052,7 @@ fun SensorCard(
                             newVal.filter { c -> c.isDigit() }
                         }
                     },
-                    label = { Text(stringResource(R.string.glucose_with_unit, unitLabel)) },
+                    label = { GlucoseFieldLabel(stringResource(R.string.glucose)) },
                     keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
                         keyboardType = if (isMmol) {
                             androidx.compose.ui.text.input.KeyboardType.Decimal

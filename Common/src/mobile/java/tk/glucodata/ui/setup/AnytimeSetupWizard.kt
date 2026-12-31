@@ -10,6 +10,7 @@
 
 package tk.glucodata.ui.setup
 
+import tk.glucodata.ui.components.ExpressiveTextField
 import tk.glucodata.ui.components.SensorWizardHero
 import tk.glucodata.ui.components.rememberSensorHeroCompact
 import tk.glucodata.ui.components.AdaptiveButtonRow
@@ -49,7 +50,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -805,7 +805,9 @@ private fun AnytimeManualQrEntryDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.enter_code_manually)) },
         text = {
-            OutlinedTextField(
+            ExpressiveTextField(
+                label = { Text(stringResource(R.string.qr_code)) },
+                clearable = true,
                 value = text,
                 onValueChange = { text = normalizeAnytimeQrCode(it) },
                 singleLine = true,

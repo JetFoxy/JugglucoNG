@@ -99,7 +99,7 @@ def fixed_text_control_height(text, path):
     hits = []
     calls = re.finditer(
         r"(?:(?<![\w.])|(?<=material3\.))(?:Button|FilledTonalButton|OutlinedButton|ElevatedButton|TextButton|"
-        r"ToggleButton|TextField|OutlinedTextField)\s*\(", text
+        r"ToggleButton|TextField|OutlinedTextField|ExpressiveTextField|BasicTextField)\s*\(", text
     )
     for call in calls:
         start = call.end()

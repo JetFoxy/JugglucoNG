@@ -77,9 +77,15 @@ public static void show(Activity context,View parent) {
    var hostname = getlabel(context,R.string.hostname);
    var portname = getlabel(context,R.string.port);
    var passedit=getedit(context,absent?"":Natives.getTurnPassword(0));
+   passedit.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
+   passedit.setTransformationMethod(PasswordTransformationMethod.getInstance());
+   tk.glucodata.util.labelInput(password, passedit);
    var useredit=getedit(context,absent?"":Natives.getTurnUser(0));
+   tk.glucodata.util.labelInput(username, useredit);
    var hostedit=getedit(context,absent?"":Natives.getTurnHost(0));
+   tk.glucodata.util.labelInput(hostname, hostedit);
   var portedit=getnumedit(context,absent?"":(""+Natives.getTurnPort(0)));
+  tk.glucodata.util.labelInput(portname, portedit);
 
     delete.setOnClickListener(v->  {
         Natives.deleteTurnServer( 0);

@@ -951,12 +951,14 @@ public static void  config(MainActivity act, View settingsview) {
     EnableControls(settingsview,false);
     var urllabel=getlabel(act,"Nightscout URL");
     var url=getedit(act, Natives.getnightuploadurl());
+    tk.glucodata.util.labelInput(urllabel, url);
 //    final int minems=isWearable?12:16;
     final int minems=12;
         url.setMinEms(minems);
     var secretlabel=getlabel(act,R.string.secret);
     secretlabel.setPadding(0,0,0,0);
     var editsecret= new EditText(act);
+    tk.glucodata.util.labelInput(secretlabel, editsecret);
         editsecret.setImeOptions(editoptions);
         editsecret.setInputType(InputType.TYPE_TEXT_VARIATION_PASSWORD);
         editsecret.setTransformationMethod(new PasswordTransformationMethod());
@@ -984,13 +986,14 @@ public static void  config(MainActivity act, View settingsview) {
     var activebox=getcheckbox(act,R.string.active,useuploader);
        var visible = new CheckBox(act);
        visible.setButtonDrawable(R.drawable.password_visible);
-      visible.setMinimumWidth(0);
-      visible.setMinWidth(0);
+       visible.setContentDescription(visible.getContext().getString(R.string.show_password));
         getMargins(wake).topMargin= (int)(GlucoseCurve.metrics.density*7.0);
        //visible.setText(R.string.visible);
     int pad= (int)tk.glucodata.GlucoseCurve.metrics.density*7;
     visible.setPadding(0,0,pad,0);
         visible.setOnCheckedChangeListener( (buttonView,  isChecked)-> {
+               buttonView.setContentDescription(buttonView.getContext().getString(
+                       isChecked ? R.string.hide_password : R.string.show_password));
                         editsecret.setInputType(isChecked?InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD:InputType.TYPE_TEXT_VARIATION_PASSWORD);
                         if(isChecked)
                                         editsecret.setTransformationMethod(null);

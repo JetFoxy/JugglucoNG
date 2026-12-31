@@ -2,6 +2,8 @@
 
 package tk.glucodata.ui.journal
 
+import tk.glucodata.ui.components.AdaptiveFieldRow
+import tk.glucodata.ui.components.ExpressiveTextField
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.runtime.key
 import androidx.compose.ui.draw.shadow
@@ -49,7 +51,6 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 
 import androidx.compose.material3.Button
@@ -64,7 +65,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
@@ -90,7 +90,6 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -1138,7 +1137,9 @@ private fun JournalInsulinPresetSheet(
                         horizontalArrangement = Arrangement.spacedBy(12.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        OutlinedTextField(
+                        ExpressiveTextField(
+                            label = { Text(stringResource(R.string.name).trim().trimEnd(':').trim()) },
+                            clearable = true,
                             value = draft.displayName,
                             onValueChange = { draft = draft.copy(displayName = it) },
                             modifier = Modifier.weight(1f),
@@ -1150,7 +1151,7 @@ private fun JournalInsulinPresetSheet(
                         )
                     }
                     draft.scientificName?.let { scientificName ->
-                        OutlinedTextField(
+                        ExpressiveTextField(
                             value = scientificName,
                             onValueChange = {},
                             modifier = Modifier
@@ -1570,6 +1571,15 @@ private fun CompactPresetToggleRow(
 }
 
 @Composable
+internal fun compactMinuteSuffix(): String {
+    val fallbackMinuteSuffix = stringResource(R.string.minutes)
+    return stringResource(R.string.minutes_short_format, 1)
+        .replace(Regex("\\d+"), "")
+        .trim()
+        .ifBlank { fallbackMinuteSuffix }
+}
+
+@Composable
 private fun SelectedCurvePointEditor(
     index: Int,
     point: JournalCurvePoint,
@@ -1584,11 +1594,7 @@ private fun SelectedCurvePointEditor(
     var activityText by remember(index, point.activity) {
         mutableStateOf((point.activity * 100f).roundToInt().toString())
     }
-    val fallbackMinuteSuffix = stringResource(R.string.minutes)
-    val compactMinuteSuffix = stringResource(R.string.minutes_short_format, 1)
-        .replace(Regex("\\d+"), "")
-        .trim()
-        .ifBlank { fallbackMinuteSuffix }
+    val compactMinuteSuffix = compactMinuteSuffix()
 
     Column(
         modifier = Modifier.fillMaxWidth(),
@@ -1614,26 +1620,20 @@ private fun SelectedCurvePointEditor(
                 }
             }
         }
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            OutlinedTextField(
+        AdaptiveFieldRow {
+            ExpressiveTextField(
                 value = minuteText,
                 onValueChange = { updated ->
                     minuteText = updated.filter(Char::isDigit)
                     minuteText.toIntOrNull()?.let(onMinuteChange)
                 },
-                modifier = Modifier
-                    .weight(1f)
-                    .widthIn(min = 0.dp),
                 label = { Text(stringResource(R.string.journal_curve_minutes)) },
                 singleLine = true,
                 enabled = canEditMinute,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                 suffix = { Text(compactMinuteSuffix, maxLines = 1) }
             )
-            OutlinedTextField(
+            ExpressiveTextField(
                 value = activityText,
                 onValueChange = { updated ->
                     activityText = updated.filter { it.isDigit() || it == ',' || it == '.' }
@@ -1641,9 +1641,6 @@ private fun SelectedCurvePointEditor(
                         onActivityChange((percent / 100f).coerceIn(0f, 1f))
                     }
                 },
-                modifier = Modifier
-                    .weight(1f)
-                    .widthIn(min = 0.dp),
                 label = { Text(stringResource(R.string.journal_curve_activity)) },
                 singleLine = true,
                 enabled = canEditActivity,

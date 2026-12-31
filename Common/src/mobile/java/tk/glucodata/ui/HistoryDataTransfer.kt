@@ -1,5 +1,6 @@
 package tk.glucodata.ui
 
+import tk.glucodata.ui.components.ExpressiveTextField
 import androidx.compose.material3.TimePickerDefaults
 import androidx.compose.material3.ButtonDefaults
 import android.content.Intent
@@ -29,7 +30,6 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SheetState
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
@@ -192,7 +192,7 @@ fun HistoryExportSheet(
                     CircularProgressIndicator()
                 }
             } else {
-                OutlinedTextField(
+                ExpressiveTextField(
                     value = daysText,
                     onValueChange = { daysText = it },
                     label = { Text(stringResource(R.string.days_to_export)) },

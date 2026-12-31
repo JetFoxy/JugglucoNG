@@ -1,5 +1,6 @@
 package tk.glucodata.ui.setup
 
+import tk.glucodata.ui.components.ExpressiveTextField
 import tk.glucodata.ui.components.SensorWizardHero
 import tk.glucodata.ui.components.rememberSensorHeroCompact
 import androidx.activity.compose.BackHandler
@@ -177,7 +178,8 @@ private fun DexcomManualPairingDialog(
                         }
                     }
                 }
-                OutlinedTextField(
+                ExpressiveTextField(
+                    characterLimit = 4,
                     value = pairingCode,
                     onValueChange = { raw ->
                         pairingCode = raw.filter { it in '0'..'9' }.take(4)

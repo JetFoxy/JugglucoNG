@@ -2,6 +2,9 @@
 
 package tk.glucodata.ui.alerts
 
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import tk.glucodata.ui.components.ExpressiveTextField
 import tk.glucodata.ui.SettingsSearchAnchors
 import androidx.compose.material3.TimePickerDefaults
 import tk.glucodata.ui.components.IconButtonTooltip
@@ -50,7 +53,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -798,7 +800,7 @@ private fun NumericInputCard(
                     )
                 }
                 Spacer(Modifier.height(8.dp))
-                OutlinedTextField(
+                ExpressiveTextField(
                     value = value,
                     onValueChange = onValueChange,
                     singleLine = true,
@@ -807,7 +809,7 @@ private fun NumericInputCard(
                         imeAction = ImeAction.Done
                     ),
                     keyboardActions = KeyboardActions(onDone = { onDone() }),
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = Modifier.fillMaxWidth().semantics { contentDescription = title }
                 )
             }
         }

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="ExpressiveEditText" parent="Widget.AppCompat.EditText">
+        <item name="android:background">@drawable/expressive_edit_text</item>
+        <item name="android:backgroundTint">@null</item>
+        <item name="android:minHeight">56dp</item>
+        <item name="android:minWidth">48dp</item>
+        <item name="android:paddingHorizontal">16dp</item>
+        <item name="android:paddingVertical">8dp</item>
+        <item name="android:textSize">16sp</item>
+    </style>
+</resources>

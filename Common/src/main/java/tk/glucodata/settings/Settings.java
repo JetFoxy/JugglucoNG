@@ -279,6 +279,7 @@ static View[] mkalarm(MainActivity context,String label1,boolean show,Float valu
     CheckBox yeslow = new CheckBox(context);
     yeslow.setText(label1);
     EditText alow = new EditText(context);
+    alow.setHint(label1);
 
     final int minheight= GlucoseCurve.dpToPx(48);
     alow.setMinimumHeight(minheight);
@@ -691,6 +692,7 @@ static private void alarmsettings(MainActivity context,View parview) {
         lossalarm.setText(R.string.lossofsignalalarm);
     Button ringlossalarm=getbutton(context,R.string.ringtonename);
         EditText losswait = new EditText(context);
+        losswait.setHint(R.string.minutes);
         losswait.setInputType(InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_FLAG_DECIMAL);
 //    losswait.setImeOptions(editoptions);
         losswait.setImeOptions(editoptions);
@@ -932,6 +934,7 @@ static private void displaysettings(MainActivity context,Settings settings) {
         TextView graphlabel = new TextView(context);
         graphlabel.setText(R.string.graphrange);
         var glow = new EditText(context);
+        glow.setHint(R.string.low);
         glow.setInputType(InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_FLAG_DECIMAL);
 
         glow.setImeOptions(editoptions);
@@ -941,6 +944,7 @@ static private void displaysettings(MainActivity context,Settings settings) {
         TextView line = new TextView(context);
         line.setText("-");
         var ghigh = new EditText(context);
+        ghigh.setHint(R.string.high);
 
         ghigh.setInputType(InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_FLAG_DECIMAL);
         ghigh.setImeOptions(editoptions);
@@ -951,12 +955,14 @@ static private void displaysettings(MainActivity context,Settings settings) {
 
     TextView targetlabel = getlabel(context,R.string.targetrange);
         var tlow = new EditText(context);
+        tlow.setHint(R.string.low);
 
         tlow.setInputType(InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_FLAG_DECIMAL);
         tlow.setMinEms(1);
         tlow.setImeOptions(editoptions);
         TextView line2=new TextView(context); line2.setText("-");
         var thigh = new EditText(context);
+        thigh.setHint(R.string.high);
 
         thigh.setInputType(InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_FLAG_DECIMAL);
         thigh.setMinEms(2);
@@ -995,6 +1001,7 @@ static private void displaysettings(MainActivity context,Settings settings) {
 
         final var thresstring=float2string(Natives.getthreshold());
         final var threshold=getnumedit(context,thresstring);
+        tk.glucodata.util.labelInput(threslabel, threshold);
 
       
       var close=getbutton(context,R.string.closename);

@@ -1,5 +1,7 @@
 package tk.glucodata.ui.journal
 
+import tk.glucodata.ui.components.AdaptiveFieldRow
+import tk.glucodata.ui.components.ExpressiveTextField
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -10,7 +12,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -18,8 +19,6 @@ import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextField
-import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -29,7 +28,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
@@ -254,7 +252,7 @@ private fun FoodLabelFields(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(top = 4.dp)
         )
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        AdaptiveFieldRow {
             FoodTextField(
                 value = carbsText,
                 onValueChange = {
@@ -262,8 +260,7 @@ private fun FoodLabelFields(
                     onFoodChange(food.copy(carbs = parseFoodQuantity(it)?.coerceIn(0f, 100f) ?: 0f))
                 },
                 label = stringResource(R.string.food_carbs),
-                keyboardType = KeyboardType.Decimal,
-                modifier = Modifier.weight(1f)
+                keyboardType = KeyboardType.Decimal
             )
             if (macrosEnabled) {
                 FoodTextField(
@@ -273,8 +270,7 @@ private fun FoodLabelFields(
                         onFoodChange(food.copy(protein = parseFoodQuantity(it)?.coerceIn(0f, 100f)))
                     },
                     label = stringResource(R.string.journal_food_protein),
-                    keyboardType = KeyboardType.Decimal,
-                    modifier = Modifier.weight(1f)
+                    keyboardType = KeyboardType.Decimal
                 )
                 FoodTextField(
                     value = fatText,
@@ -283,8 +279,7 @@ private fun FoodLabelFields(
                         onFoodChange(food.copy(fat = parseFoodQuantity(it)?.coerceIn(0f, 100f)))
                     },
                     label = stringResource(R.string.journal_food_fat),
-                    keyboardType = KeyboardType.Decimal,
-                    modifier = Modifier.weight(1f)
+                    keyboardType = KeyboardType.Decimal
                 )
             }
         }
@@ -300,7 +295,7 @@ internal fun FoodTextField(
     keyboardType: KeyboardType,
     modifier: Modifier = Modifier
 ) {
-    TextField(
+    ExpressiveTextField(
         value = value,
         onValueChange = { text ->
             onValueChange(
@@ -309,18 +304,10 @@ internal fun FoodTextField(
             )
         },
         modifier = modifier.heightIn(min = 56.dp),
-        label = { Text(text = label, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+        label = { Text(label) },
+        characterLimit = if (keyboardType == KeyboardType.Text) 80 else 6,
         singleLine = true,
         keyboardOptions = KeyboardOptions(keyboardType = keyboardType),
-        shape = RoundedCornerShape(16.dp),
-        colors = TextFieldDefaults.colors(
-            focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
-            unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-            focusedIndicatorColor = Color.Transparent,
-            unfocusedIndicatorColor = Color.Transparent,
-            disabledIndicatorColor = Color.Transparent,
-            errorIndicatorColor = Color.Transparent
-        )
     )
 }
 

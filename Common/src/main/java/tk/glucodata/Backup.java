@@ -26,11 +26,7 @@ import androidx.appcompat.app.AlertDialog;
 import android.content.Context;
 import android.content.DialogInterface;
 import android.content.res.TypedArray;
-import android.graphics.BlendMode;
-import android.graphics.BlendModeColorFilter;
 import android.graphics.Paint;
-import android.graphics.PorterDuff;
-import android.graphics.drawable.Drawable;
 import android.os.Build;
 import android.text.Editable;
 import android.text.InputType;
@@ -62,7 +58,6 @@ import java.util.Arrays;
 import java.util.Enumeration;
 import java.util.Locale;
 
-import androidx.annotation.ColorInt;
 import androidx.annotation.NonNull;
 import androidx.core.widget.NestedScrollView;
 import androidx.recyclerview.widget.LinearLayoutManager;
@@ -239,23 +234,6 @@ public class Backup {
             });
          }
         }
-      @SuppressWarnings("deprecation")
-      public static int agetColor(Context context, int id) {
-         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-            return context.getColor(id);
-         } else {
-            //noinspection deprecation
-            return context.getResources().getColor(id);
-         }
-      }
-      @SuppressWarnings("deprecation")
-      public static void setColorFilter(@NonNull Drawable drawable, @ColorInt int color) {
-         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            drawable.setColorFilter(new BlendModeColorFilter(color, BlendMode.SRC_ATOP));
-         } else {
-            drawable.setColorFilter(color, PorterDuff.Mode.SRC_ATOP);
-         }
-      }
    private void deleteconfirmation(MainActivity act) {
            AlertDialog.Builder builder = new AlertDialog.Builder(act);
    //     setMessage(mess).
@@ -397,10 +375,10 @@ CheckBox ICE;
       ICE=getcheckbox(act,R.string.ICE, true);
       for(int i=0;i<editIPs.length;i++) {
          editIPs[i]=new EditText(act);
+         editIPs[i].setHint(R.string.mirror_hostname_ip_address);
          editIPs[i].setMinEms(6);
          editIPs[i].setInputType(InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD);
          editIPs[i].setImeOptions(editoptions);
-         setColorFilter(editIPs[i].getBackground().mutate(),agetColor(act,android.R.color.holo_blue_light));
          }
      RadioButton zero=getradiobutton(act, R.string.zero);
      one=getradiobutton(act, R.string.one);
@@ -409,6 +387,7 @@ CheckBox ICE;
      zero.setChecked(true);
      var ICElabellabel=getlabel(act,R.string.icelabel);
      ICElabel = new EditText(act);
+     tk.glucodata.util.labelInput(ICElabellabel, ICElabel);
      ICElabel.setInputType(InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD);
      ICElabel.setImeOptions(editoptions);
      ICElabel.setMinEms(16);
@@ -431,6 +410,7 @@ CheckBox ICE;
 
       haslabel= new CheckBox(act); haslabel.setText(R.string.testlabel);
       label = new EditText(act);
+      label.setHint(R.string.label);
            label.setInputType(InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD);
 
            label.setImeOptions(editoptions);
@@ -462,7 +442,6 @@ CheckBox ICE;
          });
 
 
-      setColorFilter(label.getBackground().mutate(),agetColor(act,android.R.color.holo_red_light));
       haslabel.setOnCheckedChangeListener( (buttonView,  isChecked)-> {
             final int vis=isChecked?VISIBLE:hide;
             label.setVisibility(vis);
@@ -478,6 +457,7 @@ CheckBox ICE;
       passiveonly=new RadioButton(act);
       passiveonly.setText(R.string.passiveonly);
       TextView Portlabel=getlabel(act,R.string.port);
+      tk.glucodata.util.labelInput(Portlabel, portedit);
         activeonly = new RadioButton(act);
         activeonly.setText(R.string.activeonly);
         both = new RadioButton(act);
@@ -545,14 +525,18 @@ CheckBox ICE;
           Password = new CheckBox(act); Password.setText(R.string.password);
          Password.setChecked(true);
        editpass= new EditText(act);
+       editpass.setHint(R.string.password);
            editpass.setImeOptions(editoptions);
            editpass.setInputType(InputType.TYPE_TEXT_VARIATION_PASSWORD);
       editpass.setTransformationMethod(new PasswordTransformationMethod());
            editpass.setMinEms(6);
           visible = new CheckBox(act);// visible.setText(R.string.visible);
           visible.setButtonDrawable(R.drawable.password_visible);
+       visible.setContentDescription(visible.getContext().getString(R.string.show_password));
    //      visible.setMinimumWidth(0); visible.setMinWidth(0);
       visible.setOnCheckedChangeListener( (buttonView,  isChecked)-> {
+               buttonView.setContentDescription(buttonView.getContext().getString(
+                       isChecked ? R.string.hide_password : R.string.show_password));
 
                editpass.setInputType(isChecked?InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD:InputType.TYPE_TEXT_VARIATION_PASSWORD);
                if(isChecked)
@@ -977,6 +961,7 @@ CheckBox ICE;
      String port=Natives.getreceiveport();
      TextView labport=getlabel(act,R.string.port);
      EditText portview=getnumedit(act, port);
+     tk.glucodata.util.labelInput(labport, portview);
 
      portview.setMinEms(2);
 

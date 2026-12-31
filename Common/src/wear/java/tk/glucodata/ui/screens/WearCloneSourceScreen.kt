@@ -7,7 +7,7 @@ import android.os.Build
 import android.text.format.DateFormat
 import android.view.WindowManager
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.border
+import androidx.compose.foundation.background
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.layout.Arrangement
@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
@@ -321,6 +322,7 @@ internal fun WearClonePeerScreen(id: String, onQr: () -> Unit, onRemoved: () -> 
                 } else if (editingName) {
                     item {
                         val focus = remember { FocusRequester() }
+                        val label = stringResource(R.string.label)
                         BasicTextField(
                             value = nameDraft,
                             onValueChange = { nameDraft = it.take(WearCloneSourceController.MAX_ALIAS_LENGTH) },
@@ -330,11 +332,15 @@ internal fun WearClonePeerScreen(id: String, onQr: () -> Unit, onRemoved: () -> 
                             cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
                             keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words),
                             modifier = Modifier.fillMaxWidth().focusRequester(focus)
-                                .border(1.dp, MaterialTheme.colorScheme.outline, MaterialTheme.shapes.small)
-                                .padding(12.dp),
+                                .semantics { contentDescription = label }
+                                .background(MaterialTheme.colorScheme.surfaceContainer, MaterialTheme.shapes.large),
                             decorationBox = { field ->
-                                Box {
-                                    if (nameDraft.isBlank()) CloneSourceHint(stringResource(R.string.connection_number, peer.displayNumber))
+                                Box(
+                                    modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)
+                                        .padding(horizontal = 16.dp, vertical = 8.dp),
+                                    contentAlignment = Alignment.CenterStart,
+                                ) {
+                                    if (nameDraft.isEmpty()) CloneSourceHint(stringResource(R.string.connection_number, peer.displayNumber))
                                     field()
                                 }
                             },

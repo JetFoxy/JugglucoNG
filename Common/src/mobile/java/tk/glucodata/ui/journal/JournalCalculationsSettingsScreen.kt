@@ -1,5 +1,6 @@
 package tk.glucodata.ui.journal
 
+import tk.glucodata.ui.components.ExpressiveTextField
 import tk.glucodata.ui.components.settingsSearchAnchor
 import tk.glucodata.ui.components.RevealSettingsSearchAnchor
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -24,7 +25,6 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -236,7 +236,7 @@ fun JournalCalculationsSettingsScreen(
                         text = stringResource(R.string.journal_body_weight_desc),
                         style = MaterialTheme.typography.bodyMedium
                     )
-                    OutlinedTextField(
+                    ExpressiveTextField(
                         value = bodyWeightText,
                         onValueChange = { bodyWeightText = it },
                         label = { Text(stringResource(R.string.journal_body_weight_kg)) },

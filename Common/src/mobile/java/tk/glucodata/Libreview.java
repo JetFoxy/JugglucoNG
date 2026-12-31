@@ -708,6 +708,7 @@ private static void getAccountid(MainActivity context,    Predicate<Boolean> get
    writedown.setPadding((int)(tk.glucodata.GlucoseCurve.metrics.density*2),0,0,0);
    long accountidnum=Natives.getlibreAccountIDnumber();
    var editid = new EditText(context);
+   editid.setHint(R.string.libreview_account_id);
    editid.setText(accountidnum+"");
    editid.setImeOptions(tk.glucodata.settings.Settings.editoptions);
    editid.setInputType(InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD);
@@ -809,10 +810,12 @@ public static void  config(MainActivity act, View settingsview,CheckBox sendto,b
    EnableControls(settingsview,false);
    var emaillabel=getlabel(act,R.string.email);
    var email=getedit(act, getlibreemail());
+   tk.glucodata.util.labelInput(emaillabel, email);
         email.setMinEms(16);
 
    var passlabel=getlabel(act,act.getString(R.string.password)+":");
    var      editpass= new EditText(act);
+   tk.glucodata.util.labelInput(passlabel, editpass);
         editpass.setImeOptions(editoptions);
         editpass.setInputType(InputType.TYPE_TEXT_VARIATION_PASSWORD);
         editpass.setTransformationMethod(new PasswordTransformationMethod());

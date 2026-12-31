@@ -1,10 +1,10 @@
 package tk.glucodata.ui.setup
 
+import tk.glucodata.ui.components.ExpressiveTextField
+import tk.glucodata.ui.components.PasswordVisibilityButton
 import tk.glucodata.ui.components.SensorWizardHero
 import tk.glucodata.ui.components.rememberSensorHeroCompact
 import androidx.compose.material3.LinearWavyProgressIndicator
-import tk.glucodata.ui.components.IconButtonTooltip
-import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.ButtonDefaults
 import android.content.Intent
 import android.nfc.NfcAdapter
@@ -49,9 +49,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
@@ -478,7 +476,7 @@ fun LibreSetupWizard(
                                         .padding(16.dp),
                                     verticalArrangement = Arrangement.spacedBy(12.dp)
                                 ) {
-                                    OutlinedTextField(
+                                    ExpressiveTextField(
                                         value = manualAccountIdInput,
                                         onValueChange = {
                                             manualAccountIdInput = it
@@ -511,9 +509,9 @@ fun LibreSetupWizard(
 
                         Column(
                             modifier = Modifier.fillMaxWidth(),
-                            verticalArrangement = Arrangement.spacedBy(12.dp)
+                            verticalArrangement = Arrangement.spacedBy(20.dp)
                         ) {
-                            OutlinedTextField(
+                            ExpressiveTextField(
                                 value = email,
                                 onValueChange = { email = it },
                                 label = { Text(stringResource(R.string.libreview_email)) },
@@ -522,27 +520,16 @@ fun LibreSetupWizard(
                                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email)
                             )
 
-                            OutlinedTextField(
+                            ExpressiveTextField(
                                 value = password,
                                 onValueChange = { password = it },
                                 label = { Text(stringResource(R.string.libreview_password)) },
                                 modifier = Modifier.fillMaxWidth(),
                                 singleLine = true,
+                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
                                 visualTransformation = if (showPassword) VisualTransformation.None else PasswordVisualTransformation(),
                                 trailingIcon = {
-                                    val image = if (showPassword) Symbols.VisibilityFilled else Symbols.VisibilityOffFilled
-                                    IconButtonTooltip(if (showPassword) stringResource(R.string.hide_password) else stringResource(R.string.show_password)) {
-                                        IconButton(onClick = { showPassword = !showPassword }, shapes = IconButtonDefaults.shapes()) {
-                                            Icon(
-                                                imageVector = image,
-                                                contentDescription = if (showPassword) {
-                                                    stringResource(R.string.hide_password)
-                                                } else {
-                                                    stringResource(R.string.show_password)
-                                                }
-                                            )
-                                        }
-                                    }
+                                    PasswordVisibilityButton(showPassword) { showPassword = !showPassword }
                                 }
                             )
                         }

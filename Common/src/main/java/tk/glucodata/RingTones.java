@@ -228,6 +228,7 @@ static private void subEnableControls(View view,boolean enable){
 			}
 		}
 	 EditText waitedit=new EditText(context);
+	 tk.glucodata.util.labelInput(waitlabel, waitedit);
 		waitedit.setMinimumHeight(minheight);
 		Button play=getbutton(context,R.string.play);
 		play.setOnClickListener(v-> {
@@ -267,11 +268,13 @@ static private void subEnableControls(View view,boolean enable){
 View[] durviews;
 	if(isWearable) {
 		TextView durlabel=getlabel(context,R.string.duractionsec);
+		tk.glucodata.util.labelInput(durlabel, duredit);
 		durlabel.setPadding( (int)(13.0*GlucoseCurve.metrics.density),0,0,0);
 		durviews=new View[]{durlabel,duredit};
 		}
 	else {
 		TextView durlabel=getlabel(context,R.string.duraction);
+		tk.glucodata.util.labelInput(durlabel, duredit);
 		durlabel.setPadding(rand,0,0,0);
 		TextView durseconds=getlabel(context,R.string.sec);
 		 durviews=new View[]{help,durlabel,duredit,durseconds};

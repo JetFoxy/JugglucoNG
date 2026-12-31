@@ -365,6 +365,7 @@ void  mkitemlayout(Activity act,View parent) {
              }
          });
     value=new EditText(act);
+    value.setHint(R.string.value);
     value.setInputType( InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_FLAG_DECIMAL);
     value.setMinEms(isWearable?1:2);
     value.setImeOptions(editoptions);

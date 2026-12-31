@@ -2,6 +2,7 @@
 
 package tk.glucodata.ui.stats
 
+import tk.glucodata.ui.components.ExpressiveTextField
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
@@ -40,7 +41,6 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
@@ -415,7 +415,7 @@ internal fun StatsExportSheetContent(
                     enter = fadeIn() + expandVertically(),
                     exit = fadeOut() + shrinkVertically()
                 ) {
-                    OutlinedTextField(
+                    ExpressiveTextField(
                         value = daysInput,
                         onValueChange = { value ->
                             daysInput = value.filter { it.isDigit() }.take(3)
@@ -542,9 +542,9 @@ internal fun StatsExportSheetContent(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(start = 16.dp, end = 16.dp, bottom = 16.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                    verticalArrangement = Arrangement.spacedBy(20.dp)
                 ) {
-                    OutlinedTextField(
+                    ExpressiveTextField(
                         value = patientName,
                         onValueChange = { patientName = it },
                         modifier = Modifier.fillMaxWidth(),
@@ -552,7 +552,7 @@ internal fun StatsExportSheetContent(
                         singleLine = true,
                         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next)
                     )
-                    OutlinedTextField(
+                    ExpressiveTextField(
                         value = patientId,
                         onValueChange = { patientId = it },
                         modifier = Modifier.fillMaxWidth(),
@@ -560,7 +560,7 @@ internal fun StatsExportSheetContent(
                         singleLine = true,
                         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next)
                     )
-                    OutlinedTextField(
+                    ExpressiveTextField(
                         value = patientDob,
                         onValueChange = { patientDob = it },
                         modifier = Modifier.fillMaxWidth(),
@@ -568,7 +568,7 @@ internal fun StatsExportSheetContent(
                         singleLine = true,
                         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next)
                     )
-                    OutlinedTextField(
+                    ExpressiveTextField(
                         value = patientClinician,
                         onValueChange = { patientClinician = it },
                         modifier = Modifier.fillMaxWidth(),

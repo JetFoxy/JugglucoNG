@@ -1,5 +1,6 @@
 package tk.glucodata.ui
 
+import tk.glucodata.ui.components.ExpressiveTextField
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -14,7 +15,6 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -293,7 +293,7 @@ private fun Libre3IdentitySourceDialog(
         text = {
             Column(
                 modifier = Modifier.verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
+                verticalArrangement = Arrangement.spacedBy(20.dp),
             ) {
                 if (effectiveSource != null) {
                     Text(
@@ -305,7 +305,7 @@ private fun Libre3IdentitySourceDialog(
                         ),
                     )
                 }
-                OutlinedTextField(
+                ExpressiveTextField(
                     value = url,
                     onValueChange = {
                         url = it
@@ -317,7 +317,7 @@ private fun Libre3IdentitySourceDialog(
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
                     modifier = Modifier.fillMaxWidth(),
                 )
-                OutlinedTextField(
+                ExpressiveTextField(
                     value = digest,
                     onValueChange = {
                         digest = it

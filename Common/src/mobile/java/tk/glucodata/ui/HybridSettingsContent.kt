@@ -294,6 +294,7 @@ private fun ColumnScope.RendezvousServerSetting(
     lastInGroup: Boolean,
 ) {
     DisclosingSwitchCard(
+        contentSpacing = 20.dp,
         title = stringResource(R.string.use_custom_rendezvous_server),
         searchAnchor = SettingsSearchAnchors.forRow(R.string.use_custom_rendezvous_server),
         subtitle = formatNetworkEndpoint(saved.toConfig(CloneIceNetworkConfig()).rendezvousHost, saved.rendezvousPortValue ?: CloneIceNetworkConfig.DEFAULT_RENDEZVOUS_PORT)
@@ -308,13 +309,17 @@ private fun ColumnScope.RendezvousServerSetting(
             value = draft.rendezvousHost,
             onValueChange = { onDraftChange(draft.copy(rendezvousHost = it)) },
             label = stringResource(R.string.hostname),
-            isError = draft.rendezvousHost.isNotEmpty() && !draft.rendezvousHostValid,
+            error = if (draft.rendezvousHost.isNotEmpty() && !draft.rendezvousHostValid) {
+                stringResource(if (draft.rendezvousHost.isBlank()) R.string.rendezvous_host_required else R.string.mirror_host_error_hostname_too_long)
+            } else null,
         )
         DraftTextField(
             value = draft.rendezvousPort,
             onValueChange = { onDraftChange(draft.copy(rendezvousPort = it)) },
             label = stringResource(R.string.port),
-            isError = draft.rendezvousPortValue == null,
+            error = if (draft.rendezvousPortValue == null) {
+                stringResource(R.string.mirror_portrange)
+            } else null,
             keyboardType = KeyboardType.Number,
         )
         ApplyRow(visible = showApply, onApply = onApply)
@@ -354,6 +359,7 @@ private fun TurnServerSetting(
 ) {
     var visible by rememberSaveable { mutableStateOf(false) }
     DisclosingSwitchCard(
+        contentSpacing = 20.dp,
         title = stringResource(R.string.use_custom_turn_server),
         searchAnchor = SettingsSearchAnchors.forRow(R.string.use_custom_turn_server),
         subtitle = saved.turnEndpoint?.let { formatNetworkEndpoint(it.host, it.port) }
@@ -369,43 +375,40 @@ private fun TurnServerSetting(
             onValueChange = { onDraftChange(draft.copy(turnHost = it)) },
             label = stringResource(R.string.hostname),
             placeholder = "turn.example.org",
-            isError = !draft.turnHostValid,
+            error = if (!draft.turnHostValid) {
+                stringResource(R.string.mirror_host_error_hostname_too_long)
+            } else null,
         )
         DraftTextField(
             value = draft.turnPort,
             onValueChange = { onDraftChange(draft.copy(turnPort = it)) },
             label = stringResource(R.string.port),
-            isError = draft.turnPortValue == null,
+            error = if (draft.turnPortValue == null) {
+                stringResource(R.string.mirror_portrange)
+            } else null,
             keyboardType = KeyboardType.Number,
         )
         DraftTextField(
             value = draft.turnUser,
             onValueChange = { onDraftChange(draft.copy(turnUser = it)) },
             label = stringResource(R.string.username),
-            isError = !draft.turnUserValid,
+            error = if (!draft.turnUserValid) {
+                stringResource(R.string.turn_credentials_too_long)
+            } else null,
         )
         DraftTextField(
             value = draft.turnPassword,
             onValueChange = { onDraftChange(draft.copy(turnPassword = it)) },
             label = stringResource(R.string.password),
-            isError = !draft.turnPasswordValid,
+            error = if (!draft.turnPasswordValid) {
+                stringResource(R.string.turn_credentials_too_long)
+            } else null,
+            keyboardType = KeyboardType.Password,
             visualTransformation = if (visible) VisualTransformation.None else PasswordVisualTransformation(),
             trailingIcon = {
-                IconButton(onClick = { visible = !visible }, shapes = IconButtonDefaults.shapes()) {
-                    Icon(
-                        if (visible) Symbols.VisibilityOffFilled else Symbols.VisibilityFilled,
-                        stringResource(if (visible) R.string.hide_password else R.string.show_password),
-                    )
-                }
+                PasswordVisibilityButton(visible) { visible = !visible }
             },
         )
-        if (!draft.turnHostValid || !draft.turnUserValid || !draft.turnPasswordValid) {
-            Text(
-                stringResource(if (!draft.turnHostValid) R.string.mirror_host_error_hostname_too_long else R.string.turn_credentials_too_long),
-                color = MaterialTheme.colorScheme.error,
-                style = MaterialTheme.typography.bodySmall,
-            )
-        }
         ApplyRow(visible = showApply, onApply = onApply)
     }
 }
@@ -415,19 +418,20 @@ private fun DraftTextField(
     value: String,
     onValueChange: (String) -> Unit,
     label: String,
-    isError: Boolean = false,
+    error: String? = null,
     placeholder: String? = null,
     keyboardType: KeyboardType = KeyboardType.Text,
     visualTransformation: VisualTransformation = VisualTransformation.None,
     trailingIcon: (@Composable () -> Unit)? = null,
 ) {
-    OutlinedTextField(
+    ExpressiveTextField(
         value = value,
         onValueChange = onValueChange,
         label = { Text(label) },
         placeholder = placeholder?.let { { Text(it) } },
         singleLine = true,
-        isError = isError,
+        isError = error != null,
+        supportingText = error?.let { { Text(it) } },
         keyboardOptions = KeyboardOptions(keyboardType = keyboardType),
         visualTransformation = visualTransformation,
         trailingIcon = trailingIcon,

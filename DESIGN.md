@@ -62,7 +62,7 @@ JugglucoNG maps its screens onto the three platform surface tiers defined in `.a
 2. **Fixed clinical semantics.** Glucose range colors and urgency tones (very low, low, in-range, high, stale/error) remain invariant across Dynamic Color / wallpaper themes. Theme accents govern UI chrome and interaction, never clinical meaning.
 3. **Risk outranks benign context.** Hypoglycemia (`very low`, `low`), stale data, and lost connectivity visually outrank neutral metadata and optional settings.
 4. **One canonical statement per metric.** Never repeat the same summary figure (GMI/A1c, TIR headline, current reading) across competing cards or headers on one viewport.
-5. **Unit neutrality.** Every reading, delta, threshold, and axis honors the active unit (`mg/dL` or `mmol/L`) consistently with tabular numerals.
+5. **Unit neutrality.** Every reading, delta, threshold, and axis honors the active unit (`mg/dL` or `mmol/L`) consistently with tabular numerals. Routine glucose entry and in-app threshold choices omit the visible unit. Keep it available to screen readers and show it when the user chooses units or needs to distinguish measurement systems.
 6. **Honest hardware depiction.** CGM sensors appear as recognizable, stylised hardware silhouettes in theme-coherent neutrals—never vendor marketing logos or generic placeholder icons.
 7. **Low-light & overnight readability.** Dark theme is a first-class surface, used during overnight checks. Contrast must stay crisp without harsh glare or glowing halos.
 
@@ -78,7 +78,23 @@ Phone and Wear OS share **principles and clinical hierarchy**, not layouts:
 
 ---
 
-## 5. Design exclusions
+## 5. Text entry
+
+Use the [M3 Expressive text field](https://m3.material.io/components/text-fields/overview)
+for typed answers. Default to a quiet filled surface with a label that stays inside the
+field. Choose an outline for a whole form when the fill would disappear into its background.
+Keep search recognisable as search. A numeric stepper can give the value more space, but
+its meaning, unit and editing state must remain clear.
+
+The field owns its help, limit and error message. Preserve the user's draft while explaining
+how to correct it. An empty field, an example and a recorded value must be distinguishable.
+Keep credentials masked by default and give every icon action an accessible name.
+See [Text fields and input](docs/ui-style-guide.md#text-fields-and-input) for implementation
+and verification.
+
+---
+
+## 6. Design exclusions
 
 - **Fashionable AI-design slop:** Gratuitous asymmetry, eyebrow kickers above titles, oversized display type on settings screens, neon/mesh gradients, decorative glassmorphism, or visual novelty across sibling screens.
 - **Manufactured urgency:** Promoting routine, fallback, or healthy-state controls to filled primary CTAs just so every screen has a bright button.

@@ -125,7 +125,7 @@ internal fun LumiflexCloudSettingsContent(
             if (!signedIn || setup) {
                 Column {
                     SectionLabel(stringResource(if (setup) R.string.lumiflex_set_password else R.string.lumiflex_account), topPadding = 0.dp)
-                    Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                    Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
                         if (!setup) {
                             ConnectedButtonGroup(
                                 options = listOf(false, true), selectedOption = emailLogin,
@@ -134,7 +134,7 @@ internal fun LumiflexCloudSettingsContent(
                                 modifier = Modifier.fillMaxWidth(), enabled = !state.busy,
                             )
                             if (emailLogin) {
-                                OutlinedTextField(value = state.account, onValueChange = onAccount,
+                                ExpressiveTextField(value = state.account, onValueChange = onAccount,
                                     label = { Text(stringResource(R.string.lumiflex_email_mode)) },
                                     singleLine = true, enabled = !state.busy, modifier = Modifier.fillMaxWidth(),
                                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email, autoCorrectEnabled = false))

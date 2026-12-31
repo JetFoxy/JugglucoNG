@@ -15,7 +15,7 @@ class TextControlHeightTests(unittest.TestCase):
         return GUARDRAILS.fixed_text_control_height(source, "Example.kt")
 
     def test_fixed_button_and_field_heights_are_rejected(self):
-        for control in ("Button", "TextButton", "ToggleButton", "OutlinedTextField"):
+        for control in ("Button", "TextButton", "ToggleButton", "OutlinedTextField", "ExpressiveTextField", "BasicTextField"):
             with self.subTest(control=control):
                 self.assertEqual(1, len(self.hits(
                     f"{control}(onClick = {{}}, modifier = Modifier.height(48.dp)) {{}}"
@@ -33,7 +33,7 @@ class TextControlHeightTests(unittest.TestCase):
         for prefix in ("material3.", "androidx.compose.material3."):
             for control in (
                 "Button", "FilledTonalButton", "OutlinedButton", "ElevatedButton",
-                "TextButton", "ToggleButton", "TextField", "OutlinedTextField",
+                "TextButton", "ToggleButton", "TextField", "OutlinedTextField", "ExpressiveTextField", "BasicTextField",
             ):
                 with self.subTest(prefix=prefix, control=control):
                     self.assertEqual(1, len(self.hits(

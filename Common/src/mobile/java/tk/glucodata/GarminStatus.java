@@ -94,6 +94,7 @@ class GarminStatus {
 		var defaultapp = new CheckBox(context);
 		defaultapp.setText(R.string.defaultname);
 		var editid = new EditText(context);
+		tk.glucodata.util.labelInput(idlabel, editid);
 		editid.setImeOptions(tk.glucodata.settings.Settings.editoptions);
 		final String defaultid = Natives.getdefaultid();
 		String garminid = Natives.getgarminid();

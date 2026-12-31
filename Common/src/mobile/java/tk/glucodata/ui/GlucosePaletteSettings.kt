@@ -1,5 +1,6 @@
 package tk.glucodata.ui
 
+import tk.glucodata.ui.components.ExpressiveTextField
 import tk.glucodata.ui.util.formatUiPercent
 
 import androidx.compose.material3.FilterChipDefaults
@@ -14,7 +15,6 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -266,7 +266,8 @@ fun ExpressiveColorPickerDialog(
                         }
                     )
                 }
-                OutlinedTextField(
+                ExpressiveTextField(
+                    characterLimit = 9,
                     value = colorText,
                     onValueChange = { raw ->
                         val updatedText = raw.trim().uppercase().take(9)
@@ -278,6 +279,9 @@ fun ExpressiveColorPickerDialog(
                     label = { Text(stringResource(R.string.colors)) },
                     singleLine = true,
                     isError = parsedColor == null,
+                    supportingText = if (parsedColor == null) {
+                        { Text(stringResource(R.string.field_example, "#336699 / #FF336699")) }
+                    } else null,
                     leadingIcon = {
                         Icon(
                             imageVector = Symbols.PaletteFilled,

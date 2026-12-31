@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package tk.glucodata.ui
 
+import tk.glucodata.ui.components.ExpressiveTextField
 import android.annotation.SuppressLint
 import android.graphics.Bitmap
 import android.net.Uri
@@ -37,7 +38,6 @@ import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SelectableDates
 import androidx.compose.material3.Text
@@ -253,7 +253,7 @@ fun ClaritySettingsScreen(navController: NavController) {
                 else stringResource(R.string.clarity_not_signed_in),
                 style = MaterialTheme.typography.bodyMedium,
             )
-            OutlinedTextField(
+            ExpressiveTextField(
                 value = country,
                 onValueChange = { country = it.filter(Char::isLetter).take(2).uppercase(Locale.ROOT) },
                 label = { Text(stringResource(R.string.clarity_login_country)) },

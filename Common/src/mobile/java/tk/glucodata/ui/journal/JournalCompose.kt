@@ -2,6 +2,8 @@
 
 package tk.glucodata.ui.journal
 
+import tk.glucodata.ui.components.ExpressiveFieldDefaults
+import tk.glucodata.ui.components.ExpressiveTextField
 import tk.glucodata.ui.util.formatUiPercent
 
 import tk.glucodata.data.journal.JournalActionOrder
@@ -73,8 +75,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TextField
-import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.material3.TimePicker
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.material3.rememberModalBottomSheetState
@@ -1999,7 +1999,7 @@ private fun JournalTextField(
     maxLines: Int = if (singleLine) 1 else Int.MAX_VALUE,
     keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
 ) {
-    TextField(
+    ExpressiveTextField(
         value = value,
         onValueChange = onValueChange,
         label = { Text(label) },
@@ -2007,16 +2007,6 @@ private fun JournalTextField(
         keyboardOptions = keyboardOptions,
         singleLine = singleLine,
         maxLines = maxLines,
-        textStyle = MaterialTheme.typography.bodyLarge,
-        shape = RoundedCornerShape(20.dp),
-        colors = TextFieldDefaults.colors(
-            focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-            unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainer,
-            focusedIndicatorColor = Color.Transparent,
-            unfocusedIndicatorColor = Color.Transparent,
-            disabledIndicatorColor = Color.Transparent,
-            errorIndicatorColor = Color.Transparent
-        )
     )
 }
 
@@ -2927,13 +2917,13 @@ internal fun JournalStepperField(
         } else {
             MaterialTheme.colorScheme.surfaceContainerLow
         },
-        shape = RoundedCornerShape(if (prominent) 28.dp else 20.dp)
+        shape = ExpressiveFieldDefaults.shape
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(
-                    horizontal = if (prominent) 12.dp else 12.dp,
+                    horizontal = 12.dp,
                     vertical = if (prominent) 8.dp else 12.dp
                 ),
             verticalAlignment = Alignment.CenterVertically,
@@ -2952,6 +2942,7 @@ internal fun JournalStepperField(
                     modifier = Modifier
                         .weight(1f)
                         .heightIn(min = 64.dp)
+                        .semantics { contentDescription = label }
                         .onFocusChanged { focusState ->
                             field.onFocusChanged(focusState)
                             if (focusState.isFocused) onFocus()
@@ -2962,7 +2953,7 @@ internal fun JournalStepperField(
                     ),
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = keyboardType),
-                    cursorBrush = SolidColor(MaterialTheme.colorScheme.onSurface),
+                    cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
                     decorationBox = { innerTextField ->
                         Column(
                             modifier = Modifier
@@ -2987,7 +2978,7 @@ internal fun JournalStepperField(
                                         Text(
                                             text = placeholder ?: "0",
                                             style = MaterialTheme.typography.displaySmallEmphasized.copy(
-                                                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f),
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant,
                                                 textAlign = TextAlign.Center
                                             )
                                         )
@@ -3025,15 +3016,15 @@ internal fun JournalStepperField(
                     modifier = Modifier
                         .weight(1f)
                         .heightIn(min = 64.dp),
-                    color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.72f),
-                    shape = RoundedCornerShape(16.dp)
+                    color = MaterialTheme.colorScheme.surfaceContainer,
+                    shape = ExpressiveFieldDefaults.shape
                 ) {
                     BasicTextField(
                         value = field.value,
                         onValueChange = { field.onValueChange(it, onValueChange) },
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(horizontal = 16.dp, vertical = 8.dp)
+                            .heightIn(min = 56.dp)
                             .onFocusChanged(field::onFocusChanged),
                         textStyle = MaterialTheme.typography.titleLargeEmphasized.copy(
                             color = MaterialTheme.colorScheme.onSurface,
@@ -3041,10 +3032,10 @@ internal fun JournalStepperField(
                         ),
                         singleLine = true,
                         keyboardOptions = KeyboardOptions(keyboardType = keyboardType),
-                        cursorBrush = SolidColor(MaterialTheme.colorScheme.onSurface),
+                        cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
                         decorationBox = { innerTextField ->
                             Column(
-                                modifier = Modifier.fillMaxWidth(),
+                                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
                                 horizontalAlignment = Alignment.CenterHorizontally,
                                 verticalArrangement = Arrangement.Center
                             ) {
@@ -3052,15 +3043,14 @@ internal fun JournalStepperField(
                                     text = label,
                                     style = MaterialTheme.typography.labelMedium,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis
+                                    textAlign = TextAlign.Center
                                 )
                                 val amount: @Composable () -> Unit = {
                                     if (value.isBlank()) {
                                         Text(
                                             text = "0",
                                             style = MaterialTheme.typography.titleLargeEmphasized.copy(
-                                                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.42f),
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant,
                                                 textAlign = TextAlign.Center
                                             )
                                         )

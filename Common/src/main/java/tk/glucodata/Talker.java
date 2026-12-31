@@ -1114,6 +1114,7 @@ private static View makeConfigView(MainActivity context, boolean overlayMode, Ru
     int sep=(int)(cursep/1000L);
     separation.setText(sep+"");
     var seplabel=getlabel(context,context.getString(R.string.secondsbetween));
+    tk.glucodata.util.labelInput(seplabel, separation);
     float density=GlucoseCurve.metrics.density;
     int pad=(int)(density*3);
     seplabel.setPadding(pad*3,0,0,0);
@@ -1125,8 +1126,10 @@ private static View makeConfigView(MainActivity context, boolean overlayMode, Ru
     var save=getbutton(context,R.string.save);
     var width= GlucoseCurve.getwidth();
     var speedlabel=getlabel(context,context.getString(R.string.speed));
+    tk.glucodata.util.labelInput(speedlabel, speeds[1]);
     speedlabel.setPadding(pad,0,pad*2,0);
     var pitchlabel=getlabel(context,context.getString(R.string.pitch));
+    tk.glucodata.util.labelInput(pitchlabel, pitchs[1]);
     pitchlabel.setPadding(pad,0,pad*2,0);
     var voicelabel=getlabel(context,context.getString(R.string.talker));
     var active=getcheckbox(context,R.string.speakglucose, SuperGattCallback.dotalk);

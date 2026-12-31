@@ -2,8 +2,8 @@
 
 package tk.glucodata.ui.journal
 
+import tk.glucodata.ui.components.ExpressiveTextField
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -16,8 +16,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -28,7 +26,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
@@ -40,7 +37,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
@@ -198,11 +194,12 @@ internal fun FoodEditorForm(
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                FoodNameField(
+                ExpressiveTextField(
                     value = draft.displayName,
                     onValueChange = { onDraftChange(draft.copy(displayName = it)) },
-                    label = stringResource(R.string.name).trim().trimEnd(':').trim(),
-                    accentColor = Color(draft.accentColor),
+                    label = { Text(stringResource(R.string.name).trim().trimEnd(':').trim()) },
+                    singleLine = true,
+                    clearable = true,
                     modifier = Modifier
                         .weight(1f)
                         .widthIn(min = 0.dp)
@@ -249,7 +246,7 @@ internal fun FoodEditorForm(
         }
 
         item(key = "macros") {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
                 FoodEditorField(
                     value = draft.carbsText,
                     onValueChange = { onDraftChange(draft.copy(carbsText = it)) },
@@ -293,7 +290,7 @@ internal fun FoodEditorForm(
                         onDraftChange(draft.copy(absorptionText = (current + delta * 15).coerceIn(15, 480).toString()))
                     },
                     label = stringResource(R.string.journal_food_absorption),
-                    suffix = stringResource(R.string.minutes),
+                    suffix = compactMinuteSuffix(),
                     keyboardType = KeyboardType.Number,
                     accentColor = Color(draft.accentColor)
                 )
@@ -330,48 +327,6 @@ internal fun FoodEditorForm(
 }
 
 @Composable
-private fun FoodNameField(
-    value: String,
-    onValueChange: (String) -> Unit,
-    label: String,
-    accentColor: Color,
-    modifier: Modifier = Modifier
-) {
-    Surface(
-        modifier = modifier,
-        color = MaterialTheme.colorScheme.surfaceContainerHigh,
-        shape = RoundedCornerShape(28.dp)
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .heightIn(min = 68.dp)
-                .padding(horizontal = 16.dp, vertical = 8.dp),
-            verticalArrangement = Arrangement.Center
-        ) {
-            Text(
-                text = label,
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
-            BasicTextField(
-                value = value,
-                onValueChange = onValueChange,
-                singleLine = true,
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text),
-                cursorBrush = SolidColor(accentColor),
-                textStyle = MaterialTheme.typography.titleLargeEmphasized.copy(
-                    color = MaterialTheme.colorScheme.onSurface
-                ),
-                modifier = Modifier.fillMaxWidth()
-            )
-        }
-    }
-}
-
-@Composable
 private fun FoodEditorField(
     value: String,
     onValueChange: (String) -> Unit,
@@ -383,23 +338,20 @@ private fun FoodEditorField(
     placeholder: String = "0",
     modifier: Modifier = Modifier
 ) {
-    Surface(
+    ExpressiveTextField(
+        value = value,
+        onValueChange = onValueChange,
         modifier = modifier.fillMaxWidth(),
-        color = MaterialTheme.colorScheme.surfaceContainerHigh,
-        shape = RoundedCornerShape(28.dp)
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .heightIn(min = 68.dp)
-                .padding(horizontal = 8.dp, vertical = 8.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
+        keyboardOptions = KeyboardOptions(keyboardType = keyboardType),
+        singleLine = true,
+        label = { Text(label) },
+        placeholder = { Text(placeholder) },
+        suffix = { Text(suffix) },
+        leadingIcon = {
             IconButtonTooltip(stringResource(R.string.outbound_api_decrease_value)) {
                 FilledTonalIconButton(
                     onClick = { onStep(-1) },
-                    modifier = Modifier.size(44.dp),
+                    modifier = Modifier.size(48.dp),
                     colors = IconButtonDefaults.filledTonalIconButtonColors(
                         containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
                         contentColor = MaterialTheme.colorScheme.onSurfaceVariant
@@ -413,53 +365,12 @@ private fun FoodEditorField(
                     )
                 }
             }
-            Column(
-                modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(2.dp)
-            ) {
-                Text(
-                    text = label,
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    BasicTextField(
-                        value = value,
-                        onValueChange = onValueChange,
-                        singleLine = true,
-                        keyboardOptions = KeyboardOptions(keyboardType = keyboardType),
-                        cursorBrush = SolidColor(accentColor),
-                        textStyle = MaterialTheme.typography.titleLargeEmphasized.copy(
-                            color = MaterialTheme.colorScheme.onSurface
-                        ),
-                        modifier = Modifier.weight(1f),
-                        decorationBox = { innerTextField ->
-                            Box(contentAlignment = Alignment.CenterStart) {
-                                if (value.isBlank()) {
-                                    Text(
-                                        text = placeholder,
-                                        style = MaterialTheme.typography.titleLarge,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.48f)
-                                    )
-                                }
-                                innerTextField()
-                            }
-                        }
-                    )
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text(
-                        text = suffix,
-                        style = MaterialTheme.typography.titleMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-            }
+        },
+        trailingIcon = {
             IconButtonTooltip(stringResource(R.string.outbound_api_increase_value)) {
                 FilledTonalIconButton(
                     onClick = { onStep(1) },
-                    modifier = Modifier.size(44.dp),
+                    modifier = Modifier.size(48.dp),
                     colors = IconButtonDefaults.filledTonalIconButtonColors(
                         containerColor = accentColor.copy(alpha = 0.18f),
                         contentColor = accentColor
@@ -473,8 +384,8 @@ private fun FoodEditorField(
                     )
                 }
             }
-        }
-    }
+        },
+    )
 }
 
 internal fun foodEditorDraft(food: JournalFood?, nextSortOrder: Int): FoodEditorDraft {

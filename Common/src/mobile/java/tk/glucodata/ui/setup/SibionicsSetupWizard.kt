@@ -1,5 +1,6 @@
 package tk.glucodata.ui.setup
 
+import tk.glucodata.ui.components.ExpressiveTextField
 import tk.glucodata.ui.components.SensorWizardHero
 import tk.glucodata.ui.components.rememberSensorHeroCompact
 import androidx.activity.compose.BackHandler
@@ -210,7 +211,7 @@ fun ManualSensorEntryDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.enter_sensor_codes)) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
                 Text(
                     stringResource(R.string.enter_sensor_label_desc),
                     style = MaterialTheme.typography.bodyMedium,
@@ -218,14 +219,14 @@ fun ManualSensorEntryDialog(
                 )
 
                 if (type != SibionicsType.GS1PRO_CN) {
-                    OutlinedTextField(
+                    ExpressiveTextField(
                         value = batch,
                         onValueChange = {
                             batch = it.uppercase().filter { c -> c.isLetterOrDigit() }
                             batchValid = batch.length in 8..16
                         },
                         label = { Text(stringResource(R.string.batch_code_label)) },
-                        placeholder = { Text(batchExample, color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)) },
+                        placeholder = { Text(batchExample) },
                         supportingText = { Text(stringResource(R.string.batch_code_supporting, batchExample)) },
                         singleLine = true,
                         isError = batch.isNotEmpty() && !batchValid,
@@ -233,13 +234,13 @@ fun ManualSensorEntryDialog(
                     )
                 }
 
-                OutlinedTextField(
+                ExpressiveTextField(
                     value = serial,
                     onValueChange = {
                         serial = it.uppercase().filter { c -> c.isLetterOrDigit() }
                     },
                     label = { Text(stringResource(R.string.serial_number_label)) },
-                    placeholder = { Text(serialExample, color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)) },
+                    placeholder = { Text(serialExample) },
                     supportingText = {
                         if (serialTypeMismatch) {
                             Text(
@@ -305,12 +306,12 @@ fun ManualTransmitterEntryDialog(
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
 
-                OutlinedTextField(
+                ExpressiveTextField(
                     value = code,
                     onValueChange = { code = it.uppercase().filter { c -> c.isLetterOrDigit() } },
                     label = { Text(stringResource(R.string.transmitter_id_label)) },
                     // ui-guardrails: allow text_literal - an example transmitter ID
-                    placeholder = { Text("TW6CCWHS9L7D", color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)) },
+                    placeholder = { Text("TW6CCWHS9L7D") },
                     supportingText = { Text(stringResource(R.string.transmitter_id_supporting)) },
                     singleLine = true,
                     isError = code.isNotEmpty() && !isValid,

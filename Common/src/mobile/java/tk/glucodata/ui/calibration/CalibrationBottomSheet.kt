@@ -32,6 +32,10 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import tk.glucodata.ui.components.ExpressiveFieldDefaults
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.TextFieldValue
@@ -323,7 +327,7 @@ fun CalibrationBottomSheet(
 
             Surface(
                 shape = RoundedCornerShape(20.dp),
-                color = MaterialTheme.colorScheme.surfaceContainer,
+                color = ExpressiveFieldDefaults.panelColor,
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(20.dp))
@@ -387,6 +391,7 @@ fun CalibrationBottomSheet(
                                 CustomTimeField(
                                     value = calendar.get(Calendar.HOUR_OF_DAY),
                                     range = 0..23,
+                                    label = stringResource(R.string.report_hour),
                                     onValueChange = { h ->
                                         calendar.set(Calendar.HOUR_OF_DAY, h)
                                         selectedTimestamp = calendar.timeInMillis
@@ -403,6 +408,7 @@ fun CalibrationBottomSheet(
                                 CustomTimeField(
                                     value = calendar.get(Calendar.MINUTE),
                                     range = 0..59,
+                                    label = stringResource(R.string.journal_curve_minutes),
                                     onValueChange = { m ->
                                         calendar.set(Calendar.MINUTE, m)
                                         selectedTimestamp = calendar.timeInMillis
@@ -574,6 +580,7 @@ fun CalibrationBottomSheet(
 @Composable
 fun CustomTimeField(
     value: Int,
+    label: String,
     range: IntRange,
     onValueChange: (Int) -> Unit,
     focusRequester: FocusRequester = remember { FocusRequester() }
@@ -600,45 +607,47 @@ fun CustomTimeField(
         }
     }
 
-    Surface(
-        color = MaterialTheme.colorScheme.surfaceVariant,
-        shape = RoundedCornerShape(12.dp),
-        modifier = Modifier.width(96.dp).height(112.dp)
-    ) {
-        Box(contentAlignment = Alignment.Center) {
-            BasicTextField(
-                value = text,
-                onValueChange = { newText ->
-                    val s = newText.text
-                    if (s.length <= 2) {
-                        text = newText
-                        val num = s.toIntOrNull()
-                        if (num != null && num in range) {
-                            onValueChange(num)
-                        }
-                    }
-                },
-                textStyle = MaterialTheme.typography.displayMediumEmphasized.copy(
-                    textAlign = TextAlign.Center,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                ),
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                singleLine = true,
-                interactionSource = interactionSource,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .focusRequester(focusRequester)
-                    .onFocusChanged { state ->
-                        isFocused = state.isFocused
-                        if (state.isFocused) {
-                            text = text.copy(selection = TextRange(0, text.text.length))
-                        } else {
-                            text = TextFieldValue(String.format(Locale.getDefault(), "%02d", value))
-                        }
-                    }
+    BasicTextField(
+        value = text,
+        onValueChange = { newText ->
+            val s = newText.text
+            if (s.length <= 2) {
+                text = newText
+                val num = s.toIntOrNull()
+                if (num != null && num in range) {
+                    onValueChange(num)
+                }
+            }
+        },
+        textStyle = MaterialTheme.typography.displayMediumEmphasized.copy(
+            textAlign = TextAlign.Center,
+            color = MaterialTheme.colorScheme.onSurface
+        ),
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+        singleLine = true,
+        interactionSource = interactionSource,
+        cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
+        decorationBox = { input ->
+            Box(Modifier.heightIn(min = 72.dp), contentAlignment = Alignment.Center) { input() }
+        },
+        modifier = Modifier
+            .width(96.dp)
+            .semantics { contentDescription = label }
+            .background(
+                if (isFocused) MaterialTheme.colorScheme.surfaceContainerHighest
+                else MaterialTheme.colorScheme.surfaceContainer,
+                ExpressiveFieldDefaults.shape
             )
-        }
-    }
+            .focusRequester(focusRequester)
+            .onFocusChanged { state ->
+                isFocused = state.isFocused
+                if (state.isFocused) {
+                    text = text.copy(selection = TextRange(0, text.text.length))
+                } else {
+                    text = TextFieldValue(String.format(Locale.getDefault(), "%02d", value))
+                }
+            }
+    )
 }
 
 
@@ -727,7 +736,7 @@ private fun CalibrationHistoryList(
 
 
 @Composable
-private fun CalibrationHeroSection(
+internal fun CalibrationHeroSection(
     userValue: Float,
     textValue: TextFieldValue,
     step: Float,
@@ -739,6 +748,8 @@ private fun CalibrationHeroSection(
     view: android.view.View,
     compact: Boolean = false
 ) {
+    val unit = stringResource(if (isMmol) R.string.unit_mmol else R.string.unit_mg)
+    val glucoseLabel = stringResource(R.string.glucose_with_unit, unit)
     val fmt = if (isMmol) "%.1f" else "%.0f"
     val originalStr = String.format(Locale.getDefault(), fmt, originalValue)
     val valuesMatch = kotlin.math.abs(userValue - originalValue) < 0.01f
@@ -867,11 +878,14 @@ private fun CalibrationHeroSection(
                         fontSize = valueFontSize,
                         textAlign = TextAlign.Center
                     ),
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                    keyboardOptions = KeyboardOptions(keyboardType = if (isMmol) KeyboardType.Decimal else KeyboardType.Number),
                     singleLine = true,
                     cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
                     modifier = Modifier
                         .widthIn(min = valueMinWidth, max = valueMaxWidth)
+                        .heightIn(min = 56.dp)
+                        .semantics { contentDescription = glucoseLabel }
+                        .background(MaterialTheme.colorScheme.surfaceContainer, ExpressiveFieldDefaults.shape)
                         .focusRequester(focusRequester)
                         .onFocusChanged { state ->
                             isFocused = state.isFocused
@@ -885,6 +899,7 @@ private fun CalibrationHeroSection(
                     Box(
                         modifier = Modifier
                             .matchParentSize()
+                            .clearAndSetSemantics { }
                             .clickable(
                                 interactionSource = remember { MutableInteractionSource() },
                                 indication = null // Transparent/No ripple

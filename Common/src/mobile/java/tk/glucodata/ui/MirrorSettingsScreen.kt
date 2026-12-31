@@ -2,7 +2,6 @@
 
 package tk.glucodata.ui
 
-import tk.glucodata.ui.components.IconButtonTooltip
 import android.app.Activity
 import android.content.Context
 import android.os.Handler
@@ -1437,7 +1436,7 @@ fun MirrorEditSheet(pos: Int, snapshotRevision: Long, sheetState: SheetState, on
 
             // Fields per connection type
             SectionLabel(stringResource(R.string.mirror_details), modifier = Modifier.padding(horizontal = 24.dp))
-            Column(modifier = Modifier.padding(horizontal = 24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Column(modifier = Modifier.padding(horizontal = 24.dp), verticalArrangement = Arrangement.spacedBy(20.dp)) {
                 when (connectionType) {
                     ConnectionType.LOCAL -> {
                         val localActiveOnly = direction == ConnectionDirection.ACTIVE
@@ -1453,7 +1452,7 @@ fun MirrorEditSheet(pos: Int, snapshotRevision: Long, sheetState: SheetState, on
                             )
                         }
                         if (localActiveOnly || !autoDetect) {
-                            OutlinedTextField(
+                            ExpressiveTextField(
                                 value = hostname, onValueChange = { hostname = it },
                                 label = { Text(stringResource(R.string.mirror_ip_address)) },
                                 supportingText = { Text(stringResource(R.string.mirror_ip_address_desc)) },
@@ -1462,7 +1461,7 @@ fun MirrorEditSheet(pos: Int, snapshotRevision: Long, sheetState: SheetState, on
                         }
                     }
                     ConnectionType.ICE -> {
-                        OutlinedTextField(
+                        ExpressiveTextField(
                             value = iceLabel, onValueChange = { iceLabel = it },
                             label = { Text(stringResource(R.string.ice_label)) },
                             supportingText = { Text(stringResource(R.string.mirror_ice_label_desc)) },
@@ -1470,7 +1469,7 @@ fun MirrorEditSheet(pos: Int, snapshotRevision: Long, sheetState: SheetState, on
                         )
                     }
                     ConnectionType.DIRECT -> {
-                        OutlinedTextField(
+                        ExpressiveTextField(
                             value = hostname, onValueChange = { hostname = it },
                             label = { Text(stringResource(R.string.mirror_hostname_ip_address)) },
                             supportingText = { Text(stringResource(R.string.mirror_hostname_ip_desc)) },
@@ -1479,7 +1478,7 @@ fun MirrorEditSheet(pos: Int, snapshotRevision: Long, sheetState: SheetState, on
                     }
                 }
                 if (connectionType != ConnectionType.ICE) {
-                    OutlinedTextField(
+                    ExpressiveTextField(
                         value = port, onValueChange = { port = it },
                         label = { Text(stringResource(R.string.port)) },
                         supportingText = { Text(stringResource(R.string.mirror_port_default)) },
@@ -1491,7 +1490,7 @@ fun MirrorEditSheet(pos: Int, snapshotRevision: Long, sheetState: SheetState, on
 
             // Connection label
             SectionLabel(stringResource(R.string.label), modifier = Modifier.padding(horizontal = 24.dp))
-            OutlinedTextField(
+            ExpressiveTextField(
                 value = mirrorConnectionDisplayLabel(connectionLabel).orEmpty(),
                 onValueChange = { connectionLabel = it },
                 label = { Text(stringResource(R.string.mirror_connection_label)) },
@@ -1541,18 +1540,15 @@ fun MirrorEditSheet(pos: Int, snapshotRevision: Long, sheetState: SheetState, on
 
             // Password
             SectionLabel(stringResource(R.string.mirror_security), modifier = Modifier.padding(horizontal = 24.dp))
-            OutlinedTextField(
+            ExpressiveTextField(
                 value = password, onValueChange = { password = it },
                 label = { Text(stringResource(R.string.password)) },
                 supportingText = { Text(stringResource(R.string.mirror_password_desc)) },
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp), singleLine = true,
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
                 visualTransformation = if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
                 trailingIcon = {
-                    IconButtonTooltip(if (passwordVisible) stringResource(R.string.hide_password) else stringResource(R.string.show_password)) {
-                        IconButton(onClick = { passwordVisible = !passwordVisible }, shapes = IconButtonDefaults.shapes()) {
-                            Icon(if (passwordVisible) Symbols.VisibilityFilled else Symbols.VisibilityOffFilled, contentDescription = if (passwordVisible) stringResource(R.string.hide_password) else stringResource(R.string.show_password))
-                        }
-                    }
+                    PasswordVisibilityButton(passwordVisible) { passwordVisible = !passwordVisible }
                 }
             )
 

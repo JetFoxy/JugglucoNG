@@ -5,6 +5,7 @@
 
 package tk.glucodata.ui
 
+import tk.glucodata.ui.components.ExpressiveTextField
 import android.Manifest
 import android.annotation.SuppressLint
 import android.bluetooth.BluetoothDevice
@@ -40,7 +41,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -248,7 +248,8 @@ fun GlucoseMeterSettingsScreen(navController: NavController) {
                         stringResource(R.string.satellite_meter_code_desc),
                         style = MaterialTheme.typography.bodyMedium,
                     )
-                    OutlinedTextField(
+                    ExpressiveTextField(
+                        characterLimit = 32,
                         value = satelliteCode,
                         onValueChange = { value ->
                             satelliteCode = value.filter(Char::isLetterOrDigit)
@@ -707,9 +708,10 @@ private fun MeterEditor(
 
     Column(
         modifier = modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+        verticalArrangement = Arrangement.spacedBy(20.dp),
     ) {
-        OutlinedTextField(
+        ExpressiveTextField(
+            characterLimit = MeterNames.MAX_LENGTH,
             value = name,
             onValueChange = { name = it.replace('\n', ' ').take(MeterNames.MAX_LENGTH) },
             label = { Text(stringResource(R.string.glucose_meter_name)) },
@@ -724,7 +726,8 @@ private fun MeterEditor(
             modifier = Modifier.fillMaxWidth().focusRequester(focus),
         )
         if (satelliteCode != null) {
-            OutlinedTextField(
+            ExpressiveTextField(
+                characterLimit = 32,
                 value = code,
                 onValueChange = { value ->
                     code = value.filter(Char::isLetterOrDigit).take(32).uppercase(Locale.US)
@@ -732,6 +735,9 @@ private fun MeterEditor(
                 label = { Text(stringResource(R.string.satellite_meter_code_label)) },
                 singleLine = true,
                 isError = code.isNotEmpty() && !GlucoseMeterManager.isSatelliteCodeValid(code),
+                supportingText = if (code.isNotEmpty() && !GlucoseMeterManager.isSatelliteCodeValid(code)) {
+                    { Text(stringResource(R.string.satellite_meter_code_desc)) }
+                } else null,
                 keyboardOptions = KeyboardOptions(
                     capitalization = KeyboardCapitalization.Characters,
                     imeAction = ImeAction.Done,

@@ -152,6 +152,7 @@ public class Dialogs {
             long daysnr = (endtime - Natives.oldestdatatime() + hour24 - 1) / hour24;
             days.setText(Long.toString(daysnr));
             var daylabel = getlabel(activity, R.string.days);
+            tk.glucodata.util.labelInput(daylabel, days);
 
             var help = getbutton(activity, R.string.helpname);
             help.setOnClickListener(v -> {

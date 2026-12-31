@@ -5,6 +5,7 @@
 
 package tk.glucodata.ui.setup
 
+import tk.glucodata.ui.components.ExpressiveTextField
 import tk.glucodata.ui.components.SensorWizardHero
 import tk.glucodata.ui.components.rememberSensorHeroCompact
 import androidx.compose.material3.LinearWavyProgressIndicator
@@ -43,7 +44,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
@@ -570,13 +570,15 @@ private fun MQManualQrEntryDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.enter_code_manually)) },
         text = {
-            OutlinedTextField(
+            ExpressiveTextField(
+                characterLimit = 6,
                 value = value,
                 onValueChange = { input ->
                     value = input.uppercase().filter { it.isLetterOrDigit() }.take(6)
                 },
-                label = { Text(stringResource(R.string.scan_sensor_qr)) },
+                label = { Text(stringResource(R.string.qr_code)) },
                 placeholder = { Text(MQ_QR_EXAMPLE) },
+                supportingText = { Text(stringResource(R.string.field_example, MQ_QR_EXAMPLE)) },
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Ascii),
                 singleLine = true,
                 isError = value.isNotBlank() && !isValid,

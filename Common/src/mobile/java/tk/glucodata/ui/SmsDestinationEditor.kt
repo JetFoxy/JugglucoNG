@@ -2,6 +2,8 @@
 
 package tk.glucodata.ui
 
+import tk.glucodata.ui.components.ExpressiveTextField
+import tk.glucodata.ui.components.GlucoseFieldLabel
 import androidx.compose.material3.FilterChipDefaults
 import tk.glucodata.ui.components.IconButtonTooltip
 import androidx.compose.material3.IconButtonDefaults
@@ -28,7 +30,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -83,7 +84,7 @@ internal fun SmsDestinationEditor(
     SmsPermissionNotice()
 
     SettingsSubsectionTitle(stringResource(R.string.sms_section_who))
-    OutlinedTextField(
+    ExpressiveTextField(
         value = policy.subjectName,
         onValueChange = { value -> update { it.copy(subjectName = value) } },
         modifier = Modifier.fillMaxWidth(),
@@ -184,7 +185,7 @@ private fun SmsContactsSection(policy: SmsPolicy, onChange: (SmsPolicy) -> Unit)
             Surface(
                 modifier = Modifier.fillMaxWidth(),
                 shape = cardShape(CardPosition.SINGLE, radius = 16.dp),
-                color = MaterialTheme.colorScheme.surfaceContainer
+                color = MaterialTheme.colorScheme.surface
             ) {
                 Text(
                     text = stringResource(R.string.sms_no_contacts),
@@ -254,7 +255,7 @@ private fun SmsContactCard(
     Surface(
         modifier = Modifier.fillMaxWidth(),
         shape = cardShape(CardPosition.SINGLE, radius = 16.dp),
-        color = MaterialTheme.colorScheme.surfaceContainer
+        color = MaterialTheme.colorScheme.surface
     ) {
         Column {
             Row(
@@ -320,9 +321,9 @@ private fun SmsContactCard(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(start = 16.dp, end = 16.dp, bottom = 12.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                    verticalArrangement = Arrangement.spacedBy(20.dp)
                 ) {
-                    OutlinedTextField(
+                    ExpressiveTextField(
                         value = numberText,
                         onValueChange = { value ->
                             numberText = value
@@ -342,7 +343,7 @@ private fun SmsContactCard(
                             imeAction = ImeAction.Next
                         )
                     )
-                    OutlinedTextField(
+                    ExpressiveTextField(
                         value = contact.label,
                         onValueChange = { onChange(contact.copy(label = it)) },
                         modifier = Modifier.fillMaxWidth(),
@@ -645,7 +646,7 @@ private fun SmsCard(content: @Composable () -> Unit) {
     Surface(
         modifier = Modifier.fillMaxWidth(),
         shape = cardShape(CardPosition.SINGLE, radius = 18.dp),
-        color = MaterialTheme.colorScheme.surfaceContainer
+        color = MaterialTheme.colorScheme.surface
     ) {
         Column(modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)) { content() }
     }
@@ -654,7 +655,7 @@ private fun SmsCard(content: @Composable () -> Unit) {
 @Composable
 private fun GlucoseThresholdField(labelRes: Int, mgdl: Int, onChange: (Int) -> Unit) {
     var text by remember(mgdl) { mutableStateOf(formatThreshold(mgdl)) }
-    OutlinedTextField(
+    ExpressiveTextField(
         value = text,
         onValueChange = { raw ->
             text = raw.filterThresholdInput()
@@ -664,7 +665,7 @@ private fun GlucoseThresholdField(labelRes: Int, mgdl: Int, onChange: (Int) -> U
             .fillMaxWidth()
             .padding(horizontal = 16.dp, vertical = 8.dp),
         singleLine = true,
-        label = { Text(stringResource(labelRes, thresholdUnitLabel())) },
+        label = { GlucoseFieldLabel(stringResource(labelRes)) },
         keyboardOptions = KeyboardOptions(
             keyboardType = KeyboardType.Decimal,
             imeAction = ImeAction.Next

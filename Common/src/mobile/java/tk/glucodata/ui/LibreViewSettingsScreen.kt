@@ -1,7 +1,7 @@
 package tk.glucodata.ui
 
-import tk.glucodata.ui.components.IconButtonTooltip
-import androidx.compose.material3.IconButtonDefaults
+import tk.glucodata.ui.components.ExpressiveTextField
+import tk.glucodata.ui.components.PasswordVisibilityButton
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -23,10 +23,8 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -187,7 +185,7 @@ fun LibreViewSettingsScreen(navController: NavController) {
                 .consumeWindowInsets(padding)
                 .verticalScroll(rememberScrollState().scrollsUnderTopBar())
                 .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
+            verticalArrangement = Arrangement.spacedBy(20.dp)
         ) {
             MasterSwitchCard(
                 title = stringResource(R.string.libreview_active),
@@ -236,7 +234,7 @@ fun LibreViewSettingsScreen(navController: NavController) {
                             .padding(16.dp),
                         verticalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
-                        OutlinedTextField(
+                        ExpressiveTextField(
                             value = manualAccountIdInput,
                             onValueChange = {
                                 manualAccountIdInput = it
@@ -269,7 +267,7 @@ fun LibreViewSettingsScreen(navController: NavController) {
                 }
             }
 
-            OutlinedTextField(
+            ExpressiveTextField(
                 value = email,
                 onValueChange = { email = it },
                 label = { Text(stringResource(R.string.libreview_email)) },
@@ -280,31 +278,20 @@ fun LibreViewSettingsScreen(navController: NavController) {
                 )
             )
 
-            OutlinedTextField(
+            ExpressiveTextField(
                 value = password,
                 onValueChange = { password = it },
                 label = { Text(stringResource(R.string.libreview_password)) },
                 modifier = Modifier.fillMaxWidth(),
                 singleLine = true,
+                keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = KeyboardType.Password),
                 visualTransformation = if (showPassword) {
                     androidx.compose.ui.text.input.VisualTransformation.None
                 } else {
                     androidx.compose.ui.text.input.PasswordVisualTransformation()
                 },
                 trailingIcon = {
-                    val image = if (showPassword) Symbols.VisibilityFilled else Symbols.VisibilityOffFilled
-                    IconButtonTooltip(if (showPassword) stringResource(R.string.hide_password) else stringResource(R.string.show_password)) {
-                        IconButton(onClick = { showPassword = !showPassword }, shapes = IconButtonDefaults.shapes()) {
-                            Icon(
-                                imageVector = image,
-                                contentDescription = if (showPassword) {
-                                    stringResource(R.string.hide_password)
-                                } else {
-                                    stringResource(R.string.show_password)
-                                }
-                            )
-                        }
-                    }
+                    PasswordVisibilityButton(showPassword) { showPassword = !showPassword }
                 }
             )
 

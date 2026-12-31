@@ -130,6 +130,7 @@ static void askround(MainActivity act,Runnable runner ,View parent) {
     EnableControls(parent,false);
     TextView label=getlabel(act,R.string.roundto);
     EditText edit=new EditText(act);edit.setText(Float.toString(Natives.getroundto()));
+    tk.glucodata.util.labelInput(label, edit);
     edit.setInputType(InputType.TYPE_CLASS_NUMBER |InputType.TYPE_NUMBER_FLAG_DECIMAL);//| InputType.IME_FLAG_NO_FULLSCREEN);
     edit.setImeOptions( EditorInfo.IME_FLAG_NO_EXTRACT_UI| EditorInfo.IME_FLAG_NO_FULLSCREEN| EditorInfo.IME_ACTION_DONE);
     edit.setMinEms(4);
@@ -292,12 +293,15 @@ static void menuitem(MainActivity act, NumberView numb, int mealptr, int pos, In
     TextView totallabel=getlabel(act,R.string.total);
     editfocus focushere=new editfocus();
     EditText total=smallScreen?geteditwearos(act):geteditview(act,focushere);
+    tk.glucodata.util.labelInput(totallabel, total);
     total.setMinEms(5);
     TextView mealtotallabel=getlabel(act,R.string.mealtotal);
     EditText mealtotal=smallScreen?geteditwearos(act):geteditview(act,focushere);
+    tk.glucodata.util.labelInput(mealtotallabel, mealtotal);
     mealtotal.setMinEms(5);
     TextView amountlabel=getlabel(act,R.string.quantity);
     EditText amount    = smallScreen?geteditwearos(act):geteditview(act,focushere);
+    tk.glucodata.util.labelInput(amountlabel, amount);
 
 
     amount.requestFocus();
@@ -499,6 +503,7 @@ static private void doSearchIngr(MainActivity act,View view,IngredientViewAdapte
     view.setVisibility(INVISIBLE);
     var ingredient=getlabel(act,R.string.ingredient);
     EditText searchstr= new EditText(act);
+    tk.glucodata.util.labelInput(ingredient, searchstr);
     searchstr.setInputType(InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD);
     int searchoptions=EditorInfo.IME_FLAG_NO_EXTRACT_UI| EditorInfo.IME_FLAG_NO_FULLSCREEN| EditorInfo.IME_ACTION_SEARCH;
     searchstr.setImeOptions(searchoptions);
@@ -635,17 +640,20 @@ static void    defineingredient(MainActivity act ,IngredientViewAdapter  foodada
 
     TextView namelabel=getlabel(act,R.string.name);
     EditText name=new EditText(act);
+    tk.glucodata.util.labelInput(namelabel, name);
         name.setInputType(InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD);
         name.setImeOptions(editoptions);
         name.setMinEms(10);
 
     TextView unitlabel=getlabel(act,R.string.unit);
     EditText unit=new EditText(act);
+    tk.glucodata.util.labelInput(unitlabel, unit);
         unit.setInputType(InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD);
         unit.setImeOptions(editoptions);
         unit.setMinEms(4);
     TextView carblabel=getlabel(act,R.string.carbperunit);
     EditText carb=new EditText(act);
+    tk.glucodata.util.labelInput(carblabel, carb);
     carb.setMinEms(5);
     carb.setInputType(InputType.TYPE_CLASS_NUMBER |InputType.TYPE_NUMBER_FLAG_DECIMAL);//| InputType.IME_FLAG_NO_FULLSCREEN);
 //    carb.setKeyListener(DigitsKeyListener.getInstance("0123456789^*/+-()."));
@@ -804,6 +812,7 @@ static Layout  fooddatabase(MainActivity act, TriConsumer<String,Float,String> g
     recycle.setAdapter(foodadapt);
     Button searchbutton=getbutton(act,R.string.search);
     EditText searchstr= new EditText(act);
+    searchstr.setHint(R.string.search);
     searchstr.setInputType(InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD);
     int searchoptions=EditorInfo.IME_FLAG_NO_EXTRACT_UI| EditorInfo.IME_FLAG_NO_FULLSCREEN| EditorInfo.IME_ACTION_SEARCH;
     searchstr.setImeOptions(searchoptions);

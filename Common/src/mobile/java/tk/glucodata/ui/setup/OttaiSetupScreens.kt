@@ -8,6 +8,7 @@
 
 package tk.glucodata.ui.setup
 
+import tk.glucodata.ui.components.ExpressiveTextField
 import android.content.Intent
 import android.nfc.NfcAdapter
 import android.provider.Settings
@@ -68,7 +69,6 @@ import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -713,7 +713,7 @@ internal fun OttaiAccountCard(
                 }
             }
             Spacer(Modifier.size(16.dp))
-            Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
                 if (useSms) {
                     tk.glucodata.ui.components.AccountPhoneField(
                         value = form.phone,
@@ -730,7 +730,7 @@ internal fun OttaiAccountCard(
                         countryPickerLabel = stringResource(R.string.ottai_sms_country_title),
                     )
                 } else {
-                    OutlinedTextField(
+                    ExpressiveTextField(
                         value = form.phone,
                         onValueChange = { form.phone = it.trim() },
                         label = { Text(stringResource(R.string.ottai_account_hint)) },
@@ -770,7 +770,7 @@ internal fun OttaiAccountCard(
                         shapes = ButtonDefaults.shapes(),
                         contentPadding = ButtonDefaults.ContentPadding,
                     ) { Text(stringResource(R.string.ottai_send_code)) }
-                    OutlinedTextField(
+                    ExpressiveTextField(
                         value = form.code,
                         onValueChange = { form.code = it.trim() },
                         label = { Text(stringResource(R.string.ottai_code_hint)) },
@@ -780,7 +780,7 @@ internal fun OttaiAccountCard(
                         modifier = Modifier.fillMaxWidth(),
                     )
                 } else {
-                    OutlinedTextField(
+                    ExpressiveTextField(
                         value = form.password,
                         onValueChange = { form.password = it },
                         label = { Text(stringResource(R.string.ottai_password_hint)) },
@@ -910,14 +910,14 @@ internal fun OttaiRegisterStep(
             .verticalScroll(rememberScrollState().scrollsUnderTopBar())
             .padding(horizontal = ui.horizontalPadding)
             .padding(top = 8.dp, bottom = 32.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
+        verticalArrangement = Arrangement.spacedBy(20.dp),
     ) {
         Text(
             stringResource(R.string.ottai_register_intro, stringResource(region.fullLabelRes)),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        OutlinedTextField(
+        ExpressiveTextField(
             value = email,
             onValueChange = { email = it.trim() },
             label = { Text(stringResource(R.string.ottai_email_hint)) },
@@ -952,7 +952,7 @@ internal fun OttaiRegisterStep(
             shapes = ButtonDefaults.shapes(),
             contentPadding = ButtonDefaults.ContentPadding,
         ) { Text(stringResource(R.string.ottai_send_code)) }
-        OutlinedTextField(
+        ExpressiveTextField(
             value = regCode,
             onValueChange = { regCode = it.trim() },
             label = { Text(stringResource(R.string.ottai_verify_code_hint)) },
@@ -961,7 +961,7 @@ internal fun OttaiRegisterStep(
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
             modifier = Modifier.fillMaxWidth(),
         )
-        OutlinedTextField(
+        ExpressiveTextField(
             value = regPassword,
             onValueChange = { regPassword = it },
             label = { Text(stringResource(R.string.ottai_password_hint)) },
@@ -972,7 +972,7 @@ internal fun OttaiRegisterStep(
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
             modifier = Modifier.fillMaxWidth(),
         )
-        OutlinedTextField(
+        ExpressiveTextField(
             value = profileName,
             onValueChange = { profileName = it },
             label = { Text(stringResource(R.string.ottai_profile_hint)) },
@@ -1133,7 +1133,7 @@ internal fun OttaiSensorIdEntry(
     val code = OttaiConstants.extractSetupCode(value)
         ?.takeIf { OttaiConstants.looksLikeMac(it) || OttaiConstants.isBoxSerial(it) }
     val invalid = value.length >= 12 && code == null
-    OutlinedTextField(
+    ExpressiveTextField(
         value = value,
         enabled = enabled,
         onValueChange = { onValueChange(it.trim()) },

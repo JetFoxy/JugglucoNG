@@ -52,6 +52,7 @@ static private void askdays(MainActivity act) {
    Button Ok = getbutton(act, R.string.ok);
    Button Cancel = getbutton(act, R.string.cancel);
    EditText days= smallScreen?geteditwearos(act):geteditview(act,new editfocus()) ;
+   tk.glucodata.util.labelInput(label, days);
    days.setMinEms(4);
    days.setText(""+Natives.getAnalysedays());
    Layout layout = new Layout(act, (l, w, h) -> {

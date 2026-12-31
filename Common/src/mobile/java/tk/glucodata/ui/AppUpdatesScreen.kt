@@ -2,6 +2,7 @@
 
 package tk.glucodata.ui
 
+import tk.glucodata.ui.components.ExpressiveTextField
 import androidx.compose.material3.ButtonDefaults
 import android.text.format.DateUtils
 import android.text.format.Formatter
@@ -31,7 +32,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -354,7 +354,9 @@ private fun UpdateSourceDialog(
         title = { Text(stringResource(R.string.app_updates_source_title)) },
         text = {
             Column {
-                OutlinedTextField(
+                ExpressiveTextField(
+                    label = { Text(stringResource(R.string.api_source_url_label)) },
+                    clearable = true,
                     value = text,
                     onValueChange = { text = it },
                     singleLine = true,

@@ -1,5 +1,7 @@
 package tk.glucodata.ui
 
+import tk.glucodata.ui.components.ExpressiveTextField
+import tk.glucodata.ui.components.PasswordVisibilityButton
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -22,12 +24,8 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 
 
 
@@ -63,7 +61,6 @@ import tk.glucodata.share.DexcomShareUploader
 import tk.glucodata.ui.components.AppScaffold
 import tk.glucodata.ui.components.AppTopBar
 import tk.glucodata.ui.components.scrollsUnderTopBar
-import tk.glucodata.ui.components.IconButtonTooltip
 import tk.glucodata.ui.components.MasterSwitchCard
 import tk.glucodata.ui.components.SectionLabel
 import tk.glucodata.ui.util.ConnectedButtonGroup
@@ -152,7 +149,7 @@ fun DexcomShareSettingsScreen(navController: NavController) {
                 .consumeWindowInsets(padding)
                 .verticalScroll(rememberScrollState().scrollsUnderTopBar())
                 .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
+            verticalArrangement = Arrangement.spacedBy(20.dp)
         ) {
             MasterSwitchCard(
                 title = stringResource(R.string.dexcom_share_active),
@@ -171,7 +168,7 @@ fun DexcomShareSettingsScreen(navController: NavController) {
 
             SectionLabel(text = stringResource(R.string.dexcom_share_account), topPadding = 0.dp)
 
-            OutlinedTextField(
+            ExpressiveTextField(
                 value = account,
                 onValueChange = { account = it },
                 label = { Text(stringResource(R.string.dexcom_share_account)) },
@@ -180,33 +177,20 @@ fun DexcomShareSettingsScreen(navController: NavController) {
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
             )
 
-            OutlinedTextField(
+            ExpressiveTextField(
                 value = password,
                 onValueChange = { password = it },
                 label = { Text(stringResource(R.string.dexcom_share_password)) },
                 modifier = Modifier.fillMaxWidth(),
                 singleLine = true,
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
                 visualTransformation = if (showPassword) {
                     VisualTransformation.None
                 } else {
                     PasswordVisualTransformation()
                 },
                 trailingIcon = {
-                    val image = if (showPassword) Symbols.VisibilityFilled else Symbols.VisibilityOffFilled
-                    IconButtonTooltip(
-                        if (showPassword) stringResource(R.string.hide_password) else stringResource(R.string.show_password)
-                    ) {
-                        IconButton(onClick = { showPassword = !showPassword }, shapes = IconButtonDefaults.shapes()) {
-                            Icon(
-                                imageVector = image,
-                                contentDescription = if (showPassword) {
-                                    stringResource(R.string.hide_password)
-                                } else {
-                                    stringResource(R.string.show_password)
-                                }
-                            )
-                        }
-                    }
+                    PasswordVisibilityButton(showPassword) { showPassword = !showPassword }
                 }
             )
 
@@ -232,7 +216,7 @@ fun DexcomShareSettingsScreen(navController: NavController) {
                 )
             }
 
-            OutlinedTextField(
+            ExpressiveTextField(
                 value = serial,
                 onValueChange = { serial = it },
                 label = { Text(stringResource(R.string.dexcom_share_serial)) },

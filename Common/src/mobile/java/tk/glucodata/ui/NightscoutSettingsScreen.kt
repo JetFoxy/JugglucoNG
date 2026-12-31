@@ -1,8 +1,9 @@
 package tk.glucodata.ui
 
+import tk.glucodata.ui.components.ExpressiveTextField
+import tk.glucodata.ui.components.PasswordVisibilityButton
 import tk.glucodata.ui.components.RevealSettingsSearchAnchor
 import androidx.compose.foundation.lazy.rememberLazyListState
-import tk.glucodata.ui.components.IconButtonTooltip
 import androidx.compose.material3.IconButtonDefaults
 import android.widget.Toast
 import androidx.compose.foundation.rememberScrollState
@@ -41,7 +42,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -585,9 +585,9 @@ fun NightscoutSettingsScreen(navController: NavController) {
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(horizontal = 16.dp, vertical = 16.dp),
-                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                        verticalArrangement = Arrangement.spacedBy(20.dp)
                     ) {
-                        OutlinedTextField(
+                        ExpressiveTextField(
                             value = url,
                             onValueChange = { newUrl ->
                                 url = newUrl
@@ -600,7 +600,7 @@ fun NightscoutSettingsScreen(navController: NavController) {
                             leadingIcon = { Icon(Symbols.LinkFilled, contentDescription = null) },
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, imeAction = ImeAction.Next)
                         )
-                        OutlinedTextField(
+                        ExpressiveTextField(
                             value = secret,
                             onValueChange = { secret = it; testState = TestState.Idle },
                             modifier = Modifier.fillMaxWidth(),
@@ -608,17 +608,10 @@ fun NightscoutSettingsScreen(navController: NavController) {
                             label = { Text(stringResource(R.string.nightscout_secret_label)) },
                             leadingIcon = { Icon(Symbols.KeyFilled, contentDescription = null) },
                             visualTransformation = if (showSecret) VisualTransformation.None else PasswordVisualTransformation(),
-                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text, imeAction = ImeAction.Done),
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Done),
                             keyboardActions = KeyboardActions(onDone = { persistSettings(connectFollower = isActive && mode == NightscoutModePreference.Mode.FOLLOW) }),
                             trailingIcon = {
-                                IconButtonTooltip(if (showSecret) stringResource(R.string.hide_password) else stringResource(R.string.show_password)) {
-                                    IconButton(onClick = { showSecret = !showSecret }, shapes = IconButtonDefaults.shapes()) {
-                                        Icon(
-                                            imageVector = if (showSecret) Symbols.VisibilityOffFilled else Symbols.VisibilityFilled,
-                                            contentDescription = if (showSecret) stringResource(R.string.hide_password) else stringResource(R.string.show_password)
-                                        )
-                                    }
-                                }
+                                PasswordVisibilityButton(showSecret) { showSecret = !showSecret }
                             }
                         )
                     }

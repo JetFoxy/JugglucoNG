@@ -161,17 +161,17 @@ internal fun LumiflexCloudFollowersContent(
 @Composable
 internal fun LumiflexInviteForm(state: LumiflexFollowersUiState, actions: LumiflexFollowerActions) {
     Column(Modifier.fillMaxWidth().testTag("follower-invite"),
-        verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        verticalArrangement = Arrangement.spacedBy(20.dp)) {
         ConnectedButtonGroup(options = listOf(false, true), selectedOption = state.emailMode,
             onOptionSelected = { if (it != state.emailMode) actions.emailMode(it) }, enabled = !state.busy,
             label = { Text(stringResource(if (it) R.string.lumiflex_email_mode else R.string.lumiflex_phone_mode)) },
             modifier = Modifier.fillMaxWidth())
         if (state.emailMode) {
-            OutlinedTextField(state.account, actions.account, modifier = Modifier.fillMaxWidth(),
+            ExpressiveTextField(state.account, actions.account, modifier = Modifier.fillMaxWidth(),
                 label = { Text(stringResource(R.string.lumiflex_email_mode)) }, singleLine = true, enabled = !state.busy,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email, autoCorrectEnabled = false))
         } else LumiflexPhoneField(state.account, actions.account, !state.busy)
-        OutlinedTextField(state.alias, actions.alias, modifier = Modifier.fillMaxWidth(),
+        ExpressiveTextField(state.alias, actions.alias, modifier = Modifier.fillMaxWidth(),
             label = { Text(stringResource(R.string.lumiflex_nickname_optional)) }, singleLine = true, enabled = !state.busy)
         FollowerError(state.inviteError)
         Button(onClick = actions.invite, enabled = state.canInvite, shapes = ButtonDefaults.shapes(),
@@ -188,26 +188,28 @@ internal fun LumiflexInviteForm(state: LumiflexFollowersUiState, actions: Lumifl
 internal fun ColumnScope.LumiflexFollowerEditor(
     state: LumiflexFollowersUiState, row: FollowerInfo, actions: LumiflexFollowerActions,
 ) {
-    OutlinedTextField(row.readerAlias, { actions.editChanged(row.copy(readerAlias = it)) },
+    ExpressiveTextField(row.readerAlias, { actions.editChanged(row.copy(readerAlias = it)) },
         modifier = Modifier.fillMaxWidth().testTag("follower-name"),
         label = { Text(stringResource(R.string.lumiflex_nickname_optional)) },
         singleLine = true, enabled = !state.blocked)
-    SettingsSubsectionTitle(stringResource(R.string.lumiflex_follower_alerts))
-    Surface(Modifier.fillMaxWidth(), shape = cardShape(CardPosition.SINGLE, radius = 16.dp),
-        color = MaterialTheme.colorScheme.surfaceContainer) {
-        Column(Modifier.padding(vertical = 4.dp)) {
-            ToggleRow(stringResource(R.string.lumiflex_regular_reminders), null, row.normalPushState == 1,
-                { actions.editChanged(row.copy(normalPushState = if (it) 1 else 0)) }, enabled = !state.blocked)
-            ControlDivider()
-            ToggleRow(stringResource(R.string.lumiflex_urgent_low), null, row.emergePushState == 1,
-                { actions.editChanged(row.copy(emergePushState = if (it) 1 else 0)) }, enabled = !state.blocked)
-            ControlDivider()
-            ToggleRow(stringResource(R.string.lumiflex_extreme_high), null, row.extremeHighPushState == 1,
-                { actions.editChanged(row.copy(extremeHighPushState = if (it) 1 else 0)) }, enabled = !state.blocked)
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        SettingsSubsectionTitle(stringResource(R.string.lumiflex_follower_alerts))
+        Surface(Modifier.fillMaxWidth(), shape = cardShape(CardPosition.SINGLE, radius = 16.dp),
+            color = MaterialTheme.colorScheme.surface) {
+            Column(Modifier.padding(vertical = 4.dp)) {
+                ToggleRow(stringResource(R.string.lumiflex_regular_reminders), null, row.normalPushState == 1,
+                    { actions.editChanged(row.copy(normalPushState = if (it) 1 else 0)) }, enabled = !state.blocked)
+                ControlDivider()
+                ToggleRow(stringResource(R.string.lumiflex_urgent_low), null, row.emergePushState == 1,
+                    { actions.editChanged(row.copy(emergePushState = if (it) 1 else 0)) }, enabled = !state.blocked)
+                ControlDivider()
+                ToggleRow(stringResource(R.string.lumiflex_extreme_high), null, row.extremeHighPushState == 1,
+                    { actions.editChanged(row.copy(extremeHighPushState = if (it) 1 else 0)) }, enabled = !state.blocked)
+            }
         }
     }
     Surface(Modifier.fillMaxWidth(), shape = cardShape(CardPosition.SINGLE, radius = 16.dp),
-        color = MaterialTheme.colorScheme.surfaceContainer) {
+        color = MaterialTheme.colorScheme.surface) {
         ToggleRow(stringResource(R.string.lumiflex_switch_display), null, row.hideState == 1,
             { actions.editChanged(row.copy(hideState = if (it) 1 else 0)) }, enabled = !state.blocked)
     }

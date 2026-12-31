@@ -4,6 +4,7 @@
 
 package tk.glucodata.ui.setup
 
+import tk.glucodata.ui.components.ExpressiveTextField
 import tk.glucodata.ui.components.SensorWizardHero
 import tk.glucodata.ui.components.rememberSensorHeroCompact
 import androidx.activity.compose.BackHandler
@@ -27,7 +28,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -219,7 +219,8 @@ fun MedtrumSetupWizard(
 
                     Spacer(Modifier.height(ui.spacerMedium))
 
-                    OutlinedTextField(
+                    ExpressiveTextField(
+                        characterLimit = 8,
                         value = serialInput,
                         onValueChange = { input ->
                             rejection = null

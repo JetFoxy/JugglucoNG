@@ -424,6 +424,7 @@ internal fun FoodSearchField(
     scanning: Boolean = false
 ) {
     val haptics = LocalHapticFeedback.current
+    val searchLabel = stringResource(R.string.journal_food_search)
     Surface(
         modifier = modifier.fillMaxWidth(),
         color = MaterialTheme.colorScheme.surfaceContainerHigh,
@@ -453,12 +454,14 @@ internal fun FoodSearchField(
                 textStyle = MaterialTheme.typography.bodyLarge.copy(color = MaterialTheme.colorScheme.onSurface),
                 modifier = Modifier
                     .weight(1f)
+                    .heightIn(min = 56.dp)
+                    .semantics { contentDescription = searchLabel }
                     .onFocusChanged { if (it.isFocused) onActivate() },
                 decorationBox = { innerTextField ->
                     Box(contentAlignment = Alignment.CenterStart) {
                         if (query.isEmpty()) {
                             Text(
-                                text = stringResource(R.string.journal_food_search),
+                                text = searchLabel,
                                 style = MaterialTheme.typography.bodyLarge,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 maxLines = 1,
@@ -476,6 +479,7 @@ internal fun FoodSearchField(
                             haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                             onQueryChange("")
                         },
+                        enabled = enabled,
                         shapes = IconButtonDefaults.shapes()
                     ) {
                         Icon(

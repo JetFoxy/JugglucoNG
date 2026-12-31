@@ -2,6 +2,7 @@
 
 package tk.glucodata.ui.alerts
 
+import tk.glucodata.ui.components.ExpressiveTextField
 import android.content.Context
 import android.os.VibrationEffect
 import android.os.Vibrator
@@ -125,10 +126,6 @@ fun AlertSettingsScreen(
         AlertRepository.saveConfig(updated)
     }
 
-    // Dialog States
-    // var showAddDialogType by remember { mutableStateOf<CustomAlertType?>(null) } // Removed, using instant add
-    var alertToEdit by remember { mutableStateOf<CustomAlertConfig?>(null) }
-    
     fun createDefaultCustomAlert(type: CustomAlertType) {
         val existingCount = customAlerts.count { it.type == type }
         val baseName = if (type == CustomAlertType.HIGH) context.getString(R.string.custom_high) else context.getString(R.string.custom_low)
@@ -592,16 +589,6 @@ fun AlertSettingsScreen(
             )
         }
 
-        if (alertToEdit != null) {
-            CustomAlertDialog(
-                initialConfig = alertToEdit,
-                onDismiss = { alertToEdit = null },
-                onSave = { updatedAlert ->
-                    upsertCustomAlert(updatedAlert)
-                }
-            )
-        }
-
         // Sound Picker Dialog
         if (soundPickerRequest != null) {
             val request = soundPickerRequest!!
@@ -858,7 +845,7 @@ fun CustomAlertCard(
                         },
                         headerContent = {
                             // Name Field
-                            OutlinedTextField(
+                            ExpressiveTextField(
                                 value = draftName,
                                 onValueChange = { draftName = it },
                                 label = { Text(stringResource(R.string.alert_name)) },

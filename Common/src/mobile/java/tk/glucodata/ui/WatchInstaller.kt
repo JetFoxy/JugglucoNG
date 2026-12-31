@@ -605,7 +605,8 @@ private fun RescanButton(onClick: () -> Unit) {
 internal fun WatchCode(prompt: InstallStep.Code) {
     var code by remember(prompt) { mutableStateOf("") }
     Text(prompt.endpoint.displayAddress(), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
-    OutlinedTextField(
+    ExpressiveTextField(
+        characterLimit = 6,
         value = code, onValueChange = { value -> if (value.length <= 6 && value.all { it in '0'..'9' }) code = value },
         singleLine = true, label = { Text(stringResource(R.string.dexcom_pairing_code)) },
         textStyle = MaterialTheme.typography.headlineSmall.copy(textAlign = TextAlign.Center),

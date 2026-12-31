@@ -30,6 +30,7 @@ import android.text.method.LinkMovementMethod;
 import android.widget.Button;
 import android.widget.CheckBox;
 import android.widget.TextView;
+import android.view.View;
 
 import java.text.DateFormat;
 import java.util.Date;
@@ -62,6 +63,15 @@ public static CheckBox getcheckbox(Context context, String label, boolean val) {
 	public static CheckBox getcheckbox(Context context,int res, boolean val) {
 		return getcheckbox(context, context.getString(res),val);
 	}
+/** Associate a visible caption without making previously ID-less drafts saveable. */
+public static void labelInput(TextView caption, View input) {
+    if (input.getId() == View.NO_ID) {
+        input.setSaveEnabled(false);
+        input.setId(View.generateViewId());
+    }
+    caption.setLabelFor(input.getId());
+}
+
 public static TextView getlabel(Context act, String text) {
 	TextView label=new TextView(act);
 	label.setText(text);
