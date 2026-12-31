@@ -77,6 +77,9 @@ class SibionicsBleManager(
         private const val CONNECT_CALLBACK_TIMEOUT_MS = 20_000L
         private const val ADVERTISEMENT_RECOVERY_TIMEOUT_MS = 25_000L
         private const val SETUP_STAGE_TIMEOUT_MS = 15_000L
+        private const val DISCOVERY_DELAY_MS = 250L
+        private const val DISCOVERY_RETRY_DELAY_MS = 500L
+        private const val DISCOVERY_MAX_RETRIES = 1
         private const val CHINESE_PROBE_TIMEOUT_MS = 5_000L
         private const val CHINESE_DATA_TIMEOUT_MS = 30_000L
         private const val HANDSHAKE_TIMEOUT_MS = 15_000L
@@ -247,6 +250,8 @@ class SibionicsBleManager(
     // Android has already reported DISCONNECTED; handler cleanup may still be queued
     // when an ownership resume arrives. Never coalesce that transport as healthy.
     @Volatile private var disconnectedGatt: BluetoothGatt? = null
+    @Volatile private var pendingDiscoveryGatt: BluetoothGatt? = null
+    @Volatile private var discoveryRetries: Int = 0
     /**
      * GATTs this driver closed. A late callback from any of them is ignored; one slot
      * was not enough when two retirements came before the first one's callback.
@@ -938,6 +943,7 @@ class SibionicsBleManager(
         advertisementRecovery.stop()
         batteryLevelChar = null
         resetBatterySession()
+        cancelPendingDiscovery()
         handler.removeCallbacksAndMessages(null)
         mBluetoothGatt?.let(retiredGatts::add)
         disconnectedGatt = null
@@ -1008,6 +1014,7 @@ class SibionicsBleManager(
         advertisementRecovery.stop()
         batteryLevelChar = null
         resetBatterySession()
+        cancelPendingDiscovery()
         handler.removeCallbacksAndMessages(null)
         rebuildGeneration++
         rebuildExecutor.shutdownNow()
@@ -1150,7 +1157,7 @@ class SibionicsBleManager(
                 phase = Phase.DISCOVERING
                 armSetupStageTimeout()
                 publishStatus()
-                handler.postDelayed({ runCatching { gatt.discoverServices() } }, 250L)
+                scheduleServiceDiscovery(gatt)
                 UiRefreshBus.requestStatusRefresh()
             }
 
@@ -1163,6 +1170,7 @@ class SibionicsBleManager(
                 }
                 handler.removeCallbacks(connectCallbackTimeoutRunnable)
                 handler.removeCallbacks(setupStageTimeoutRunnable)
+                cancelPendingDiscovery()
                 Log.i(SibionicsConstants.TAG, "disconnected status=$status serial=$SerialNumber")
                 finishPostResetDisconnectGuard()
                 clearPendingWrite()
@@ -1208,8 +1216,29 @@ class SibionicsBleManager(
         }
     }
 
+    override fun onConnectionParamsUpdated(
+        gatt: BluetoothGatt,
+        interval: Int,
+        latency: Int,
+        timeout: Int,
+        status: Int,
+    ) {
+        if (!isCurrentGattCallback(gatt, "connection params")) return
+        Log.i(
+            SibionicsConstants.TAG,
+            "conn params interval=$interval latency=$latency timeout=$timeout status=$status " +
+                "phase=$phase serial=$SerialNumber",
+        )
+    }
+
+    override fun isRssiLinkConnected(gatt: BluetoothGatt): Boolean =
+        phase == Phase.STREAMING && super.isRssiLinkConnected(gatt)
+
+    @Synchronized
     override fun onServicesDiscovered(gatt: BluetoothGatt, status: Int) {
+        // Keep validation and the entire setup transition atomic with GATT replacement.
         if (!isCurrentGattCallback(gatt, "services discovered")) return
+        cancelPendingDiscovery()
         if (status != BluetoothGatt.GATT_SUCCESS) {
             handler.removeCallbacks(setupStageTimeoutRunnable)
             noteLink(SibionicsLinkNotice.SERVICE_MISSING, status)
@@ -3803,6 +3832,59 @@ class SibionicsBleManager(
         )
     }
 
+    @Synchronized
+    private fun scheduleServiceDiscovery(gatt: BluetoothGatt) {
+        cancelPendingDiscovery()
+        pendingDiscoveryGatt = gatt
+        handler.postDelayed(discoverServicesRunnable, DISCOVERY_DELAY_MS)
+    }
+
+    @Synchronized
+    private fun cancelPendingDiscovery() {
+        handler.removeCallbacks(discoverServicesRunnable)
+        pendingDiscoveryGatt = null
+        discoveryRetries = 0
+    }
+
+    private val discoverServicesRunnable: Runnable = Runnable {
+        val gatt = synchronized(this@SibionicsBleManager) {
+            val candidate = pendingDiscoveryGatt ?: return@Runnable
+            pendingDiscoveryGatt = null
+            if (stop || uiPaused || phase != Phase.DISCOVERING || !isCurrentGatt(candidate)) return@Runnable
+            candidate
+        }
+        var failure: Throwable? = null
+        val started = runCatching { gatt.discoverServices() }
+            .onFailure {
+                failure = it
+                Log.stack(SibionicsConstants.TAG, "discoverServices failed serial=$SerialNumber", it)
+            }
+            .getOrDefault(false)
+        if (started) {
+            Log.i(SibionicsConstants.TAG, "discoverServices started=true serial=$SerialNumber")
+            return@Runnable
+        }
+        val cause = failure?.let { "threw ${it.javaClass.simpleName}: ${it.message}" } ?: "refused"
+        val retryable = failure !is SecurityException
+        synchronized(this@SibionicsBleManager) {
+            if (stop || uiPaused || phase != Phase.DISCOVERING || !isCurrentGatt(gatt)) return@Runnable
+            if (retryable && discoveryRetries < DISCOVERY_MAX_RETRIES) {
+                discoveryRetries++
+                pendingDiscoveryGatt = gatt
+                Log.w(
+                    SibionicsConstants.TAG,
+                    "discoverServices $cause; retrying ($discoveryRetries/$DISCOVERY_MAX_RETRIES) serial=$SerialNumber",
+                )
+                handler.postDelayed(discoverServicesRunnable, DISCOVERY_RETRY_DELAY_MS)
+            } else {
+                Log.w(SibionicsConstants.TAG, "discoverServices $cause; reconnecting serial=$SerialNumber")
+                noteLink(SibionicsLinkNotice.SERVICE_MISSING)
+                prepareForReconnect()
+                scheduleReconnect("discoverServices $cause")
+            }
+        }
+    }
+
     private fun armSetupStageTimeout() {
         handler.removeCallbacks(setupStageTimeoutRunnable)
         handler.postDelayed(setupStageTimeoutRunnable, SETUP_STAGE_TIMEOUT_MS)
@@ -3849,6 +3931,7 @@ class SibionicsBleManager(
         notificationDispatcher.invalidateSession()
         handler.removeCallbacks(connectCallbackTimeoutRunnable)
         handler.removeCallbacks(setupStageTimeoutRunnable)
+        cancelPendingDiscovery()
         handler.removeCallbacks(authTimeoutRunnable)
         handler.removeCallbacks(handshakeTimeoutRunnable)
         handler.removeCallbacks(chineseProbeTimeoutRunnable)
