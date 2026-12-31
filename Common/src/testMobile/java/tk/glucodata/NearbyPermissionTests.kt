@@ -64,6 +64,22 @@ class NearbyPermissionTests {
     }
 
     @Test
+    fun firstGrantDoesNotEnableBluetoothWhileAnotherRequiredPermissionIsMissing() {
+        val activity = Robolectric.buildActivity(RecordingActivity::class.java).get()
+        val missing = android.Manifest.permission.BLUETOOTH_CONNECT
+        val app = shadowOf(RuntimeEnvironment.getApplication())
+        app.grantPermissions(*BluetoothScanPermissions.foreground())
+        app.denyPermissions(missing)
+        shadowOf(activity.packageManager).setShouldShowRequestPermissionRationale(missing, true)
+        activity.onRequestPermissionsResult(
+            MainActivity.LOCATION_PERMISSION_REQUEST_CODE, arrayOf(BLUETOOTH_SCAN, missing),
+            intArrayOf(PackageManager.PERMISSION_GRANTED, PackageManager.PERMISSION_DENIED),
+        )
+        assertEquals(MainActivity.NearbyPrompt.DENIED, activity.nearbyPrompt.value)
+        assertEquals(emptyList<Boolean>(), activity.bluetoothCalls)
+    }
+
+    @Test
     fun deniedScanUsesPhonePromptAndRechecksAccessBeforeHandlingDismissal() {
         val activity = Robolectric.buildActivity(MainActivity::class.java).get()
         val app = shadowOf(RuntimeEnvironment.getApplication())

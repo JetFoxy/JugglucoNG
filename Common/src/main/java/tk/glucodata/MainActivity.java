@@ -1303,6 +1303,7 @@ public class MainActivity extends AppCompatActivity implements NfcAdapter.Reader
 
     private boolean gaverational = false;
     private boolean locationPermissionRequestInFlight = false;
+    private boolean retryInterruptedNearbyRequest = true;
 
     /**
      * True when a scan permission is missing and the system will no longer show
@@ -1324,11 +1325,7 @@ public class MainActivity extends AppCompatActivity implements NfcAdapter.Reader
         try {
             Intent settings = new Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
                     Uri.fromParts("package", getPackageName(), null));
-            if (isWearable) {
-                startActivity(settings.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
-            } else {
-                startActivityForResult(settings, NEARBY_SETTINGS_REQUEST_CODE);
-            }
+            startActivityForResult(settings, NEARBY_SETTINGS_REQUEST_CODE);
         } catch (Throwable th) {
             Log.stack(LOG_ID, "openAppSettings", th);
         }
@@ -1497,6 +1494,19 @@ public class MainActivity extends AppCompatActivity implements NfcAdapter.Reader
              */
             case LOCATION_PERMISSION_REQUEST_CODE: {
                 locationPermissionRequestInFlight = false;
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                    // Android may cancel the dialog without a user decision, e.g. if
+                    // another activity interrupts it. An empty result is not a denial.
+                    granted = Applic.hasForegroundScanPermissions(this);
+                    if (!granted && grantResults.length == 0) {
+                        if (retryInterruptedNearbyRequest) {
+                            retryInterruptedNearbyRequest = false;
+                            Applic.scanPermissionPending = true; // recheck on the next resume
+                        }
+                        return;
+                    }
+                    retryInterruptedNearbyRequest = true;
+                }
                 if (doLog) {
                     Log.i(LOG_ID, "onRequestPermissionsResult(LOCATION_PERMISSION_REQUEST_CODE) " + granted);
                 }
@@ -1521,7 +1531,7 @@ public class MainActivity extends AppCompatActivity implements NfcAdapter.Reader
                     ;
                     if (!isWearable && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                         bluediag.returntoblue = false;
-                        nearbyPrompt.setValue(grantResults.length > 0 && permissionBlocked()
+                        nearbyPrompt.setValue(permissionBlocked()
                                 ? NearbyPrompt.BLOCKED : NearbyPrompt.DENIED);
                         return;
                     }
