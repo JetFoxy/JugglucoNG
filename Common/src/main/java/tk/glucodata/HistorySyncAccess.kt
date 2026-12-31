@@ -316,6 +316,10 @@ object HistorySyncAccess {
 
     // ---- Native -> Room history sync ----
 
+    /** Native roster publication can turn previously unknown aliases into known identities. */
+    @JvmStatic
+    fun onNativeRosterPublished() = SensorIdentity.invalidateCaches()
+
     @JvmStatic
     @JvmOverloads
     fun syncSensorFromNative(serial: String?, forceFull: Boolean = false) =

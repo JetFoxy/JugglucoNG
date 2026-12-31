@@ -3,6 +3,7 @@ package tk.glucodata.data
 import tk.glucodata.Natives
 import tk.glucodata.ui.GlucosePoint
 import tk.glucodata.BatteryTrace
+import tk.glucodata.CloneSensorRegistry
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -124,7 +125,7 @@ class GlucoseRepository {
             lastOneShotSyncStartedAtMs = nowMs
         }
         BatteryTrace.bump("glucose.native.one_shot_sync", logEvery = 20L)
-        pollNativeAndStore()
+        pollNativeAndStore(serial)
     }
 
     /** Timestamp (ms) of the last reading we stored, to avoid redundant writes. */
@@ -133,16 +134,15 @@ class GlucoseRepository {
     /**
      * Poll the main sensor's latest data and store it in Room, tagged with sensor serial.
      *
-     * IMPORTANT: We use ONLY [Natives.getGlucoseHistory] here, which reads from
-     * the user-selected main sensor ([infoblockptr()->current] in C++).
-     * The reading is tagged with [Natives.lastsensorname] to identify which sensor
-     * produced it.
+     * A Clone selection is recovered through the existing sensor-scoped history
+     * importer; only the local fallback uses the global native current sensor.
      */
-    private suspend fun pollNativeAndStore() {
+    private suspend fun pollNativeAndStore(preferredSerial: String?) {
         try {
             BatteryTrace.bump("glucose.native.poll_once", logEvery = 20L)
             // Get the main sensor serial for tagging
-            val sensorSerial = Natives.lastsensorname() ?: "unknown"
+            val sensorSerial = preferredSerial?.takeIf(CloneSensorRegistry::isCloneSensor)
+                ?: Natives.lastsensorname() ?: "unknown"
             // Native current may be a driver's mirror (Ottai, Sibionics); that driver
             // writes Room itself, so copying its mirror back would duplicate rows.
             if (!SensorIdentity.shouldUseNativeHistorySync(sensorSerial)) return
@@ -152,6 +152,13 @@ class GlucoseRepository {
             // Fetch the last 2 minutes of main-sensor history.
             // getGlucoseHistory uses infoblockptr()->current — main sensor only.
             val nowSec = System.currentTimeMillis() / 1000L
+            // A Clone receiver already has a sensor-scoped native importer that
+            // assigns transport provenance, applies tombstones and refreshes surfaces.
+            // The local one-row fallback would label this sample as a BLE reading.
+            if (CloneSensorRegistry.isCloneSensor(sensorSerial)) {
+                HistorySync.syncSensorWindowFromNative(canonicalSerial, (nowSec - 120L) * 1000L)
+                return
+            }
             val rawHistory = Natives.getGlucoseHistory(nowSec - 120)
             if (rawHistory == null || rawHistory.size < 3) return
 

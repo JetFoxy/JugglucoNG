@@ -986,6 +986,8 @@ static void writeMirrorCalibrationFile(const char *serial, const char *json) {
     }
 }
 
+void javaMirrorRosterPublished() {}
+
 extern void javaMirrorSyncSensor(const char *serial, bool forceFull, int cloneTransport,
                                  const char *cloneConnectionIdentity);
 void javaMirrorSyncSensor(const char *serial, bool forceFull, int cloneTransport,

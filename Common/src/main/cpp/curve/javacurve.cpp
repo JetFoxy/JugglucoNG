@@ -110,7 +110,8 @@ jmethodID jdoglucose = nullptr, jupdateDevices = nullptr,
           jbluetoothEnabled = nullptr, jspeak = nullptr, jresetWearOS = nullptr,
           jbluePermission = nullptr;
 static jclass JNIHistorySyncAccess = nullptr;
-static jmethodID jwearCloneLaneAllowed = nullptr,
+static jmethodID jhistoryRosterPublished = nullptr,
+                 jwearCloneLaneAllowed = nullptr,
                  jhistoryRefreshManagedPresentationLifecycle = nullptr,
                  jhistoryMarkCloneSensor = nullptr,
                  jhistoryReconcilePrimaryCloneSensor = nullptr,
@@ -315,6 +316,9 @@ JNIEXPORT jint JNI_OnLoad(JavaVM *vm, void *reserved) {
     if (cl) {
       JNIHistorySyncAccess = (jclass)env->NewGlobalRef(cl);
       env->DeleteLocalRef(cl);
+      jhistoryRosterPublished = env->GetStaticMethodID(
+          JNIHistorySyncAccess, "onNativeRosterPublished", "()V");
+      if (env->ExceptionCheck()) env->ExceptionClear();
       jwearCloneLaneAllowed = env->GetStaticMethodID(
           JNIHistorySyncAccess, "maySendWearCloneLane", "(Ljava/lang/String;JI)Z");
       if (env->ExceptionCheck()) env->ExceptionClear();
@@ -614,6 +618,15 @@ bool bluetoothEnabled() {
 }
 int bluePermission() {
   return getenv()->CallStaticIntMethod(JNIApplic, jbluePermission);
+}
+void javaMirrorRosterPublished() {
+  if (!JNIHistorySyncAccess || !jhistoryRosterPublished) return;
+  JNIEnv *env = getenv();
+  env->CallStaticVoidMethod(JNIHistorySyncAccess, jhistoryRosterPublished);
+  if (env->ExceptionCheck()) {
+    LOGAR("javaMirrorRosterPublished exception");
+    env->ExceptionClear();
+  }
 }
 void javaMirrorSyncSensor(const char *serial, bool forceFull, int cloneTransport,
                           const char *cloneConnectionIdentity) {

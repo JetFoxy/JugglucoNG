@@ -140,8 +140,11 @@ Backup *backup=&backupObject;
 Sensoren *sensors=nullptr;
 constexpr int maxbluetoothage=300;
 std::vector<std::string> synced;
+int rosterPublished=0, expectedRosterPublication=0;
+void javaMirrorRosterPublished() {++rosterPublished;}
 void javaMirrorSyncSensor(const char *id, bool full, int transport, const char *identity) {
     assert(full && transport==1 && std::string_view(identity)=="wear-source:WCS-0123456789a");
+    assert(rosterPublished == expectedRosterPublication);
     synced.emplace_back(id);
 }
 '''+completion+path_lookup+refresh_path+receive_roster+r'''
@@ -156,7 +159,11 @@ bool Connect::receiveRoster(const std::vector<subdata> &parts) {
         payload.insert(payload.end(), parts[i].data, parts[i].data+parts[i].datalen);
     }
     if (corrupt) ++frame->gegs[1].off;
-    return mergeWearCloneRoster(frame,payload.data(),1,"wear-source:WCS-0123456789a");
+    const int before=rosterPublished;
+    expectedRosterPublication=before+1;
+    const bool ok=mergeWearCloneRoster(frame,payload.data(),1,"wear-source:WCS-0123456789a");
+    assert(rosterPublished==before+(ok?1:0));
+    return ok;
 }
 sensor record(const char *name,int finished=0,uint32_t start=1700000000) {
     sensor result{};
