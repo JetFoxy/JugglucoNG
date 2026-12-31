@@ -602,7 +602,7 @@ class SibionicsExportModeTests {
             entries.put(org.json.JSONObject().put("prefs", "tk.glucodata_preferences")
                 .put("key", key).put("type", type).put("value", value))
         }
-        entry(registry.HANDOFF_RECORDS_KEY, "stringSet", org.json.JSONArray(listOf(record)))
+        entry(registry.HANDOFF_RECORDS_KEY, "stringSet", org.json.JSONArray(listOf(record.replace("||test", "|AA:BB:CC:DD:EE:FF|test"))))
         entry("sibionics_managed_last_index_$sensor", "int", 12)
         entry("sibionics_managed_start_time_$sensor", "long", start)
         entry("sibionics_managed_algorithm_state_$sensor", "string", java.util.Base64.getEncoder().encodeToString(oldBytes))
@@ -616,11 +616,13 @@ class SibionicsExportModeTests {
         // change to the active settings/cursor before the idle connection boundary.
         assertTrue(ManagedSensorHandoff.applyIncomingForDirect(context, wire(), sensor))
         assertTrue(ManagedSensorHandoff.sibionicsCheckpointReady(context, sensor, entries))
+        assertEquals("AA:BB:CC:DD:EE:FF", registry.findRecord(context, sensor)?.address)
         assertEquals(old, registry.localHandoffSetup(context, sensor))
         assertTrue(oldBytes.contentEquals(registry.loadAlgorithmState(context, sensor)!!))
         assertEquals(null, registry.loadPendingHandoffCheckpoint(context, sensor)?.state)
         assertEquals("CHINESE", registry.loadProtocolMode(context, sensor).name)
         val callback = driver().also { it.restoreFromPersistence(context) }
+        assertEquals("AA:BB:CC:DD:EE:FF", callback.mActiveDeviceAddress)
         SensorBluetooth.gattcallbacks.add(callback)
         val clazz = SibionicsBleManager::class.java
         fun field(name: String) = clazz.getDeclaredField(name).apply { isAccessible = true }
@@ -841,6 +843,53 @@ class SibionicsExportModeTests {
         assertTrue(stage(c, 10, explicit = true))
         assertEquals(c, registry.loadPendingHandoffCheckpoint(context, sensor)?.setup)
         assertEquals(12, registry.loadPendingHandoffCheckpoint(context, sensor)?.nextIndex)
+    }
+
+    @Test
+    fun directPreparationLearnsMissingAddressWithoutReplacingExistingSetupOrCursor() {
+        val registry = SibionicsRegistry
+        val context = Applic.app
+        val setup = registry.localHandoffSetup(context, sensor)
+        val local = "$sensor||local display|${setup.variant.id}|${setup.shortCode}|LocalName|LocalLegacy"
+        val learnedAddress = "12:23:34:45:56:67"
+        val incoming = "$sensor|$learnedAddress|peer display|${setup.variant.id}|${setup.shortCode}|PeerName|"
+        val unrelated = "SIBI:12345678901|01:23:45:67:89:AB|other|${setup.variant.id}|${setup.shortCode}||"
+        val settings = registry.prefs(context)
+        settings.edit().putStringSet(registry.HANDOFF_RECORDS_KEY, setOf(local, unrelated)).commit()
+        val start = 1_760_000_000_000L
+        registry.saveStartTimeMs(context, sensor, start)
+        val state = byteArrayOf(1, 2, 3)
+        registry.saveAlgorithmCheckpoint(context, sensor, 15, state)
+
+        fun frame(vararg records: String): ByteArray {
+            val entries = org.json.JSONArray().put(org.json.JSONObject()
+                .put("prefs", "tk.glucodata_preferences").put("key", registry.HANDOFF_RECORDS_KEY)
+                .put("type", "stringSet").put("value", org.json.JSONArray(records.toList())))
+            return org.json.JSONObject().put("version", 1).put("takeover", true).put("refresh", true)
+                .put("managedSensorId", sensor).put("entries", entries).toString().toByteArray()
+        }
+        // Already materialized before the phone supplied the address.
+        val cb = driver().also { it.restoreFromPersistence(context) }
+        SensorBluetooth.gattcallbacks.add(cb)
+        val knownAddress = SibionicsBleManager::class.java.getDeclaredMethod("knownBleAddress").apply { isAccessible = true }
+        assertEquals(null, knownAddress.invoke(cb))
+
+        // Contradictory addresses in a packet must not choose one arbitrarily.
+        assertTrue(ManagedSensorHandoff.applyIncomingForDirect(context,
+            frame(incoming, incoming.replace(learnedAddress, "AA:BB:CC:DD:EE:FF")), sensor))
+        assertEquals(null, knownAddress.invoke(cb))
+        // Valid setup, matching sensor identity, no local address.
+        assertTrue(ManagedSensorHandoff.applyIncomingForDirect(context, frame(incoming), sensor))
+        assertEquals(learnedAddress, knownAddress.invoke(cb))
+        assertEquals(setOf(local.replace("||local display", "|$learnedAddress|local display"), unrelated),
+            settings.getStringSet(registry.HANDOFF_RECORDS_KEY, emptySet()))
+        // Existing local address wins on later handoff, even from the same sensor's peer.
+        assertTrue(ManagedSensorHandoff.applyIncomingForDirect(context,
+            frame(incoming.replace(learnedAddress, "AA:BB:CC:DD:EE:FF")), sensor))
+        assertEquals(learnedAddress, registry.findRecord(context, sensor)?.address)
+        assertEquals(setup, registry.localHandoffSetup(context, sensor))
+        assertEquals(15, registry.loadLastIndex(context, sensor))
+        assertTrue(state.contentEquals(registry.loadAlgorithmState(context, sensor)!!))
     }
 
     @Test

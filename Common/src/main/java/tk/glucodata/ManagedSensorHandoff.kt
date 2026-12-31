@@ -321,6 +321,8 @@ object ManagedSensorHandoff {
                     if (requireCompatibleCheckpoint && !accepted) return@runCatching false
                     if (accepted && !SibionicsRegistry.learnHandoffProtocol(ctx, sensorId, sibiFields) && requireCompatibleCheckpoint)
                         return@runCatching false
+                    if (accepted && !SibionicsRegistry.learnHandoffAddress(ctx, sensorId, sibiFields) && requireCompatibleCheckpoint)
+                        return@runCatching false
                 } else SibionicsRegistry.incomingCheckpoint(sensorId, sibiFields)?.let {
                     SibionicsRegistry.noteProvisionedPeerCheckpoint(sensorId, it)
                 }

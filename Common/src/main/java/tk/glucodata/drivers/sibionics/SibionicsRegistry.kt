@@ -285,6 +285,7 @@ object SibionicsRegistry {
      */
     @JvmStatic
     @JvmOverloads
+    @Synchronized
     fun ensureSensorRecord(
         context: Context,
         rawInput: String?,
@@ -689,6 +690,7 @@ object SibionicsRegistry {
         }
     }
 
+    @Synchronized
     internal fun bindLegacyNativeName(context: Context, sensorId: String, legacyNativeName: String) {
         val normalized = legacyNativeName.trim().takeIf(SensorIdentity::isUsableSensorId) ?: return
         val records = persistedRecords(context).toMutableList()
@@ -813,6 +815,25 @@ object SibionicsRegistry {
         if (checkpoint.setup == local && localStart == checkpoint.startMs && localIndex >= checkpoint.nextIndex) return true
         return pending?.let { it.startMs == checkpoint.startMs && it.setup == checkpoint.setup &&
             (it.replacing ?: it.setup) == local && it.nextIndex >= checkpoint.nextIndex } == true
+    }
+
+    /** The receiver can have a setup-only GS1 record before it ever sees a device.
+     * Keep its private setup/checkpoint, but learn an absent BLE address from a
+     * compatible peer record. An observed local address always wins. */
+    @Synchronized
+    internal fun learnHandoffAddress(context: Context, sensorId: String, entries: Map<String, Any>): Boolean {
+        val prefs = prefs(context)
+        val roster = prefs.getStringSet(PREF_SENSORS, emptySet()).orEmpty()
+        val localRaw = roster.singleOrNull { isHandoffRecordFor(sensorId, it) } ?: return true
+        val local = parseRecord(localRaw) ?: return true
+        if (local.address.isNotBlank()) return true
+        val address = (entries[HANDOFF_RECORDS_KEY] as? Set<*>)?.filterIsInstance<String>()
+            ?.mapNotNull(::parseRecord)
+            ?.filter { it.sensorId == local.sensorId && it.variant == local.variant && it.shortCode == local.shortCode }
+            ?.mapNotNull { it.address.takeIf(String::isNotBlank) }
+            ?.distinct()?.singleOrNull() ?: return true
+        val updated = encodeRecord(local.copy(address = address))
+        return prefs.edit().putStringSet(PREF_SENSORS, roster - localRaw + updated).commit()
     }
 
     /** Protocol is observed, not a user preference. Fill an unknown local record only;
