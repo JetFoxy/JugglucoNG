@@ -376,3 +376,5 @@ The trend request must carry the full `UserTrendInfo` field set (the official cl
 keys supplied. JNG now sends `bloodGlucose`, the server-side `sensorId`, `status`, `historyStatus`
 and `calTemp` alongside the trend fields, and the uploader passes the confirmed server `sensorId`
 into the trend record instead of the local serial.
+
+The vendor client stores raw AiDex trend ticks (tenths of a mg/dL/min, e.g. `15` = 1.5) and maps them with thresholds -30/-20/-10/11/21/31 to the -3..3 arrow code. JNG lost that scale twice: the AiDex live Room write did not pass the live rate, and the history hook truncated the rate to an integer. Live rows now keep their rate, `XdripBackfill.DisplayedRow` carries the stored or derived rate, and `LumiflexTrend` scales it to ticks for `trendValue` and the vendor arrow boundaries.

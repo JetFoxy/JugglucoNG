@@ -151,6 +151,7 @@ class AiDexAlgorithmRuntimeTests {
     private var roomAccepts = true
     private var roomReadsFail = false
     private var lastRoomBatch = LongArray(0)
+    private var lastRoomLiveRate: tk.glucodata.HistoryLiveRate? = null
     private var seriesTransform: ((FloatArray, LongArray) -> FloatArray)? = null
     private val sourceHistoryRequests = ArrayList<Long?>()
     private var beforeRoomWrite: () -> Unit = {}
@@ -180,6 +181,7 @@ class AiDexAlgorithmRuntimeTests {
         NativeInputs.historyWritesWhenFreed = -1
         NativeInputs.glucoseHistory = null
         roomAccepts = true
+        lastRoomLiveRate = null
         roomReadsFail = false
         RefreshSink.statusRefreshes = 0
         SensorBluetooth.gattcallbacks.clear()
@@ -214,6 +216,7 @@ class AiDexAlgorithmRuntimeTests {
                     val values = args[2] as FloatArray
                     lastRoomBatch = times.copyOf()
                     val raws = args[3] as FloatArray
+                    lastRoomLiveRate = args.getOrNull(4) as? tk.glucodata.HistoryLiveRate
                     times.indices.forEach { room[times[it]] = values[it]; roomRaw[times[it]] = raws[it] }
                     roomWrites++
                     true
@@ -2005,6 +2008,9 @@ class AiDexAlgorithmRuntimeTests {
             AiDexAlgorithmReading::class.java, Int::class.javaPrimitiveType).apply { isAccessible = true }
         val sample = sample(1, 180.182f)
         assertTrue(runtime.live(sample) { row, previous -> store.invoke(driver, row, previous, 20) as AiDexAlgorithmReading })
+        val liveRate = requireNotNull(lastRoomLiveRate)
+        assertEquals(sample.timestampMs, liveRate.timestampMs)
+        assertEquals(2f, liveRate.mgdlPerMinute, 0f)
         for (isMmol in listOf(false, true)) {
             Applic.unit = if (isMmol) 1 else 0
             val snapshot = requireNotNull(driver.getManagedCurrentSnapshot(300_000L))

@@ -86,4 +86,18 @@ class XdripBackfillCausalTests {
             assertEquals(causal.getValue(row.timeMs), row.mgdl.toFloat(), 0.5f)
         }
     }
+
+    @Test
+    fun displayedRowsCarryTheStoredOrDerivedRate() {
+        val stored = XdripBackfill.Row(0L, 100f, 100f, 1.5f)
+        val one = XdripBackfill.displayedRows("test", listOf(stored), viewMode = 0, smoothingMinutes = 0, causalHistory = null)
+        assertEquals(1.5f, one.single().rate, 0f)
+
+        val rows = listOf(
+            XdripBackfill.Row(0L, 100f, 100f, null),
+            XdripBackfill.Row(10 * minute, 120f, 120f, null),
+        )
+        val displayed = XdripBackfill.displayedRows("test", rows, viewMode = 0, smoothingMinutes = 0, causalHistory = null)
+        assertEquals(2f, displayed[1].rate, 0.01f)
+    }
 }

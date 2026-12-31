@@ -31,7 +31,7 @@ object XdripBackfill {
     )
 
     /** One stored reading with the mg/dL a live send would carry for it. */
-    data class DisplayedRow(val timeMs: Long, val mgdl: Int)
+    data class DisplayedRow(val timeMs: Long, val mgdl: Int, val rate: Float = Float.NaN)
 
     private class Pending(val sensorSerial: String) {
         val candidates = HashMap<Long, XdripBackfillTracker.Candidate>()
@@ -119,7 +119,7 @@ object XdripBackfill {
         causalHistory: List<GlucosePoint>?,
     ): List<DisplayedRow> =
         candidates(sensorSerial, rows, viewMode, smoothingMinutes, causalHistory)
-            .map { DisplayedRow(it.timeMs, Math.round(it.mgdl).toInt()) }
+            .map { DisplayedRow(it.timeMs, Math.round(it.mgdl).toInt(), it.rate) }
 
     private fun flush(id: String) {
         try {

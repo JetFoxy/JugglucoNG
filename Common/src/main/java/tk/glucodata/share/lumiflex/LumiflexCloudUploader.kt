@@ -52,6 +52,7 @@ class LumiflexCloudUploader(
         }
         settings.recordSync(session, state, pending, message, uploaded,
             retrying = result is FlushResult.Failed && result.kind == LumiflexCloudError.Kind.TRANSIENT)
+        tk.glucodata.Log.i(LOG_ID, "flush state=$state pending=$pending uploaded=$uploaded result=$result")
         return result
     }
 
@@ -185,8 +186,12 @@ class LumiflexCloudUploader(
                 pushMs - settings.lastTrendMs >= 5 * 60_000L && settings.isCurrent(session)
             ) {
                 when (val pushed = client.saveTrend(session.token, session.userId, LumiflexTrend.fromRecord(newest))) {
-                    is LumiflexCloudClient.SyncResult.Ok -> settings.recordTrend(session, pushMs)
+                    is LumiflexCloudClient.SyncResult.Ok -> {
+                        settings.recordTrend(session, pushMs)
+                        tk.glucodata.Log.i(LOG_ID, "trend pushed g=${newest.mgdl} ticks=${newest.trend}")
+                    }
                     is LumiflexCloudClient.SyncResult.Failed -> {
+                        tk.glucodata.Log.i(LOG_ID, "trend failed code=${pushed.code} kind=${pushed.kind}")
                         if (pushed.kind == LumiflexCloudError.Kind.UNAUTHORIZED) {
                             settings.invalidateSession(session)
                             return FlushResult.Unauthorized(uploaded)

@@ -73,19 +73,45 @@ class LumiflexCloudModelsTests {
     @Test
     fun trendFromRecordUsesVendorArrowCodesAndAStableId() {
         val time = 1_700_000_000_000L
-        val record = CgmRecord("SN1", "SID1", 0, 1, time, 112, 3)
+        val record = CgmRecord("SN1", "SID1", 0, 1, time, 112, 31)
         val rising = LumiflexTrend.fromRecord(record)
         val flat = LumiflexTrend.fromRecord(CgmRecord("SN1", "SID1", 0, 1, time, 112, 0))
-        val falling = LumiflexTrend.fromRecord(CgmRecord("SN1", "SID1", 0, 1, time, 112, -4))
+        val falling = LumiflexTrend.fromRecord(CgmRecord("SN1", "SID1", 0, 1, time, 112, -40))
         assertEquals(3, rising.trend)
         assertEquals(0, flat.trend)
         assertEquals(-3, falling.trend)
-        assertEquals(3, rising.trendValue)
-        assertEquals(-4, falling.trendValue)
+        assertEquals(31, rising.trendValue)
+        assertEquals(-40, falling.trendValue)
         assertEquals("t-" + record.frontRecordId(), LumiflexTrend.fromRecord(record).trendId)
         assertEquals(time, rising.timeMs)
         assertEquals(112, rising.mgdl)
         assertEquals("SID1", rising.sensorId)
+    }
+
+    @Test
+    fun trendFromRecordMatchesTheVendorArrowBoundaries() {
+        val time = 1_700_000_000_000L
+        fun arrow(ticks: Int) = LumiflexTrend.fromRecord(CgmRecord("SN1", "SID1", 0, 1, time, 112, ticks)).trend
+        assertEquals(0, arrow(-10))
+        assertEquals(-1, arrow(-11))
+        assertEquals(-1, arrow(-20))
+        assertEquals(-2, arrow(-21))
+        assertEquals(-2, arrow(-30))
+        assertEquals(-3, arrow(-31))
+        assertEquals(0, arrow(10))
+        assertEquals(1, arrow(11))
+        assertEquals(1, arrow(20))
+        assertEquals(2, arrow(21))
+        assertEquals(2, arrow(30))
+        assertEquals(3, arrow(31))
+    }
+
+    @Test
+    fun rateIsScaledToVendorTrendTicksForTheLiveTrend() {
+        assertEquals(15, LumiflexTrend.trendTicks(1.5f))
+        assertEquals(-5, LumiflexTrend.trendTicks(-0.5f))
+        assertEquals(0, LumiflexTrend.trendTicks(0f))
+        assertEquals(0, LumiflexTrend.trendTicks(Float.NaN))
     }
 
     @Test

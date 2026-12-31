@@ -2,6 +2,7 @@ package tk.glucodata.share.lumiflex
 
 import java.security.MessageDigest
 import java.util.Locale
+import kotlin.math.roundToInt
 import org.json.JSONObject
 
 data class CgmRecord(
@@ -84,19 +85,22 @@ data class LumiflexTrend(
     val sensorId: String = "",
 ) {
     companion object {
+        internal fun trendTicks(rateMgdlPerMinute: Float): Int =
+            if (rateMgdlPerMinute.isFinite()) (rateMgdlPerMinute * 10f).roundToInt() else 0
+
         internal fun fromRecord(record: CgmRecord): LumiflexTrend {
-            val rate = record.trend.toFloat()
+            val ticks = record.trend
             val trend = when {
-                rate >= 3f -> 3
-                rate >= 2f -> 2
-                rate >= 1f -> 1
-                rate > -1f -> 0
-                rate > -2f -> -1
-                rate > -3f -> -2
-                else -> -3
+                ticks < -30 -> -3
+                ticks < -20 -> -2
+                ticks < -10 -> -1
+                ticks < 11 -> 0
+                ticks < 21 -> 1
+                ticks < 31 -> 2
+                else -> 3
             }
             return LumiflexTrend(
-                "t-" + record.frontRecordId(), record.timeMs, trend, record.trend,
+                "t-" + record.frontRecordId(), record.timeMs, trend, ticks,
                 record.mgdl, record.sensorId,
             )
         }

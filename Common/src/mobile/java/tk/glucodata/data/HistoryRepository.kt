@@ -34,6 +34,7 @@ import tk.glucodata.share.DexcomShareSettings
 import tk.glucodata.share.DexcomShareUploader
 import tk.glucodata.share.lumiflex.LumiflexCloudSettings
 import tk.glucodata.share.lumiflex.LumiflexCloudUploader
+import tk.glucodata.share.lumiflex.LumiflexTrend
 import tk.glucodata.data.calibration.CalibrationManager
 import tk.glucodata.ui.GlucosePoint
 import tk.glucodata.ui.util.GlucoseFormatter
@@ -900,9 +901,8 @@ class HistoryRepository internal constructor(private val database: HistoryDataba
         rows: List<XdripBackfill.Row>,
         displayed: List<XdripBackfill.DisplayedRow>,
     ): List<LumiflexCloudUploader.Row> {
-        val rateByTime = rows.associate { it.timeMs to it.rate }
         return displayed.map { r ->
-            LumiflexCloudUploader.Row(serial, r.timeMs, r.mgdl, (rateByTime[r.timeMs] ?: 0.0).toInt())
+            LumiflexCloudUploader.Row(serial, r.timeMs, r.mgdl, LumiflexTrend.trendTicks(r.rate))
         }
     }
 

@@ -959,9 +959,12 @@ class AiDexBleManager(
         // async live write could otherwise outlive a later Stock restoration.
         // The managed snapshot carries the live rate; historical rates are
         // derived from the selected history, as for replay batches.
+        val liveRate = rate.takeIf { it.isFinite() }?.let {
+            tk.glucodata.HistoryLiveRate(row.source.timestampMs, it)
+        }
         if (tk.glucodata.HistoryRepositoryAccess.isRegistered() &&
             !tk.glucodata.HistorySyncAccess.storeSensorHistoryBatchBlocking(SerialNumber,
-                longArrayOf(row.source.timestampMs), floatArrayOf(row.glucoseMgDl), floatArrayOf(raw))) {
+                longArrayOf(row.source.timestampMs), floatArrayOf(row.glucoseMgDl), floatArrayOf(raw), liveRate)) {
             Log.e(TAG, "selected live Room write failed")
             algorithmRuntime.liveRoomWriteFailed()
         }
