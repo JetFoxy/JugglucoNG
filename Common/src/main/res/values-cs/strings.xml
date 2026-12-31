@@ -1371,8 +1371,6 @@ Stlačením OK se v tomto telefonu vytvoří připojení a zobrazí se QR kód, 
     <string name="alert_reset_defaults">Obnovit výchozí nastavení</string>
     <string name="delete_custom_alert">Odstranit vlastní upozornění</string>
     <string name="duration_label">Trvání</string>
-    <string name="media_button_silence">Ztišit tlačítkem přehrávání a pozastavení</string>
-    <string name="media_button_silence_desc">Tlačítko na reproduktoru nebo sluchátkách ztiší zvuk aktuálního upozornění. Upozornění zůstane aktivní.</string>
     <string name="sound_delay_title">Zpoždění zvuku alarmu</string>
     <string name="sound_delay_desc">Nejprve vibrovat; zvukový alarm přidat až po zpoždění</string>
     <string name="sound_delay_label">Zpoždění zvuku</string>

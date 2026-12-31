@@ -2280,8 +2280,6 @@ Pressing OK will generate a connection on this phone and display a QR code that 
     <string name="sound_delay_desc">Vibrar primeiro; adicione o alarme sonoro somente após um atraso</string>
     <string name="sound_delay_hypo_warning">Cuidado: isso atrasa o alarme sonoro para um alerta de nível baixo de glicose.</string>
     <string name="sound_delay_label">Atraso de som</string>
-    <string name="media_button_silence">Silenciar com reproduzir/pausa</string>
-    <string name="media_button_silence_desc">O botão da coluna ou dos auscultadores silencia o som atual. O alerta continua ativo.</string>
     <string name="sound_delay_title">Atrasar o som do alarme</string>
     <plurals name="sensor_expires_in_days">
         <item quantity="one">O sensor expira no dia %d</item>

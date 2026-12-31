@@ -2486,8 +2486,6 @@ Marka la cadaadiyo OK waxay dhalin doontaa xidhiidh teleefankan oo waxa ay soo b
     <string name="sound_delay_desc">Gariir marka hore; ku dar alaarmiga la maqli karo oo kaliya daahitaanka ka dib</string>
     <string name="sound_delay_hypo_warning">Digniin: tani waxay dib u dhigaysaa digniinta la maqli karo ee digniinta gulukooska hoose.</string>
     <string name="sound_delay_label">Daahitaanka dhawaqa</string>
-    <string name="media_button_silence">Ku aamusi badhanka daar/hakad</string>
-    <string name="media_button_silence_desc">Badhanka sameecadda ama dhegaha ayaa aamusiya codka digniinta hadda. Digniintu way sii shaqaynaysaa.</string>
     <string name="sound_delay_title">Dib u dhig codka alaarmiga</string>
     <plurals name="sensor_expires_in_days">
         <item quantity="one">Dareemuhu wuxuu dhacaa %d maalinta</item>

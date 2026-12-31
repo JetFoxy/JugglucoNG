@@ -52,10 +52,6 @@ object AlertRepository {
     private val prefs: SharedPreferences
         get() = Applic.app.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
     
-    var mediaButtonSilence: Boolean
-        get() = prefs.getBoolean("media_button_silence", false)
-        set(value) = prefs.edit { putBoolean("media_button_silence", value) }
-
     // Keys for SharedPreferences
     private fun keyEnabled(type: AlertType) = "alert_${type.id}_enabled"
     private fun keyThreshold(type: AlertType) = "alert_${type.id}_threshold"

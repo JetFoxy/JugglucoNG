@@ -2278,8 +2278,6 @@ Pressing OK will generate a connection on this phone and display a QR code that 
     <string name="sound_delay_desc">Vibrera först; lägg till det akustiska larmet först efter en fördröjning</string>
     <string name="sound_delay_hypo_warning">Varning: detta fördröjer det akustiska larmet för en varning för låg glukos.</string>
     <string name="sound_delay_label">Ljudfördröjning</string>
-    <string name="media_button_silence">Tysta med spela upp/pausa</string>
-    <string name="media_button_silence_desc">Knappen på högtalaren eller headsetet tystar den aktuella larmsignalen. Larmet är fortfarande aktivt.</string>
     <string name="sound_delay_title">Fördröj larmljudet</string>
     <plurals name="sensor_expires_in_days">
         <item quantity="one">Sensorn löper ut om dagen %d</item>

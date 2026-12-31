@@ -1317,8 +1317,6 @@ Az OK megnyomása létrehoz egy kapcsolatot ezen a telefonon, és megjelenít eg
     <string name="alert_reset_defaults">Alapértékek visszaállítása</string>
     <string name="delete_custom_alert">Egyéni riasztás törlése</string>
     <string name="duration_label">Időtartam</string>
-    <string name="media_button_silence">Némítás a lejátszás/szünet gombbal</string>
-    <string name="media_button_silence_desc">A hangszóró vagy a fejhallgató gombja elnémítja az aktuális riasztás hangját. A riasztás aktív marad.</string>
     <string name="sound_delay_title">Riasztási hang késleltetése</string>
     <string name="sound_delay_desc">Először rezgés; a hangos riasztás csak késleltetés után szólal meg</string>
     <string name="sound_delay_label">Hang késleltetése</string>

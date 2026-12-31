@@ -1503,8 +1503,6 @@ Pressing OK will generate a connection on this phone and display a QR code that 
     <string name="alert_reset_defaults">Reset to defaults</string>
     <string name="delete_custom_alert">Delete custom alert</string>
     <string name="duration_label">Duration</string>
-    <string name="media_button_silence">Silence with play/pause</string>
-    <string name="media_button_silence_desc">Mute the current alert tone with a speaker or headset button. The alert stays active.</string>
     <string name="sound_delay_title">Delay alarm sound</string>
     <string name="sound_delay_desc">Vibrate first; add the audible alarm only after a delay</string>
     <string name="sound_delay_label">Sound delay</string>

@@ -2349,8 +2349,6 @@ Pressing OK will generate a connection on this phone and display a QR code that 
     <string name="sound_delay_desc">Спочатку вібрувати; додайте звуковий сигнал лише після затримки</string>
     <string name="sound_delay_hypo_warning">Увага: це затримує звуковий сигнал для оповіщення про низький рівень глюкози.</string>
     <string name="sound_delay_label">Затримка звуку</string>
-    <string name="media_button_silence">Вимикати звук кнопкою відтворення/паузи</string>
-    <string name="media_button_silence_desc">Кнопка на колонці чи гарнітурі вимикає звук поточного сповіщення. Сповіщення залишається активним.</string>
     <string name="sound_delay_title">Затримка звуку будильника</string>
     <plurals name="sensor_expires_in_days">
         <item quantity="one">Термін дії датчика закінчується через %d день</item>

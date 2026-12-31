@@ -2320,8 +2320,6 @@ Als je op OK drukt, wordt er een verbinding gemaakt op deze telefoon en wordt er
     <string name="sound_delay_desc">Eerst trillen; voeg het hoorbare alarm pas na een vertraging toe</string>
     <string name="sound_delay_hypo_warning">Let op: dit vertraagt het hoorbare alarm voor een waarschuwing voor een lage glucosewaarde.</string>
     <string name="sound_delay_label">Geluid vertraging</string>
-    <string name="media_button_silence">Dempen met afspelen/pauzeren</string>
-    <string name="media_button_silence_desc">De knop op de luidspreker of headset dempt de huidige alarmtoon. Het alarm blijft actief.</string>
     <string name="sound_delay_title">Vertraging alarmgeluid</string>
     <plurals name="sensor_expires_in_days">
         <item quantity="one">Sensor verloopt over dag %d</item>

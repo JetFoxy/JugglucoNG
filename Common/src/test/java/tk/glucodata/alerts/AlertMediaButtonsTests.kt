@@ -7,34 +7,48 @@ import org.robolectric.Shadows.shadowOf
 import java.util.concurrent.TimeUnit
 import org.junit.Assert.*
 import org.junit.Before
+import org.junit.After
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import tk.glucodata.Applic
+import tk.glucodata.RestrictedMode
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], application = AlertVolumeTestApplication::class)
 class AlertMediaButtonsTests {
     @Before fun prepare() {
         Applic.app = RuntimeEnvironment.getApplication() as AlertVolumeTestApplication
+        clearRestrictions()
+    }
+
+    @After fun clearRestrictions() {
+        RestrictedMode.update(Applic.app) { it.copy(enabled = false, allowAlarmStop = false) }
     }
 
     private fun press(code: Int, action: Int = KeyEvent.ACTION_DOWN, repeats: Int = 0) =
         Intent(Intent.ACTION_MEDIA_BUTTON).putExtra(Intent.EXTRA_KEY_EVENT, KeyEvent(1, 2, action, code, repeats))
 
-    @Test fun sessionRequiresOptInAndRechecksItAtDispatch() {
-        assertFalse(AlertRepository.mediaButtonSilence)
-        assertNull(AlertMediaButtons.start { fail() })
-        AlertRepository.mediaButtonSilence = true
+    @Test fun sessionIsInherentButRespectsRestrictionsAtCreationAndDispatch() {
         var calls = 0
         val buttons = checkNotNull(AlertMediaButtons.start { calls++ })
         try {
             assertTrue(buttons.onMediaButtonEvent(press(KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE)))
-            AlertRepository.mediaButtonSilence = false
+            RestrictedMode.update(Applic.app) { it.copy(enabled = true, allowAlarmStop = false) }
+            RestrictedMode.lock()
+            assertNull(AlertMediaButtons.start { fail() })
             assertFalse(buttons.onMediaButtonEvent(press(KeyEvent.KEYCODE_MEDIA_PLAY)))
             assertEquals(1, calls)
+            RestrictedMode.update(Applic.app) { it.copy(allowAlarmStop = true) }
+            val permitted = checkNotNull(AlertMediaButtons.start { calls++ })
+            try {
+                assertTrue(permitted.onMediaButtonEvent(press(KeyEvent.KEYCODE_MEDIA_PAUSE)))
+                assertEquals(2, calls)
+            } finally {
+                permitted.close()
+            }
         } finally {
             buttons.close()
         }
@@ -57,7 +71,6 @@ class AlertMediaButtonsTests {
     }
 
     @Test fun finishedRingtoneReleasesControlsWithoutStoppingAlert() {
-        AlertRepository.mediaButtonSilence = true
         var playing = true
         val buttons = checkNotNull(AlertMediaButtons.start({ playing }) { fail() })
         playing = false

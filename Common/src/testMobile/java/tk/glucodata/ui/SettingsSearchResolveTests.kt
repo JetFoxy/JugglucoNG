@@ -33,13 +33,11 @@ class SettingsSearchResolveTests {
     }
 
     @Test
-    fun mediaButtonSilenceResolvesOnlyWhenStoppingIsAllowed() {
-        val title = R.string.media_button_silence
-        val result = checkNotNull(resolve(shown = true).of(title))
-        assertEquals(SettingsSearchTarget.Route("settings/alerts"), result.entry.target)
-        assertEquals(SettingsSearchAnchors.forRow(title), result.anchor)
-        assertEquals(listOf(R.string.media_button_silence_desc), result.entry.keywords)
-        assertNull(resolve(shown = false).of(title))
+    fun inherentMediaButtonSilenceHasNoPreferenceOrSearchRow() {
+        val context = ApplicationProvider.getApplicationContext<Application>()
+        val resourcePackage = context.resources.getResourcePackageName(R.string.glucose_alerts_title)
+        assertEquals(0, context.resources.getIdentifier("media_button_silence", "string", resourcePackage))
+        assertEquals(0, context.resources.getIdentifier("media_button_silence_desc", "string", resourcePackage))
     }
 
     @Test

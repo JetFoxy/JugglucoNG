@@ -2312,8 +2312,6 @@
     <string name="sound_delay_desc">Najpierw wibruj; dodać alarm dźwiękowy dopiero z opóźnieniem</string>
     <string name="sound_delay_hypo_warning">Uwaga: powoduje to opóźnienie alarmu dźwiękowego informującego o niskim poziomie glukozy.</string>
     <string name="sound_delay_label">Opóźnienie dźwięku</string>
-    <string name="media_button_silence">Wycisz przyciskiem odtwarzania/pauzy</string>
-    <string name="media_button_silence_desc">Przycisk na głośniku lub słuchawkach wycisza dźwięk bieżącego alarmu. Alarm pozostaje aktywny.</string>
     <string name="sound_delay_title">Opóźnij dźwięk alarmu</string>
     <plurals name="sensor_expires_in_days">
         <item quantity="one">Czujnik traci ważność za dzień %d</item>

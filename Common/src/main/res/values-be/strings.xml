@@ -2344,8 +2344,6 @@ Pressing OK will generate a connection on this phone and display a QR code that 
     <string name="sound_delay_desc">Спачатку вібраваць; дадаць гукавы сігнал толькі пасля затрымкі</string>
     <string name="sound_delay_hypo_warning">Увага: гэта затрымлівае гукавы сігнал аб нізкім узроўні глюкозы.</string>
     <string name="sound_delay_label">Затрымка гуку</string>
-    <string name="media_button_silence">Выключаць гук кнопкай прайгравання/паўзы</string>
-    <string name="media_button_silence_desc">Кнопка на калонцы ці гарнітуры выключае гук бягучага апавяшчэння. Апавяшчэнне застаецца актыўным.</string>
     <string name="sound_delay_title">Затрымка гуку будзільніка</string>
     <plurals name="sensor_expires_in_days">
         <item quantity="one">Тэрмін дзеяння датчыка заканчваецца праз %d дзён</item>

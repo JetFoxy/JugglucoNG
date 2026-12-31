@@ -2285,8 +2285,6 @@ Pressing OK will generate a connection on this phone and display a QR code that 
     <string name="sound_delay_desc">Vibrez d’abord ; ajouter l\'alarme sonore seulement après un délai</string>
     <string name="sound_delay_hypo_warning">Attention : cela retarde l\'alarme sonore d\'une alerte de faible taux de glucose.</string>
     <string name="sound_delay_label">Retard sonore</string>
-    <string name="media_button_silence">Couper le son avec lecture/pause</string>
-    <string name="media_button_silence_desc">Le bouton du casque ou de l’enceinte coupe le son de l’alerte en cours. Elle reste active.</string>
     <string name="sound_delay_title">Retarder le son de l\'alarme</string>
     <plurals name="sensor_expires_in_days">
         <item quantity="one">Le capteur expire dans le jour %d</item>

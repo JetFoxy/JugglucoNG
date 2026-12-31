@@ -2269,8 +2269,6 @@ Pressing OK will generate a connection on this phone and display a QR code that 
     <string name="sound_delay_desc">Vibra prima; aggiungere l\'allarme acustico solo dopo un ritardo</string>
     <string name="sound_delay_hypo_warning">Attenzione: questo ritarda l\'allarme acustico per un avviso di glucosio basso.</string>
     <string name="sound_delay_label">Ritardo del suono</string>
-    <string name="media_button_silence">Silenzia con riproduci/pausa</string>
-    <string name="media_button_silence_desc">Il pulsante dell’altoparlante o delle cuffie silenzia il suono attuale. L’avviso resta attivo.</string>
     <string name="sound_delay_title">Ritarda il suono dell\'allarme</string>
     <plurals name="sensor_expires_in_days">
         <item quantity="one">Il sensore scade tra %d giorno</item>

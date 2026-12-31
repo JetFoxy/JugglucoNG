@@ -2305,8 +2305,6 @@ Tamam\'a basmak bağlantı için QR kod görüntüleyecektir. QR kodu diğer tel
     <string name="sound_delay_desc">Önce titret; sesli alarmı yalnızca bir gecikmeden sonra ekleyin</string>
     <string name="sound_delay_hypo_warning">Dikkat: Bu, düşük glikoz uyarısı için sesli alarmı geciktirir.</string>
     <string name="sound_delay_label">Ses gecikmesi</string>
-    <string name="media_button_silence">Oynat/duraklat ile sessize al</string>
-    <string name="media_button_silence_desc">Hoparlör veya kulaklık düğmesi mevcut uyarı sesini susturur. Uyarı etkin kalır.</string>
     <string name="sound_delay_title">Gecikme alarmı sesi</string>
     <plurals name="sensor_expires_in_days">
         <item quantity="one">Sensörün süresi %d günde doluyor</item>

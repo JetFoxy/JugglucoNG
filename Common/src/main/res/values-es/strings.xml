@@ -1473,8 +1473,6 @@ Al tocar OK se generará una conexión en este teléfono y se mostrará un códi
      <string name="alert_reset_defaults">Restablecer valores predeterminados</string>
      <string name="delete_custom_alert">Eliminar alerta personalizada</string>
      <string name="duration_label">Duración</string>
-     <string name="media_button_silence">Silenciar con reproducir/pausa</string>
-     <string name="media_button_silence_desc">El botón del altavoz o de los auriculares silencia el tono actual. La alerta sigue activa.</string>
      <string name="sound_delay_title">Retrasar sonido de alarma</string>
      <string name="sound_delay_desc">Vibrar primero; añadir la alarma audible solo después de un retraso</string>
      <string name="sound_delay_label">Retraso de sonido</string>

@@ -2401,8 +2401,6 @@ OK дарснаар энэ утсан дээр холболт үүсч, өөр A
     <string name="sound_delay_desc">Эхлээд чичиргээ хийх; Зөвхөн саатсаны дараа дуут дохиог нэмнэ үү</string>
     <string name="sound_delay_hypo_warning">Анхааруулга: Энэ нь глюкоз багатай дохиоллын дуут дохиог хойшлуулдаг.</string>
     <string name="sound_delay_label">Дууны саатал</string>
-    <string name="media_button_silence">Тоглуулах/түр зогсоох товчоор дууг хаах</string>
-    <string name="media_button_silence_desc">Чанга яригч эсвэл чихэвчний товч одоогийн дохионы дууг хаана. Дохио идэвхтэй хэвээр үлдэнэ.</string>
     <string name="sound_delay_title">Сэрүүлгийн дууг хойшлуулах</string>
     <plurals name="sensor_expires_in_days">
         <item quantity="one">Мэдрэгчийн хугацаа %d өдрийн дараа дуусна</item>

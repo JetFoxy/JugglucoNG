@@ -2410,8 +2410,6 @@ Pressing OK will generate a connection on this phone and display a QR code that 
     <string name="sound_delay_desc">Сначала вибрируйте; добавлять звуковой сигнал только после задержки</string>
     <string name="sound_delay_hypo_warning">Внимание: это задерживает звуковой сигнал предупреждения о низком уровне глюкозы.</string>
     <string name="sound_delay_label">Задержка звука</string>
-    <string name="media_button_silence">Отключать звук кнопкой воспроизведения/паузы</string>
-    <string name="media_button_silence_desc">Кнопка на колонке или гарнитуре выключает звук текущего оповещения. Само оповещение остаётся активным.</string>
     <string name="sound_delay_title">Задержка звукового сигнала</string>
     <plurals name="sensor_expires_in_days">
         <item quantity="one">Срок действия сенсора истекает через %d день.</item>

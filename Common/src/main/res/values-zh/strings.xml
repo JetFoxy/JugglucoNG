@@ -2293,8 +2293,6 @@
     <string name="sound_delay_desc">先振动；仅在延迟后添加声音警报</string>
     <string name="sound_delay_hypo_warning">注意：这会延迟低血糖警报的声音警报。</string>
     <string name="sound_delay_label">声音延迟</string>
-    <string name="media_button_silence">用播放/暂停键静音</string>
-    <string name="media_button_silence_desc">按音箱或耳机上的按钮可将当前警报静音。警报仍然有效。</string>
     <string name="sound_delay_title">延时报警声</string>
     <plurals name="sensor_expires_in_days">
         <item quantity="one">传感器在 %d 天到期</item>

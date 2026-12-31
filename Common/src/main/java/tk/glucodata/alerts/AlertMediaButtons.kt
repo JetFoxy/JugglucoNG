@@ -24,7 +24,7 @@ class AlertMediaButtons internal constructor(
         @JvmStatic
         fun start(playing: BooleanSupplier? = null, silence: Runnable): AlertMediaButtons? {
             val buttons = AlertMediaButtons(playing, {
-                AlertRepository.mediaButtonSilence && RestrictedMode.allowsAlarmStop()
+                RestrictedMode.allowsAlarmStop()
             }, silence)
             try {
                 if (!buttons.allowed()) return null

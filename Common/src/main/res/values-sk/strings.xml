@@ -1374,8 +1374,6 @@ Stlačením OK sa v tomto telefóne vytvorí pripojenie a zobrazí sa QR kód, k
     <string name="alert_reset_defaults">Obnoviť predvolené nastavenia</string>
     <string name="delete_custom_alert">Odstrániť vlastné upozornenie</string>
     <string name="duration_label">Trvanie</string>
-    <string name="media_button_silence">Stíšiť tlačidlom prehrávania a pozastavenia</string>
-    <string name="media_button_silence_desc">Tlačidlo na reproduktore alebo slúchadlách stíši zvuk aktuálneho upozornenia. Upozornenie zostane aktívne.</string>
     <string name="sound_delay_title">Oneskorenie zvuku alarmu</string>
     <string name="sound_delay_desc">Najprv vibrovať; zvukový alarm pridať až po oneskorení</string>
     <string name="sound_delay_label">Oneskorenie zvuku</string>
