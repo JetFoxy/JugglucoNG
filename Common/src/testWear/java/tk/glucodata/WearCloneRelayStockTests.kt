@@ -26,6 +26,7 @@ class WearCloneRelayStockTests {
         companion object {
             val exact = mutableListOf<Int>()
             val history = mutableListOf<Int>()
+            val rebuild = mutableListOf<Int>()
             @JvmStatic @Implementation fun importWearCompanionLiveTail(
                 times: LongArray, glucose: FloatArray, raws: FloatArray, temps: FloatArray,
                 serial: String, sourceOrigin: Long,
@@ -33,6 +34,10 @@ class WearCloneRelayStockTests {
                 exact += (glucose.last() * 100).roundToInt()
                 return (1L shl 32) or times.size.toLong()
             }
+            @JvmStatic @Implementation fun importWearAuthoritativeRebuildWithRawTemp(
+                times: LongArray, glucose: FloatArray, raws: FloatArray, temps: FloatArray,
+                serial: String, localOwner: Boolean, sourceOrigin: Long,
+            ): Int { rebuild += (glucose.last() * 100).roundToInt(); return times.size }
             @JvmStatic @Implementation fun importWearGlucoseStreamBatchWithRawTemp(
                 times: LongArray, glucose: FloatArray, raws: FloatArray, temps: FloatArray,
                 serial: String, localOwner: Boolean, sourceOrigin: Long, repairOnly: Boolean,
@@ -54,7 +59,7 @@ class WearCloneRelayStockTests {
                 override fun isNearby() = true
             })
         })
-        NativeInputs.exact.clear(); NativeInputs.history.clear()
+        NativeInputs.exact.clear(); NativeInputs.history.clear(); NativeInputs.rebuild.clear()
         WearProtocol.resetForTest()
         WearProtocol.onPeerVersionReport("v:1\nauto-reading-lease-1".toByteArray(), companionId)
         WearProtocol.onPeerVersionReport("v:1\nauto-reading-lease-1".toByteArray(), "foreign-phone")
@@ -63,7 +68,20 @@ class WearCloneRelayStockTests {
     @After fun reset() {
         HistorySyncAccess.clearWearCloneCompanionReceipt(serial)
         WearProtocol.resetForTest(); senderField.set(null, oldSender); Applic.app = oldApp
-        NativeInputs.exact.clear(); NativeInputs.history.clear()
+        NativeInputs.exact.clear(); NativeInputs.history.clear(); NativeInputs.rebuild.clear()
+    }
+
+    @Test fun authoritativeRebuildRequiresSelectedCompanionNode() {
+        val now = System.currentTimeMillis() / 1000L
+        val triples = longArrayOf(now - 120L, 1200L, 1100L)
+        val chunk = WearSync2.encodeChunk(serial, triples, 0, 1, true, 0L,
+            false, false, null, null, authoritativeRebuild = true)
+        WearSync2.handleChunkNow(chunk, readsLocallyOverride = false, nodeId = "foreign-phone")
+        WearSync2.handleChunkNow(chunk, readsLocallyOverride = false, nodeId = null)
+        assertTrue(NativeInputs.rebuild.isEmpty())
+        assertEquals(listOf(1200, 1200), NativeInputs.history)
+        WearSync2.handleChunkNow(chunk, readsLocallyOverride = false, nodeId = companionId)
+        assertEquals(listOf(1200), NativeInputs.rebuild)
     }
 
     @Test fun exactRepresentableLowStockTerminalCanRelayButInvalidForeignAndUnmarkedCannot() {

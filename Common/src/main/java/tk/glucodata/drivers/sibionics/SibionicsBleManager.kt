@@ -500,7 +500,9 @@ class SibionicsBleManager(
                 "serial=$SerialNumber",
         )
         sessionKey = SibionicsProtocol.deriveSessionKey(variant)
-        rebuildAfterNextSourceSample = algorithmSelection != SibionicsAlgorithmSelection.STOCK
+        // Wear receives already-computed history from the phone via WearSync2 and continues
+        // live from the exact checkpoint; do not trigger a full-sensor BLE journal reload.
+        rebuildAfterNextSourceSample = !Applic.isWearable && algorithmSelection != SibionicsAlgorithmSelection.STOCK
         constatstatusstr = currentStatusText()
     }
 
@@ -636,9 +638,30 @@ class SibionicsBleManager(
                 Log.w(SibionicsConstants.TAG, "handoff checkpoint persistence failed; retained stage")
             }
             if (firstAnchor) scheduleResetMaintenanceCheck()
-            forceInitialLocalRebuild = algorithmSelection != SibionicsAlgorithmSelection.STOCK
+            forceInitialLocalRebuild = !Applic.isWearable && algorithmSelection != SibionicsAlgorithmSelection.STOCK
             rebuildAfterNextSourceSample = forceInitialLocalRebuild
         }
+    }
+
+    /**
+     * Apply a phone-authored algorithm selection change live on Wear without dropping BLE
+     * or re-downloading the sensor's history. Only called when identity/probe/sensitivity match.
+     */
+    @Synchronized
+    internal fun applyPhoneAlgorithmSelection(selection: SibionicsAlgorithmSelection): Boolean {
+        val context = Applic.app ?: return false
+        synchronized(algorithmLock) {
+            if (algorithmSelection == selection) return true
+            algorithmSelection = selection
+            algorithm.setSelection(selection)
+            algorithmStateDirty = true
+            SibionicsRegistry.saveAlgorithmSelection(context, SerialNumber, selection)
+        }
+        ManagedSensorRuntime.clearCaches()
+        UiRefreshBus.requestStatusRefresh()
+        UiRefreshBus.requestDataRefresh()
+        Log.i(SibionicsConstants.TAG, "applied phone algorithm selection ${selection.name} live on watch")
+        return true
     }
 
     private fun handoffSetup() = SibionicsRegistry.HandoffSetup(
@@ -659,7 +682,7 @@ class SibionicsBleManager(
     }
 
     private fun armExactChineseHandoffJournalGap() {
-        if (protocolMode != SibionicsConstants.ProtocolMode.CHINESE ||
+        if (Applic.isWearable || protocolMode != SibionicsConstants.ProtocolMode.CHINESE ||
             algorithmSelection == SibionicsAlgorithmSelection.STOCK || !rebuildAfterNextSourceSample ||
             journalBackfillFromIndex in 1 until lastIndex) return
         // Same eligibility as the existing optional rebuild. The gap check is
@@ -2129,6 +2152,11 @@ class SibionicsBleManager(
         if (revision == calibrationRevision) return
         calibrationRevision = revision
         if (algorithmSelection.calibrationEnabled) {
+            if (Applic.isWearable && sampleJournal?.firstMissingIndex(1, lastIndex) != null) {
+                // Wear uses the updated calibration live and receives rebuilt history from the
+                // phone via WearSync2; do not trigger a full-sensor BLE reload on watch battery.
+                return
+            }
             val currentFingerprint = algorithmRebuildFingerprint(algorithmSelection)
             val savedFingerprint = Applic.app?.let {
                 SibionicsRegistry.loadLocalRebuildFingerprint(it, SerialNumber)
@@ -2341,6 +2369,9 @@ class SibionicsBleManager(
         )
         UiRefreshBus.requestDataRefresh()
         UiRefreshBus.requestStatusRefresh()
+        if (!Applic.isWearable) {
+            tk.glucodata.WearSync2.onAlgorithmRebuild(SerialNumber)
+        }
         Log.i(
             SibionicsConstants.TAG,
             "local algorithm rebuild committed samples=${result.readings.size} " +
@@ -2427,6 +2458,11 @@ class SibionicsBleManager(
     ) {
         handler.post {
             if (generation != rebuildGeneration || algorithmRehydrating || stop || uiPaused) return@post
+            if (Applic.isWearable && lastIndex > 1 &&
+                synchronized(algorithmLock) { algorithm.hasExactContinuation(lastIndex) }
+            ) {
+                return@post
+            }
             val cursor = maxOf(lastIndex, (samples.lastOrNull()?.index ?: 0) + 1)
             if (lastIndex <= 1) {
                 // No exact state to protect: this is a plain replay from the start.
@@ -3004,6 +3040,9 @@ class SibionicsBleManager(
         ManagedSensorRuntime.clearCaches()
         tk.glucodata.CalibrationAccess.notifyExternalCalibrationPipelineChanged()
         scheduleAlgorithmRebuild("algorithm selection ${selection.name}", delayMs = 0L)
+        if (!Applic.isWearable && !SensorOwnershipRuntime.readsLocally(SerialNumber)) {
+            tk.glucodata.WearSync2.onAlgorithmSelectionChanged(SerialNumber)
+        }
         UiRefreshBus.requestStatusRefresh()
         UiRefreshBus.requestDataRefresh()
         return true

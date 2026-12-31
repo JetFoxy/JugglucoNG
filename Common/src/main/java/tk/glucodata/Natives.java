@@ -813,6 +813,7 @@ public class Natives {
          * while local or unclassified driver history and repairs only fill gaps.
          * The provenance check and import are atomic with local writes. */
         public static native int importWearGlucoseStreamBatchWithRawTemp(long[] times, float[] glucoses, float[] raws, float[] temperatures, String sensorId, boolean localOwner, long sourceOrigin, boolean repairOnly);
+        public static native int importWearAuthoritativeRebuildWithRawTemp(long[] times, float[] glucoses, float[] raws, float[] temperatures, String sensorId, boolean localOwner, long sourceOrigin);
         public static native long importWearCompanionLiveTail(long[] times, float[] glucoses, float[] raws, float[] temperatures, String sensorId, long sourceOrigin);
 
         /** Stores an upstream final primary with persisted per-reading provenance. */

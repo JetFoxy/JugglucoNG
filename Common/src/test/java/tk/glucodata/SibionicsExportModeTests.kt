@@ -458,7 +458,7 @@ class SibionicsExportModeTests {
         page.invoke(callback, listOf(entry(1)))
         assertEquals(before, field("rebuildGeneration").getLong(callback))
         assertEquals(15, field("lastIndex").getInt(callback))
-        assertTrue(field("rebuildAfterNextSourceSample").getBoolean(callback))
+        assertEquals(!Applic.isWearable, field("rebuildAfterNextSourceSample").getBoolean(callback))
 
         // A prior optional source-gap turn may still be pending. Preserve it,
         // but the ordinary 60-second polling path must request the live cursor.
@@ -477,12 +477,17 @@ class SibionicsExportModeTests {
         assertTrue(field("journalBackfillTurn").getBoolean(callback))
 
         // No real live measurement arrived: after the single bounded window,
-        // let the normal pending gap/rebuild path resume. No cursor rewind.
+        // let the normal pending gap/rebuild path resume on phone, while Wear
+        // stays off full-history local rebuilds. No cursor rewind.
         org.robolectric.shadows.ShadowSystemClock.advanceBy(java.time.Duration.ofSeconds(76))
         assertEquals(1, next.invoke(callback))
         assertEquals(15, field("lastIndex").getInt(callback))
         page.invoke(callback, listOf(entry(1)))
-        assertTrue(field("rebuildGeneration").getLong(callback) > before)
+        if (Applic.isWearable) {
+            assertEquals(before, field("rebuildGeneration").getLong(callback))
+        } else {
+            assertTrue(field("rebuildGeneration").getLong(callback) > before)
+        }
 
         // The import that creates a callback also explicitly identifies its
         // incoming checkpoint. Its reservation is not repeated on restore.
@@ -533,28 +538,36 @@ class SibionicsExportModeTests {
         val before = (field("algorithm").get(callback) as tk.glucodata.drivers.sibionics.SibionicsAlgorithmContext).snapshot()
         val rebuildGeneration = field("rebuildGeneration").getLong(callback)
         method("beginPendingHandoffLivePriority").invoke(callback)
-        assertEquals(12, field("journalBackfillFromIndex").getInt(callback))
         val next = method("nextDataRequestIndex")
-        assertEquals(12, next.invoke(callback))
-        assertTrue(field("connectionRequestedBackfillPage").getBoolean(callback))
-        val receive = clazz.getDeclaredMethod("handleChinese", tk.glucodata.drivers.sibionics.SibionicsProtocol.ParseResult::class.java)
-            .apply { isAccessible = true }
-        receive.invoke(callback, tk.glucodata.drivers.sibionics.SibionicsProtocol.ParseResult.ChineseData(listOf(
-            tk.glucodata.drivers.sibionics.SibionicsProtocol.ChineseEntry(12, 340, 2900, 60, 0, 3, 0))))
-        assertEquals(13, field("journalBackfillFromIndex").getInt(callback))
-        assertTrue(journal.snapshot().any { it.index == 12 })
-        assertEquals(15, field("lastIndex").getInt(callback))
-        assertEquals(15, registry.loadLastIndex(context, sensor))
-        assertEquals(-1, field("lastLiveIndexSeen").getInt(callback))
-        assertEquals(14, field("lastLiveAlgorithmIndexSeen").getInt(callback))
-        assertEquals(0, field("unrequestedPageConnections").getInt(callback))
-        assertEquals(false, field("algorithmRehydrating").getBoolean(callback))
-        assertEquals(rebuildGeneration, field("rebuildGeneration").getLong(callback))
-        assertTrue(before.contentEquals((field("algorithm").get(callback) as tk.glucodata.drivers.sibionics.SibionicsAlgorithmContext).snapshot()))
-        assertTrue(field("rebuildAfterNextSourceSample").getBoolean(callback))
-        assertEquals(15, next.invoke(callback))
-        assertEquals(false, field("connectionRequestedBackfillPage").getBoolean(callback))
-        assertEquals(13, next.invoke(callback))
+        if (Applic.isWearable) {
+            // Wear relies on WearSync2 history and continues live from the exact checkpoint
+            // without triggering full/historical BLE journal backfills on watch battery.
+            assertEquals(-1, field("journalBackfillFromIndex").getInt(callback))
+            assertEquals(15, next.invoke(callback))
+            assertEquals(false, field("connectionRequestedBackfillPage").getBoolean(callback))
+        } else {
+            assertEquals(12, field("journalBackfillFromIndex").getInt(callback))
+            assertEquals(12, next.invoke(callback))
+            assertTrue(field("connectionRequestedBackfillPage").getBoolean(callback))
+            val receive = clazz.getDeclaredMethod("handleChinese", tk.glucodata.drivers.sibionics.SibionicsProtocol.ParseResult::class.java)
+                .apply { isAccessible = true }
+            receive.invoke(callback, tk.glucodata.drivers.sibionics.SibionicsProtocol.ParseResult.ChineseData(listOf(
+                tk.glucodata.drivers.sibionics.SibionicsProtocol.ChineseEntry(12, 340, 2900, 60, 0, 3, 0))))
+            assertEquals(13, field("journalBackfillFromIndex").getInt(callback))
+            assertTrue(journal.snapshot().any { it.index == 12 })
+            assertEquals(15, field("lastIndex").getInt(callback))
+            assertEquals(15, registry.loadLastIndex(context, sensor))
+            assertEquals(-1, field("lastLiveIndexSeen").getInt(callback))
+            assertEquals(14, field("lastLiveAlgorithmIndexSeen").getInt(callback))
+            assertEquals(0, field("unrequestedPageConnections").getInt(callback))
+            assertEquals(false, field("algorithmRehydrating").getBoolean(callback))
+            assertEquals(rebuildGeneration, field("rebuildGeneration").getLong(callback))
+            assertTrue(before.contentEquals((field("algorithm").get(callback) as tk.glucodata.drivers.sibionics.SibionicsAlgorithmContext).snapshot()))
+            assertTrue(field("rebuildAfterNextSourceSample").getBoolean(callback))
+            assertEquals(15, next.invoke(callback))
+            assertEquals(false, field("connectionRequestedBackfillPage").getBoolean(callback))
+            assertEquals(13, next.invoke(callback))
+        }
 
         // A fully present journal leaves the exact current request untouched.
         journal.appendAll((13..14).map(::sample))
@@ -1147,6 +1160,38 @@ class SibionicsExportModeTests {
             assertEquals(125, NightscoutCalibration.resolveExportedValueMgdl(sensor, 0, 110, 89, 1L))
         }
         assertEquals(110, NightscoutCalibration.resolveNativeExportedValueMgdl(sensor, 0, 110, 0, 1L))
+    }
+
+    @Test
+    fun livePhoneAlgorithmSelectionUpdatesWithoutRehydrationOrCursorRewind() {
+        val registry = SibionicsRegistry
+        val context = Applic.app
+        val start = System.currentTimeMillis() - 20 * 60_000L
+        val variant = tk.glucodata.drivers.sibionics.SibionicsConstants.Variant.CHINESE
+        registry.saveVariant(context, sensor, variant)
+        registry.saveShortCode(context, sensor, "46HU804EBJ4")
+        registry.saveAlgorithmSelection(context, sensor, tk.glucodata.drivers.sibionics.SibionicsAlgorithmSelection.STOCK_CALIBRATED)
+        registry.saveStartTimeMs(context, sensor, start)
+        val source = tk.glucodata.drivers.sibionics.SibionicsAlgorithmContext(sensor).apply {
+            configure("46HU804EBJ4", 1.27f, variant, tk.glucodata.drivers.sibionics.SibionicsAlgorithmSelection.STOCK_CALIBRATED)
+        }
+        (1..19).forEach { idx ->
+            source.process(6f, 34f, idx, tk.glucodata.drivers.sibionics.SibionicsAlgorithmMode.REPLAY)
+        }
+        registry.saveAlgorithmCheckpoint(context, sensor, 20, source.snapshot())
+        val callback = driver().also { it.restoreFromPersistence(context) }
+        val clazz = SibionicsBleManager::class.java
+        fun field(name: String) = clazz.getDeclaredField(name).apply { isAccessible = true }
+
+        assertEquals(20, field("lastIndex").getInt(callback))
+        assertTrue(callback.applyPhoneAlgorithmSelection(tk.glucodata.drivers.sibionics.SibionicsAlgorithmSelection.STOCK))
+        assertEquals(
+            tk.glucodata.drivers.sibionics.SibionicsAlgorithmSelection.STOCK,
+            registry.loadAlgorithmSelection(context, sensor),
+        )
+        assertEquals(20, field("lastIndex").getInt(callback))
+        assertEquals(false, field("algorithmRehydrating").getBoolean(callback))
+        assertEquals(-1, field("journalBackfillFromIndex").getInt(callback))
     }
 }
 

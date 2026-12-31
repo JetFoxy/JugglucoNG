@@ -395,6 +395,7 @@ using libre3stream = streamdata;
     code += extract("g.cpp", "static jlong ensureSensorShellInternal(const char *str, jlong startTimeSec,\n                                       size_t minimumRecords) {")
     code += extract("g.cpp", "static jint addGlucoseStreamBatchWithRawTempInternal(")
     code += extract("g.cpp", 'extern "C" JNIEXPORT jint JNICALL fromjava(importWearGlucoseStreamBatchWithRawTemp)(')
+    code += extract("g.cpp", 'extern "C" JNIEXPORT jint JNICALL fromjava(importWearAuthoritativeRebuildWithRawTemp)(')
     code += extract("g.cpp", 'extern "C" JNIEXPORT jlong JNICALL fromjava(importWearCompanionLiveTail)(')
     code += extract("g.cpp", 'extern "C" JNIEXPORT jint JNICALL fromjava(addGlucoseStreamBatchWithRawTemp)(')
     code += "\n#undef WEAROS\n"
@@ -734,6 +735,58 @@ int main() {
         assert(importWearGlucoseStreamBatchWithRawTemp(&env, nullptr, &times, &values,
                                                      &raws, &temps, managed.id.c_str(), false, 0, false) == 0);
         assert(managed.getstarttime() == 0);
+        batchSensor = nullptr;
+    }
+    {
+        // Phone-authored algorithm/calibration rebuild may revise earlier peer-imported
+        // slots (< earliestLocalSec) without touching watch-local BLE readings (>= earliestLocalSec).
+        SensorGlucoseData rebuilt{"SIBI:rebuilt-handoff"};
+        filesystem::create_directory(rebuilt.id);
+        rebuilt.capacity = 128;
+        batchSensor = &rebuilt;
+        const uint32_t start = rebuilt.getstarttime();
+        vector<jlong> peerTimes{start + 2*60, start + 5*60};
+        vector<float> peerValues{11.0f, 12.0f}, peerRaws{110, 120}, peerTemps{0, 0};
+        assert(importWearGlucoseStreamBatchWithRawTemp(&env, nullptr, &peerTimes, &peerValues,
+                    &peerRaws, &peerTemps, rebuilt.id.c_str(), false, 0, false) == 2);
+        // Watch takes over BLE at start + 8*60 + 45 (slot 8, second :45) and writes a local sample.
+        assert(addGlucoseStreamInternal(&env, start + 8*60 + 45, 15.0f, 150.0f, 35.0f,
+                                        rebuilt.id.c_str(), true, true));
+        rebuilt.wearHistoryOrigin = WearHistoryOrigin{};
+        // Ordinary WearSync2 chunk still cannot overwrite anything once Local.
+        vector<jlong> revisedTimes{start + 2*60, start + 5*60, start + 8*60 + 10, start + 8*60 + 45};
+        vector<float> revisedValues{9.0f, 9.5f, 18.0f, 19.0f}, revisedRaws{90, 95, 180, 190}, revisedTemps{0, 0, 0, 0};
+        assert(importWearGlucoseStreamBatchWithRawTemp(&env, nullptr, &revisedTimes, &revisedValues,
+                    &revisedRaws, &revisedTemps, rebuilt.id.c_str(), true, 0, false) == 0);
+        assert(rebuilt.polls[2].getmgdL() == 110 && rebuilt.polls[8].getmgdL() == 150);
+        // Authoritative rebuild revises pre-local slots (2, 5) while protecting local slot 8
+        // even when a phone sample has an earlier timestamp (start + 8*60 + 10) inside the same minute slot!
+        assert(importWearAuthoritativeRebuildWithRawTemp(&env, nullptr, &revisedTimes, &revisedValues,
+                    &revisedRaws, &revisedTemps, rebuilt.id.c_str(), true, 0) == 2);
+        assert(rebuilt.polls[2].getmgdL() == 90 && rebuilt.polls[5].getmgdL() == 95);
+        assert(rebuilt.polls[8].getmgdL() == 150);
+        batchSensor = nullptr;
+    }
+    {
+        // Upgraded watch with populated history and no wear-history-origin sidecar
+        // (Unknown + hasSamples): a new local write must keep earliestLocalSec == 0
+        // so pre-upgrade readings remain protected from phone authoritative rebuilds.
+        SensorGlucoseData upgraded{"SIBI:upgraded-watch"};
+        filesystem::create_directory(upgraded.id);
+        upgraded.capacity = 128;
+        batchSensor = &upgraded;
+        const uint32_t start = upgraded.getstarttime();
+        assert(storeGlucoseStreamSample(&upgraded, upgraded.id.c_str(), start + 2*60,
+                                        11.0f, 110.0f, 35.0f, true, true, true, nullptr));
+        assert(!filesystem::exists(upgraded.id + "/wear-history-origin"));
+        assert(addGlucoseStreamInternal(&env, start + 8*60, 15.0f, 150.0f, 35.0f,
+                                        upgraded.id.c_str(), true, true));
+        upgraded.wearHistoryOrigin = WearHistoryOrigin{};
+        vector<jlong> revisedTimes{start + 2*60, start + 8*60};
+        vector<float> revisedValues{9.0f, 19.0f}, revisedRaws{90, 190}, revisedTemps{0, 0};
+        assert(importWearAuthoritativeRebuildWithRawTemp(&env, nullptr, &revisedTimes, &revisedValues,
+                    &revisedRaws, &revisedTemps, upgraded.id.c_str(), true, 0) == 0);
+        assert(upgraded.polls[2].getmgdL() == 110 && upgraded.polls[8].getmgdL() == 150);
         batchSensor = nullptr;
     }
     {

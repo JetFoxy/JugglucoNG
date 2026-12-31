@@ -208,6 +208,11 @@ object ManagedSensorHandoff {
             }
             val parts = handoffToApply(managedSensor, dexcomSerial) { SensorOwnershipRuntime.readsLocally(it) }
             if (parts == null) {
+                if (Applic.isWearable && standby && managedSensor != null &&
+                    applyLiveSibionicsSelectionFromStandby(ctx, managedSensor, root.optJSONArray("entries"))
+                ) {
+                    return@runCatching true
+                }
                 Log.i(LOG_ID, "handoff ignored: already reading ${managedSensor ?: dexcomSerial} here")
                 return@runCatching false
             }
@@ -540,6 +545,29 @@ object ManagedSensorHandoff {
             }
         }
         return fields
+    }
+
+    private fun applyLiveSibionicsSelectionFromStandby(
+        context: Context,
+        sensorId: String,
+        entries: JSONArray?,
+    ): Boolean {
+        if (entries == null || !sensorId.startsWith(SibionicsConstants.MANAGED_PREFIX, ignoreCase = true)) {
+            return false
+        }
+        val activeDriver = SensorBluetooth.mygatts()?.filterIsInstance<SibionicsBleManager>()
+            ?.firstOrNull { it.SerialNumber == sensorId } ?: return false
+        val fields = sibionicsCheckpointFields(sensorId, entries, includeRoster = true)
+        val incoming = SibionicsRegistry.requestedCheckpoint(sensorId, fields) ?: return false
+        val local = SibionicsRegistry.localHandoffSetup(context, sensorId)
+        if (!incoming.setup.sameIdentity(local) ||
+            incoming.setup.probeCode != local.probeCode ||
+            incoming.setup.sensitivity != local.sensitivity ||
+            incoming.setup.selection == local.selection
+        ) {
+            return false
+        }
+        return activeDriver.applyPhoneAlgorithmSelection(incoming.setup.selection)
     }
 
     /** Narrow checkpoint revalidation for acknowledged setup retries. Other

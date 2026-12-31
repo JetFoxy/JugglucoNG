@@ -1834,9 +1834,14 @@ static bool storeGlucoseStreamSample(SensorGlucoseData *hist, const char *sensor
                                              mgVal, timestamp, primaryIsResolved);
   // Persist before the sample, under the same lock as peer imports. A process
   // restart or temporary disconnect must not turn local history into peer data.
-  if (localSource && !hist->wearHistoryOrigin.markLocal(hist->getsensordir())) {
-    LOGGER("cannot persist local Wear history provenance for %s\n", sensorId);
-    return false;
+  if (localSource) {
+    const bool hadExistingSamples = hist->pollcount() > 0;
+    if (!hist->wearHistoryOrigin.markLocal(hist->getsensordir(),
+                                           static_cast<uint32_t>(timestamp),
+                                           hadExistingSamples)) {
+      LOGGER("cannot persist local Wear history provenance for %s\n", sensorId);
+      return false;
+    }
   }
   const bool stored =
       dexslots ? (quiet ? hist->savepollallIDsQuiet<300>(
@@ -2001,7 +2006,7 @@ static jint addGlucoseStreamBatchWithRawTempInternal(
     jfloatArray raws, jfloatArray temperatures, jstring sensorId, bool primaryIsResolved,
     bool wearPeerImport = false, bool forceOnlyMissing = false,
     jintArray trends = nullptr, jlong sourceOrigin = 0, bool repairOnly = false,
-    bool *companionTerminalCommitted = nullptr) {
+    bool *companionTerminalCommitted = nullptr, bool authoritativeRebuild = false) {
   if (!sensors || !timestamps || !glucoses || !raws || !temperatures ||
       !sensorId)
     return 0;
@@ -2125,10 +2130,16 @@ static jint addGlucoseStreamBatchWithRawTempInternal(
       // origin cannot be represented without remapping existing samples.
       if (wearPeerImport && timeValues[index] < hist->getstarttime())
         continue;
+      const bool onlyMissingForSample = repairOnly ||
+          (protectLocalHistory &&
+           !(authoritativeRebuild &&
+             hist->wearHistoryOrigin.allowsAuthoritativeRebuildAt(
+                 hist->getsensordir(), static_cast<uint32_t>(timeValues[index]),
+                 hist->getstarttime(), hist->isDexcom() ? 300u : 60u)));
       if (storeGlucoseStreamSample(
               hist, str, timeValues[index], glucoseValues[index],
               rawValues[index], temperatureValues[index], true, true, true,
-              &rewindFrom, primaryIsResolved, protectLocalHistory || repairOnly, localSource,
+              &rewindFrom, primaryIsResolved, onlyMissingForSample, localSource,
               trends ? trendValues[index] : 0, recordWearPrecision)) {
         ++stored;
         // The authorized exact final live row must actually survive storage as
@@ -2166,6 +2177,15 @@ extern "C" JNIEXPORT jint JNICALL fromjava(importWearGlucoseStreamBatchWithRawTe
   return addGlucoseStreamBatchWithRawTempInternal(env, timestamps, glucoses, raws,
                                                  temperatures, sensorId, false, true, localOwner,
                                                  nullptr, sourceOrigin, repairOnly);
+}
+
+extern "C" JNIEXPORT jint JNICALL fromjava(importWearAuthoritativeRebuildWithRawTemp)(
+    JNIEnv *env, jclass, jlongArray timestamps, jfloatArray glucoses,
+    jfloatArray raws, jfloatArray temperatures, jstring sensorId, jboolean localOwner,
+    jlong sourceOrigin) {
+  return addGlucoseStreamBatchWithRawTempInternal(env, timestamps, glucoses, raws,
+                                                 temperatures, sensorId, false, true, localOwner,
+                                                 nullptr, sourceOrigin, false, nullptr, true);
 }
 
 extern "C" JNIEXPORT jlong JNICALL fromjava(importWearCompanionLiveTail)(

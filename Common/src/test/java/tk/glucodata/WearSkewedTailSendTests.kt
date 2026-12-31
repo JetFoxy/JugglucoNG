@@ -55,7 +55,7 @@ class WearSkewedTailSendTests {
         try {
             SensorOwnershipRuntime.noteLocalReading(serial, liveSec * 1000L)
             val serve = WearSync2::class.java.declaredMethods.single { it.name == "serveSensorSince" }.apply { isAccessible = true }
-            assertEquals(true, serve.invoke(WearSync2, serial, oldSec - 1L, false, null, true))
+            assertEquals(true, serve.invoke(WearSync2, serial, oldSec - 1L, false, null, true, false))
             val buf = ByteBuffer.wrap(AutoOwnershipTransportTests.Transport.chunks.single())
             assertEquals(1, buf.get().toInt())
             assertEquals("Final exact accepted reading is live", 1 or 16 or (if (Applic.isWearable) 0 else 8), buf.get().toInt())
