@@ -251,6 +251,16 @@ public class Notify {
             }
         }
 
+        private tk.glucodata.alerts.AlertMediaButtons mediaButtons;
+
+        private void startMediaButtons() {
+            if (!isWearable && mediaButtons == null) {
+                // Stop only this tone. The alert, vibration and retry schedule keep their owners.
+                mediaButtons = tk.glucodata.alerts.AlertMediaButtons.start(
+                        ringtone == null ? null : ringtone::isPlaying, this::stop);
+            }
+        }
+
         synchronized void play() {
             if (released) {
                 return;
@@ -261,6 +271,7 @@ public class Notify {
                 if (ringtone != null) {
                     ringtone.play();
                     scheduleFadeIn(generation);
+                    startMediaButtons();
                     return;
                 }
                 if (mediaPlayer != null) {
@@ -274,6 +285,7 @@ public class Notify {
                     }
                     mediaPlayer.start();
                     scheduleFadeIn(generation);
+                    startMediaButtons();
                 }
             } catch (Throwable th) {
                 releaseBoost();
@@ -293,6 +305,10 @@ public class Notify {
                 return;
             }
             released = true;
+            if (mediaButtons != null) {
+                mediaButtons.close();
+                mediaButtons = null;
+            }
             playGeneration++;
             releaseBoost();
             if (ringtone != null) {

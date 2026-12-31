@@ -33,6 +33,16 @@ class SettingsSearchResolveTests {
     }
 
     @Test
+    fun mediaButtonSilenceResolvesOnlyWhenStoppingIsAllowed() {
+        val title = R.string.media_button_silence
+        val result = checkNotNull(resolve(shown = true).of(title))
+        assertEquals(SettingsSearchTarget.Route("settings/alerts"), result.entry.target)
+        assertEquals(SettingsSearchAnchors.forRow(title), result.anchor)
+        assertEquals(listOf(R.string.media_button_silence_desc), result.entry.keywords)
+        assertNull(resolve(shown = false).of(title))
+    }
+
+    @Test
     fun watchAlarmsOpensWatchAlarmSettingsEvenWithoutAConnectedWatch() {
         val result = checkNotNull(resolve(shown = false).of(R.string.wear_alarms_title))
         assertEquals(SettingsSearchTarget.Route("settings/watch/wearos-alerts"), result.entry.target)

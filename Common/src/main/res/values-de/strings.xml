@@ -764,6 +764,8 @@ Durch Drücken von „OK“ wird eine Verbindung auf diesem Telefon hergestellt 
     <string name="alert_reset_defaults">Auf Standard zurücksetzen</string>
     <string name="delete_custom_alert">Benutzerdefinierten Alarm löschen</string>
     <string name="duration_label">Dauer</string>
+    <string name="media_button_silence">Mit Wiedergabe/Pause stummschalten</string>
+    <string name="media_button_silence_desc">Die Taste am Lautsprecher oder Headset schaltet den aktuellen Warnton stumm. Der Alarm bleibt aktiv.</string>
     <string name="sound_delay_title">Alarmton verzögern</string>
     <string name="sound_delay_desc">Zuerst nur vibrieren; der Alarmton setzt erst nach einer Verzögerung ein</string>
     <string name="sound_delay_label">Ton-Verzögerung</string>

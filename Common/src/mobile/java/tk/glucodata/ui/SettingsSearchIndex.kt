@@ -138,6 +138,8 @@ internal enum class SettingsSearchCondition {
     /** Restricted mode's fingerprint unlock, on a phone that has biometrics set up. */
     RESTRICTED_BIOMETRICS,
 
+    MEDIA_BUTTON_SILENCE,
+
     /** Dose hint horizon, shown while dose hints are on. */
     DOSE_HINTS,
 
@@ -358,6 +360,9 @@ internal object SettingsSearchIndex {
             anchor = SettingsSearchAnchors.OTHER_ALERTS),
         SettingsSearchEntry(R.string.quiet_window_title, ALERTS, Symbols.DoNotDisturbOnFilled, E, route("settings/alerts"),
             anchor = SettingsSearchAnchors.QUIET_WINDOW),
+        SettingsSearchEntry(R.string.media_button_silence, ALERTS, Symbols.VolumeUpFilled, E, route("settings/alerts"),
+            keywords = listOf(R.string.media_button_silence_desc), terms = listOf("Bluetooth"),
+            condition = SettingsSearchCondition.MEDIA_BUTTON_SILENCE, anchor = row(R.string.media_button_silence)),
         SettingsSearchEntry(R.string.preemptive_snooze, ALERTS, Symbols.SnoozeFilled, E, route("settings/alerts"),
             anchor = row(R.string.preemptive_snooze)),
         SettingsSearchEntry(R.string.talker, ALERTS, Symbols.VolumeUpFilled, E, route("settings/alerts/talker"),
