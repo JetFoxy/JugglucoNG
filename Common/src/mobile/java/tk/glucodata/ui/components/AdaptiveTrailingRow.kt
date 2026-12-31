@@ -15,6 +15,9 @@ import androidx.compose.ui.unit.dp
  * below the text when the two cannot share a line comfortably: when the text would get less than a
  * reading width that grows with the font (or less than its longest word, if that is wider).
  *
+ * A text value can opt into [wrapTrailingValue] to try two lines beside the full label
+ * before moving below it. Controls keep their original, unwrapped measurement.
+ *
  * [spacing] is the gap between text and action on one line. Slots must support intrinsic
  * measurement (text, icons and ordinary controls, not lazy lists or BoxWithConstraints). Placement
  * is relative so the trailing edge follows RTL.
@@ -23,6 +26,7 @@ import androidx.compose.ui.unit.dp
 fun AdaptiveTrailingRow(
     modifier: Modifier = Modifier,
     spacing: Dp = 12.dp,
+    wrapTrailingValue: Boolean = false,
     trailingContent: @Composable () -> Unit,
     content: @Composable () -> Unit,
 ) {
@@ -45,7 +49,15 @@ fun AdaptiveTrailingRow(
                 primaryMaxIntrinsic = primary.maxIntrinsicWidth(Constraints.Infinity)
                 primaryMaxIntrinsic + gap + trailingIntrinsic
             }
-        val trailingWidth = trailingIntrinsic.coerceAtMost(width)
+        var trailingWidth = trailingIntrinsic.coerceAtMost(width)
+        if (wrapTrailingValue && trailingWidth > 0) {
+            primaryMaxIntrinsic = primary.maxIntrinsicWidth(Constraints.Infinity)
+            val room = width - gap - primaryMaxIntrinsic
+            if (room in 1 until trailingWidth && room >= trailing.minIntrinsicWidth(Constraints.Infinity) &&
+                trailing.minIntrinsicHeight(room) <= 2 * trailing.minIntrinsicHeight(trailingWidth)) {
+                trailingWidth = room
+            }
+        }
         // An empty slot (SettingsItem always passes one) has nothing to move below the text:
         // skip both intrinsic text-layout passes on plain rows.
         val stacked = if (trailingIntrinsic <= 0) {

@@ -42,7 +42,7 @@ object SettingsExporter {
      * therefore never restored by an import either.
      */
     internal val SECRET_PREFERENCE_FILES = setOf(
-        "lumiflex_cloud", "ican_cloud", "dexcom_share", tk.glucodata.RestrictedMode.PREFS_NAME,
+        "glucifer_sender", "lumiflex_cloud", "ican_cloud", "dexcom_share", tk.glucodata.RestrictedMode.PREFS_NAME,
     )
 
     internal fun isSecretPreferenceFile(name: String): Boolean =
@@ -285,7 +285,16 @@ object SettingsExporter {
             .put("locale", Locale.getDefault().toLanguageTag())
     }
 
-    private fun buildSharedPreferences(context: Context): JSONObject {
+    internal fun redactWebhookUrls(raw: String): String = JSONArray(raw).apply {
+        for (i in 0 until length()) {
+            val item = getJSONObject(i)
+            if (item.optString("preset") == tk.glucodata.OutboundApiSettings.PRESET_GLUCIFER) {
+                item.put("url", "").put("enabled", false)
+            }
+        }
+    }.toString()
+
+    internal fun buildSharedPreferences(context: Context): JSONObject {
         tk.glucodata.drivers.libre3.Libre3Persistence.migrateSettingsForExport(context)
         val result = JSONObject()
         val prefsDir = File(context.applicationInfo.dataDir, "shared_prefs")
@@ -305,7 +314,9 @@ object SettingsExporter {
                 .all
                 .toSortedMap()
                 .forEach { (key, value) ->
-                    values.put(key, preferenceEntry(value))
+                    val safe = if (name == "outbound_api" && key == "destinations_json")
+                        redactWebhookUrls(value as String) else value
+                    values.put(key, preferenceEntry(safe))
                 }
 
             result.put(
@@ -314,7 +325,9 @@ object SettingsExporter {
                     .put("byteCount", file.length())
                     .put("lastModifiedEpochMillis", file.lastModified())
                     .put("values", values)
-                    .put("rawXmlBase64", encodeFile(file))
+                    // This file's values are redacted above; its original XML still has the URL.
+                    // Imports use the typed values, so omit the redundant sensitive raw copy.
+                    .apply { if (name != "outbound_api") put("rawXmlBase64", encodeFile(file)) }
             )
         }
         return result
@@ -366,6 +379,7 @@ object SettingsExporter {
             require(editor.commit()) { "Could not import preferences: $name" }
         }
 
+        tk.glucodata.OutboundApiSettings.onSettingsImported(context)
         return importedNames.size to importedValueCount
     }
 

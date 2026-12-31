@@ -2009,6 +2009,26 @@ Pressing OK will generate a connection on this phone and display a QR code that 
     <string name="haptic_profile_steady">Régulière</string>
     <string name="haptic_profile_strong">Forte</string>
     <string name="haptic_profile_escalating">Progressive</string>
+    <string name="glucifer_delivery_failed">Échec de transmission à Glucifer HA ; nouvelle tentative en attente</string>
+    <string name="glucifer_not_acknowledged">Glucifer HA n’a pas confirmé les données ; nouvelle tentative en attente</string>
+    <string name="glucifer_qr_confirm">Utiliser le récepteur à %1$s ?</string>
+    <string name="glucifer_journal_help">Envoie les entrées d’insuline et de glucides lors de leur création, modification ou suppression. Désactiver efface le journal dans Home Assistant après la prochaine connexion réussie.</string>
+    <string name="glucifer_journal_notes">Inclure les notes et les entrées de notes</string>
+    <string name="glucifer_journal_failed">Réception du journal non confirmée</string>
+    <string name="glucifer_description">Envoyer les données sélectionnées à Home Assistant</string>
+    <string name="glucifer_glucose_required">Le glucose et son heure de mesure sont toujours envoyés. Choisissez chaque champ et alerte supplémentaire ci-dessous.</string>
+    <string name="glucifer_delta">Variation du glucose (5 min)</string>
+    <string name="glucifer_rate">Vitesse de variation</string>
+    <string name="glucifer_raw">Glucose brut</string>
+    <string name="glucifer_auto">Glucose calibré automatiquement</string>
+    <string name="glucifer_fallback_help">Après ce délai sans envoi en direct réussi, rechercher des changements. Les données inchangées ne sont pas envoyées.</string>
+    <string name="glucifer_background_spacing_help">Limite la vitesse d’envoi des données en attente en arrière-plan. Ne déclenche pas de mises à jour périodiques. Les événements en temps réel sont prioritaires.</string>
+    <string name="glucifer_all_spacing_help">Espace les mises à jour en direct et les requêtes en arrière-plan. Les mises à jour attendent la fin de cette pause.</string>
+    <string name="glucifer_all_spacing_title">Pause entre toutes les requêtes</string>
+    <string name="glucifer_live_bypass_help">Activé : les nouvelles mesures, modifications du journal et alertes sont envoyées rapidement, au maximum une fois par seconde. Désactivé : la pause ci-dessous s’applique aussi.</string>
+    <string name="glucifer_phone_battery">Niveau de batterie du téléphone</string>
+    <string name="glucifer_sensor_id">Identifiant du capteur</string>
+    <string name="glucifer_sensor_generation">Génération du capteur</string>
     <string name="outbound_api_title">Destinations API</string>
     <string name="outbound_api_desc">Envoi chatbot, webhook et SMS d\'urgence basé sur des préréglages</string>
     <string name="outbound_api_settings_title">Destinations API</string>
@@ -2016,11 +2036,12 @@ Pressing OK will generate a connection on this phone and display a QR code that 
     <string name="outbound_api_destinations">Destinations</string>
     <string name="outbound_api_add_destination">Ajouter une destination</string>
     <string name="outbound_api_no_destinations">Aucune destination ajoutée</string>
+    <string name="outbound_api_empty_hint">Envoyez vos mesures de glucose à un bot ou à un webhook, ou vos alertes par SMS.</string>
     <string name="outbound_api_delete_destination_message">%1$s sera supprimé.</string>
     <string name="outbound_api_destination_name">Nom de la destination</string>
     <string name="outbound_api_preset_custom_json">Webhook personnalisé</string>
     <string name="outbound_api_preset_telegram">Bot Telegram</string>
-    <string name="outbound_api_preset_gluco_watch_vk">Message direct VK</string>
+    <string name="outbound_api_preset_gluco_watch_vk">VK · GV compact</string>
     <string name="outbound_api_preset_vk">Message texte VK</string>
     <string name="outbound_api_provider">Type de destination</string>
     <string name="outbound_api_provider_webhook">Webhook JSON</string>
@@ -2086,17 +2107,11 @@ Pressing OK will generate a connection on this phone and display a QR code that 
     <string name="api_source_status_config_needed">Entrez l’URL source</string>
     <string name="api_source_status_no_readings">Aucune valeur API pour le moment</string>
     <string name="api_source_status_sync_failed">Échec de synchronisation de la source API</string>
-    <string name="outbound_api_preset_sheet_title">Choisir un préréglage de destination</string>
-    <string name="outbound_api_preset_custom_json_desc">Envoie le JSON glucose normalisé par POST vers n’importe quel endpoint</string>
-    <string name="outbound_api_preset_telegram_desc">Envoie du texte via Telegram Bot API. L’URL peut pointer vers un relais</string>
-    <string name="outbound_api_preset_gluco_watch_vk_desc">Envoie le texte compact GV via les messages de communauté VK</string>
-    <string name="outbound_api_preset_vk_desc">Envoie un texte glucose lisible via les messages de communauté VK</string>
     <string name="outbound_api_telegram_recipient_help">Utilisez un chat ID numérique ou @nom_de_canal. La personne doit d’abord démarrer le bot</string>
     <string name="outbound_api_vk_recipient_help">Utilisez des ID utilisateur ou peer VK numériques. Chaque destinataire doit d’abord écrire à la communauté</string>
     <string name="outbound_api_url_template_help">Prend en charge {token}; utilisez une URL relais si api.telegram.org est inaccessible</string>
     <string name="api_source_import_readings">Importer les mesures</string>
     <string name="api_source_preset">Préréglage</string>
-    <string name="api_source_preset_sheet_title">Choisir un préréglage source</string>
     <string name="api_source_preset_custom_json">Endpoint JSON personnalisé</string>
     <string name="api_source_preset_custom_json_desc">Interroge une URL qui renvoie le schéma JSON glucose normalisé</string>
     <string name="api_source_preset_telegram">Mises à jour du bot Telegram</string>
@@ -2551,7 +2566,6 @@ Pressing OK will generate a connection on this phone and display a QR code that 
     </plurals>
     <!-- Emergency SMS destination -->
     <string name="outbound_api_preset_sms">SMS d\'urgence</string>
-    <string name="outbound_api_preset_sms_desc">Envoyer un SMS quand une alarme reste sans réponse, qu\'une valeur devient critique ou que la connexion de données tombe</string>
     <string name="sms_section_who">De qui il s\'agit</string>
     <string name="sms_subject_name">Nom</string>
     <string name="sms_subject_name_help">Placé au début de chaque message, par exemple « Mia : alarme BAS sans réponse ».</string>
@@ -3282,6 +3296,17 @@ Pressing OK will generate a connection on this phone and display a QR code that 
     </plurals>
     <string name="nightscout_upload_sensor_start">Envoyer le démarrage du capteur</string>
     <string name="nightscout_upload_sensor_start_desc">Envoyer un événement Sensor Start par capteur (âge, type et numéro de série)</string>
+
+    <!-- Glucifer setup and compact destination controls. -->
+    <string name="glucifer_data_title">Données supplémentaires</string>
+    <string name="glucifer_live_short">Envoyer les changements immédiatement</string>
+    <string name="glucifer_spacing_summary">Au moins %1$s entre les requêtes</string>
+    <string name="glucifer_fallback_short">Vérification après inactivité</string>
+    <string name="glucifer_spacing_short">Intervalle des requêtes en arrière-plan</string>
+    <string name="glucifer_help_install">1. Dans Home Assistant, ajoutez pannal/glucifer-ha à HACS comme intégration personnalisée. Installez-la, redémarrez, puis ajoutez Glucifer HA dans Appareils et services.</string>
+    <string name="glucifer_help_pair">2. Ouvrez la configuration de l’intégration. Scannez son QR code ici ou collez l’URL de connexion complète. Gardez cette URL privée.</string>
+    <string name="glucifer_help_test">3. Activez cette destination et envoyez un message de test. Vérifiez la valeur dans Home Assistant. Les modifications sont enregistrées automatiquement.</string>
+    <string name="glucifer_setup_guide">Ouvrir le guide de configuration</string>
     <string name="ican_calibration_marker">Étalonnage (F6)</string>
     <string name="ican_calibration_status">Étalonnage</string>
     <string name="ican_calibration_installed">Installée</string>
@@ -3833,4 +3858,7 @@ Pressing OK will generate a connection on this phone and display a QR code that 
     <string name="wear_alarms_all_enabled">Activé pour toutes les alarmes</string>
     <string name="wear_alarms_some_enabled">%1$d sur %2$d alarmes</string>
     <string name="wear_alarms_phone_settings_desc">Seuils, horaires et alertes activées</string>
+    <string name="glucifer_journal_clear_title">Effacer le journal Home Assistant ?</string>
+    <string name="glucifer_journal_clear_body">Arrête la synchronisation du journal et efface les entrées dans Home Assistant après la prochaine connexion réussie. Les entrées dans Glucy sont conservées.</string>
+    <string name="glucifer_journal_clear_action">Effacer et arrêter la synchronisation</string>
 </resources>

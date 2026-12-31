@@ -5,8 +5,6 @@ package tk.glucodata.ui
 import tk.glucodata.ui.components.ExpressiveTextField
 import tk.glucodata.ui.components.PasswordVisibilityButton
 import android.widget.Toast
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -30,7 +28,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -38,8 +35,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
@@ -54,9 +49,7 @@ import tk.glucodata.ui.components.AppScaffold
 import tk.glucodata.ui.components.AppTopBar
 import tk.glucodata.ui.components.scrollsUnderTopBar
 import tk.glucodata.ui.components.CardPosition
-import tk.glucodata.ui.components.CompactSheetDragHandle
 import tk.glucodata.ui.components.StyledSwitch
-import tk.glucodata.ui.components.StableModalBottomSheet
 import tk.glucodata.ui.components.cardShape
 import tk.glucodata.ui.symbols.Symbols
 
@@ -162,9 +155,10 @@ fun ApiSourceSettingsScreen(navController: NavController) {
     }
 
     if (showPresetSheet) {
-        SourcePresetPickerSheet(
-            title = stringResource(R.string.api_source_preset_sheet_title),
+        PresetPickerSheet(
+            title = stringResource(R.string.api_source_settings_title),
             presets = sourcePresetSpecs(),
+            selectedPreset = ApiGlucoseSourceRegistry.normalizePreset(preset),
             onDismiss = { showPresetSheet = false },
             onPreset = ::applyPreset
         )
@@ -236,6 +230,7 @@ fun ApiSourceSettingsScreen(navController: NavController) {
                             ApiChoiceRow(
                                 label = stringResource(R.string.api_source_preset),
                                 value = stringResource(apiSourcePresetTitle(preset)),
+                                containerColor = MaterialTheme.colorScheme.surfaceContainer,
                                 onClick = { showPresetSheet = true }
                             )
 
@@ -409,102 +404,22 @@ private fun SourceIcon(enabled: Boolean) {
     }
 }
 
-@Composable
-private fun SourcePresetPickerSheet(
-    title: String,
-    presets: List<SourcePresetSpec>,
-    onDismiss: () -> Unit,
-    onPreset: (String) -> Unit
-) {
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-    StableModalBottomSheet(
-        onDismissRequest = onDismiss,
-        sheetState = sheetState,
-        dragHandle = { CompactSheetDragHandle() }
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .verticalScroll(rememberScrollState())
-                .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 24.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.titleLarge,
-                modifier = Modifier.padding(bottom = 4.dp)
-            )
-            presets.forEach { preset ->
-                Surface(
-                    onClick = { onPreset(preset.id) },
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = cardShape(CardPosition.SINGLE, radius = 12.dp),
-                    color = MaterialTheme.colorScheme.surfaceContainerHigh
-                ) {
-                    Row(
-                        modifier = Modifier.padding(16.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(12.dp)
-                    ) {
-                        Surface(
-                            modifier = Modifier.size(42.dp),
-                            shape = cardShape(CardPosition.SINGLE, radius = 12.dp),
-                            color = MaterialTheme.colorScheme.tertiary.copy(alpha = 0.12f)
-                        ) {
-                            Box(contentAlignment = Alignment.Center) {
-                                Icon(
-                                    imageVector = preset.icon,
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.tertiary,
-                                    modifier = Modifier.size(24.dp)
-                                )
-                            }
-                        }
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                text = stringResource(preset.titleRes),
-                                style = MaterialTheme.typography.titleMedium
-                            )
-                            Text(
-                                text = stringResource(preset.descriptionRes),
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        }
-                        Icon(Symbols.AddFilled, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
-                }
-            }
-        }
-    }
-}
-
-private data class SourcePresetSpec(
-    val id: String,
-    val titleRes: Int,
-    val descriptionRes: Int,
-    val icon: ImageVector
-)
-
-private fun sourcePresetSpecs(): List<SourcePresetSpec> =
+private fun sourcePresetSpecs(): List<ApiPresetSpec> =
     listOf(
-        SourcePresetSpec(
+        ApiPresetSpec(
             id = ApiGlucoseSourceRegistry.PRESET_CUSTOM_JSON,
             titleRes = R.string.api_source_preset_custom_json,
-            descriptionRes = R.string.api_source_preset_custom_json_desc,
             icon = Symbols.CloudDownloadFilled
         ),
-        SourcePresetSpec(
+        ApiPresetSpec(
             id = ApiGlucoseSourceRegistry.PRESET_TELEGRAM_BOT,
             titleRes = R.string.api_source_preset_telegram,
-            descriptionRes = R.string.api_source_preset_telegram_desc,
             icon = Symbols.SendFilled
         ),
-        SourcePresetSpec(
+        ApiPresetSpec(
             id = ApiGlucoseSourceRegistry.PRESET_VK_DIRECT,
             titleRes = R.string.api_source_preset_vk_direct,
-            descriptionRes = R.string.api_source_preset_vk_direct_desc,
-            icon = Symbols.CloudDownloadFilled
+            icon = Symbols.MessageFilled
         )
     )
 

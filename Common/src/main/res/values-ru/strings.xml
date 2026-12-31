@@ -2049,6 +2049,26 @@ Pressing OK will generate a connection on this phone and display a QR code that 
     <string name="haptic_profile_steady">Ровная</string>
     <string name="haptic_profile_strong">Сильная</string>
     <string name="haptic_profile_escalating">Нарастающая</string>
+    <string name="glucifer_delivery_failed">Ошибка отправки в Glucifer HA; ожидается повторная попытка</string>
+    <string name="glucifer_not_acknowledged">Glucifer HA не подтвердил данные; ожидается повторная попытка</string>
+    <string name="glucifer_qr_confirm">Использовать приёмник по адресу %1$s?</string>
+    <string name="glucifer_journal_help">Отправляет записи инсулина и углеводов при создании, изменении или удалении. Выключение очищает дневник в Home Assistant после следующего успешного подключения.</string>
+    <string name="glucifer_journal_notes">Включать заметки и записи заметок</string>
+    <string name="glucifer_journal_failed">Получение дневника не подтверждено</string>
+    <string name="glucifer_description">Отправлять выбранные данные в Home Assistant</string>
+    <string name="glucifer_glucose_required">Глюкоза и время измерения отправляются всегда. Ниже выберите каждое дополнительное поле и оповещение.</string>
+    <string name="glucifer_delta">Изменение глюкозы (5 мин)</string>
+    <string name="glucifer_rate">Скорость изменения</string>
+    <string name="glucifer_raw">Исходная глюкоза</string>
+    <string name="glucifer_auto">Автоматически откалиброванная глюкоза</string>
+    <string name="glucifer_fallback_help">После этого времени без успешной отправки текущих данных проверять изменения. Неизменённые данные не отправляются.</string>
+    <string name="glucifer_background_spacing_help">Ограничивает скорость отправки фоновых данных в очереди. Не запускает периодические обновления. События в реальном времени имеют приоритет.</string>
+    <string name="glucifer_all_spacing_help">Задаёт паузу между текущими обновлениями и фоновыми запросами. Ожидающие обновления отправляются после паузы.</string>
+    <string name="glucifer_all_spacing_title">Пауза между всеми запросами</string>
+    <string name="glucifer_live_bypass_help">Вкл.: новые показания, изменения дневника и тревоги отправляются быстро, не чаще раза в секунду. Выкл.: к ним также применяется пауза ниже.</string>
+    <string name="glucifer_phone_battery">Уровень заряда телефона</string>
+    <string name="glucifer_sensor_id">Идентификатор сенсора</string>
+    <string name="glucifer_sensor_generation">Поколение сенсора</string>
     <string name="outbound_api_title">Назначения API</string>
     <string name="outbound_api_desc">Доставка в чат-боты, webhooks и экстренные SMS на основе пресетов</string>
     <string name="outbound_api_settings_title">Назначения API</string>
@@ -2056,11 +2076,12 @@ Pressing OK will generate a connection on this phone and display a QR code that 
     <string name="outbound_api_destinations">Назначения</string>
     <string name="outbound_api_add_destination">Добавить назначение</string>
     <string name="outbound_api_no_destinations">Назначения не добавлены</string>
+    <string name="outbound_api_empty_hint">Отправляйте показания глюкозы боту или на вебхук, а оповещения — по SMS.</string>
     <string name="outbound_api_delete_destination_message">%1$s будет удалено.</string>
     <string name="outbound_api_destination_name">Название назначения</string>
     <string name="outbound_api_preset_custom_json">Свой webhook</string>
     <string name="outbound_api_preset_telegram">Бот Telegram</string>
-    <string name="outbound_api_preset_gluco_watch_vk">Личное сообщение VK</string>
+    <string name="outbound_api_preset_gluco_watch_vk">VK · Компактный GV</string>
     <string name="outbound_api_preset_vk">Текстовое сообщение VK</string>
     <string name="outbound_api_provider">Тип назначения</string>
     <string name="outbound_api_provider_webhook">Webhook JSON</string>
@@ -2149,17 +2170,11 @@ Pressing OK will generate a connection on this phone and display a QR code that 
     <string name="api_source_status_config_needed">Введите URL источника</string>
     <string name="api_source_status_no_readings">Показаний API пока нет</string>
     <string name="api_source_status_sync_failed">Сбой синхронизации источника API</string>
-    <string name="outbound_api_preset_sheet_title">Выберите пресет назначения</string>
-    <string name="outbound_api_preset_custom_json_desc">POST нормализованного JSON глюкозы на любой endpoint</string>
-    <string name="outbound_api_preset_telegram_desc">Отправка текста через Telegram Bot API. URL можно заменить на relay</string>
-    <string name="outbound_api_preset_gluco_watch_vk_desc">Отправка компактного текста GV через сообщения сообщества VK</string>
-    <string name="outbound_api_preset_vk_desc">Отправка читаемого текста глюкозы через сообщения сообщества VK</string>
     <string name="outbound_api_telegram_recipient_help">Используйте числовой chat ID или @имя_канала. Пользователь должен сначала написать боту</string>
     <string name="outbound_api_vk_recipient_help">Используйте числовые ID пользователей или peer ID VK. Каждый получатель должен сначала написать сообществу</string>
     <string name="outbound_api_url_template_help">Поддерживает {token}; используйте relay URL, если api.telegram.org недоступен</string>
     <string name="api_source_import_readings">Импорт показаний</string>
     <string name="api_source_preset">Пресет</string>
-    <string name="api_source_preset_sheet_title">Выберите пресет источника</string>
     <string name="api_source_preset_custom_json">Свой JSON endpoint</string>
     <string name="api_source_preset_custom_json_desc">Опрос URL, который возвращает нормализованную JSON-схему глюкозы</string>
     <string name="api_source_preset_telegram">Обновления Telegram-бота</string>
@@ -2617,7 +2632,6 @@ Pressing OK will generate a connection on this phone and display a QR code that 
     <string name="journal_iob_source_remote">Значения с передающего устройства (Nightscout)</string>
     <!-- Emergency SMS destination -->
     <string name="outbound_api_preset_sms">Экстренные SMS</string>
-    <string name="outbound_api_preset_sms_desc">Отправлять сообщения людям, когда тревога осталась без ответа, значение стало критическим или пропала передача данных</string>
     <string name="sms_section_who">О ком речь</string>
     <string name="sms_subject_name">Имя</string>
     <string name="sms_subject_name_help">Добавляется в начало каждого сообщения, например «Мия: тревога НИЗКИЙ без ответа».</string>
@@ -3342,6 +3356,17 @@ Pressing OK will generate a connection on this phone and display a QR code that 
     </plurals>
     <string name="nightscout_upload_sensor_start">Отправлять запуск сенсора</string>
     <string name="nightscout_upload_sensor_start_desc">Отправлять событие Sensor Start для каждого сенсора (возраст, тип и серийный номер)</string>
+
+    <!-- Glucifer setup and compact destination controls. -->
+    <string name="glucifer_data_title">Дополнительные данные</string>
+    <string name="glucifer_live_short">Отправлять изменения сразу</string>
+    <string name="glucifer_spacing_summary">Не менее %1$s между запросами</string>
+    <string name="glucifer_fallback_short">Проверка при отсутствии обновлений</string>
+    <string name="glucifer_spacing_short">Интервал фоновых запросов</string>
+    <string name="glucifer_help_install">1. В Home Assistant добавьте pannal/glucifer-ha в HACS как пользовательскую интеграцию. Установите её, перезапустите Home Assistant и добавьте Glucifer HA в разделе «Устройства и службы».</string>
+    <string name="glucifer_help_pair">2. Откройте настройки интеграции. Отсканируйте её QR-код здесь или вставьте полный URL подключения. Не передавайте этот URL другим.</string>
+    <string name="glucifer_help_test">3. Включите это назначение и отправьте тестовое сообщение. Проверьте значение в Home Assistant. Изменения сохраняются автоматически.</string>
+    <string name="glucifer_setup_guide">Открыть руководство</string>
     <string name="ican_calibration_marker">Калибровка (F6)</string>
     <string name="ican_calibration_status">Калибровка</string>
     <string name="ican_calibration_installed">Установлена</string>
@@ -3957,4 +3982,7 @@ Pressing OK will generate a connection on this phone and display a QR code that 
     <string name="wear_alarms_all_enabled">Включено для всех тревог</string>
     <string name="wear_alarms_some_enabled">%1$d из %2$d тревог</string>
     <string name="wear_alarms_phone_settings_desc">Пороги, расписание и включённые тревоги</string>
+    <string name="glucifer_journal_clear_title">Очистить дневник Home Assistant?</string>
+    <string name="glucifer_journal_clear_body">Синхронизация дневника остановится, а записи в Home Assistant будут удалены после следующего успешного подключения. Записи в Glucy сохранятся.</string>
+    <string name="glucifer_journal_clear_action">Очистить и остановить синхронизацию</string>
 </resources>

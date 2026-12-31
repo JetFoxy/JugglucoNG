@@ -2313,6 +2313,26 @@ Marka la cadaadiyo OK waxay dhalin doontaa xidhiidh teleefankan oo waxa ay soo b
     <string name="haptic_profile_steady">Deggan</string>
     <string name="haptic_profile_strong">Xoog badan</string>
     <string name="haptic_profile_escalating">Sii kordhaya</string>
+    <string name="glucifer_delivery_failed">Dirista Glucifer HA way fashilantay; isku day kale ayaa sugaya</string>
+    <string name="glucifer_not_acknowledged">Glucifer HA ma xaqiijin xogta; isku day kale ayaa sugaya</string>
+    <string name="glucifer_qr_confirm">Ma la isticmaalaa qaataha %1$s?</string>
+    <string name="glucifer_journal_help">Waxay dirtaa diiwaannada insuliinta iyo karbohaydraytka marka la abuuro, la beddelo ama la tirtiro. Damintu waxay tirtirtaa diiwaanka Home Assistant marka xiriirka xiga guulaysto.</string>
+    <string name="glucifer_journal_notes">Ku dar qoraallada iyo diiwaannada qoraalka</string>
+    <string name="glucifer_journal_failed">Helitaanka diiwaanka lama xaqiijin</string>
+    <string name="glucifer_description">U dir xogta la doortay Home Assistant</string>
+    <string name="glucifer_glucose_required">Gulukoosta iyo waqtiga cabbirka mar walba waa la diraa. Hoos ka dooro xog kasta iyo digniin kasta oo dheeraad ah.</string>
+    <string name="glucifer_delta">Isbeddelka gulukoosta (5 daqiiqo)</string>
+    <string name="glucifer_rate">Xawaaraha isbeddelka</string>
+    <string name="glucifer_raw">Gulukoosta ceeriin</string>
+    <string name="glucifer_auto">Gulukoosta si toos ah loo saxay</string>
+    <string name="glucifer_fallback_help">Marka muddadan ay dhaafto iyada oo aan diris toos ahi guulaysan, hubi xogta is beddeshay. Xog aan is beddelin lama diro.</string>
+    <string name="glucifer_background_spacing_help">Waxay xaddidaysaa xawaaraha dirista xogta gadaasha ee sugaysa. Ma bilowdo cusboonaysiin xilliyo go’an. Dhacdooyinka tooska ah ayaa mudnaan leh.</string>
+    <string name="glucifer_all_spacing_help">Waxay kala fogaysaa cusboonaysiinta tooska ah iyo codsiyada gadaasha. Xogta sugaysa waxay sugtaa dhammaadka nasashada.</string>
+    <string name="glucifer_all_spacing_title">Nasashada u dhexaysa dhammaan codsiyada</string>
+    <string name="glucifer_live_bypass_help">Shidan: akhrisyada cusub, isbeddellada diiwaanka iyo digniinaha dhaqso ayaa loo diraa, ugu badnaan hal mar ilbiriqsikii. Demman: nasashada hoose iyagana way khusaysaa.</string>
+    <string name="glucifer_phone_battery">Heerka batteriga taleefanka</string>
+    <string name="glucifer_sensor_id">Aqoonsiga dareemaha</string>
+    <string name="glucifer_sensor_generation">Jiilka dareemaha</string>
     <string name="outbound_api_title">Goobaha API</string>
     <string name="outbound_api_desc">Gaarsiinta chatbot, webhook iyo SMS degdeg ah oo ku salaysan hordhac</string>
     <string name="outbound_api_settings_title">Goobaha API</string>
@@ -2320,11 +2340,12 @@ Marka la cadaadiyo OK waxay dhalin doontaa xidhiidh teleefankan oo waxa ay soo b
     <string name="outbound_api_destinations">Goobaha loo aado</string>
     <string name="outbound_api_add_destination">Ku dar meesha loo socdo</string>
     <string name="outbound_api_no_destinations">Meelo laguma darin</string>
+    <string name="outbound_api_empty_hint">Akhriska gulukoosta u dir bot ama webhook, ama digniinaha ku dir SMS.</string>
     <string name="outbound_api_delete_destination_message">%1$s waa laga saari doonaa</string>
     <string name="outbound_api_destination_name">Magaca meesha</string>
     <string name="outbound_api_preset_custom_json">Qaboojiyaha gaarka ah</string>
     <string name="outbound_api_preset_telegram">Telegram bot</string>
-    <string name="outbound_api_preset_gluco_watch_vk">Fariinta tooska ah ee VK</string>
+    <string name="outbound_api_preset_gluco_watch_vk">VK · GV kooban</string>
     <string name="outbound_api_preset_vk">Farriinta qoraalka VK</string>
     <string name="outbound_api_provider">Nooca loo socdo</string>
     <string name="outbound_api_provider_webhook">Webhook JSON</string>
@@ -2390,17 +2411,11 @@ Marka la cadaadiyo OK waxay dhalin doontaa xidhiidh teleefankan oo waxa ay soo b
     <string name="api_source_status_config_needed">Geli isha URL</string>
     <string name="api_source_status_no_readings">Wax akhrinta API wali ma jiro</string>
     <string name="api_source_status_sync_failed">Isku xidhka isha API wuu fashilmay</string>
-    <string name="outbound_api_preset_sheet_title">Dooro meel u dejisan</string>
-    <string name="outbound_api_preset_custom_json_desc">Ku dhaji gulukoosta caadiga ah ee JSON meel kasta oo dhamaadka ah</string>
-    <string name="outbound_api_preset_telegram_desc">Ku dir qoraalka Telegram Bot API. URL wuxuu tilmaami karaa gudbinta</string>
-    <string name="outbound_api_preset_gluco_watch_vk_desc">U dir qoraal GV kooban fariimaha bulshada VK</string>
-    <string name="outbound_api_preset_vk_desc">U dir qoraal gulukoos la akhriyi karo fariimaha bulshada VK</string>
     <string name="outbound_api_telegram_recipient_help">Isticmaal aqoonsiga wada sheekaysiga nambarka ah ama @channel name user. Qofku waa inuu marka hore bilaabo bot-ka</string>
     <string name="outbound_api_vk_recipient_help">Isticmaal isticmaale VK-ga ama aqoonsiga asaaga ah. Qof kastaa waa inuu marka hore fariin u diraa bulshada</string>
     <string name="outbound_api_url_template_help">Waxay taageertaa {calaamad}; Isticmaal URL gudbinta haddii api.telegram.org aan la heli karin</string>
     <string name="api_source_import_readings">Soo geli akhrisyada</string>
     <string name="api_source_preset">Dejin hore</string>
-    <string name="api_source_preset_sheet_title">Dooro horudhaca isha</string>
     <string name="api_source_preset_custom_json">Meesha ugu dambeysa ee JSON</string>
     <string name="api_source_preset_custom_json_desc">Ra\'yi ururin URL soo celiya qorshaha gulukoosta JSON ee caadiga ah</string>
     <string name="api_source_preset_telegram">Wixii ku soo kordha Telegram bot</string>
@@ -2735,7 +2750,6 @@ Marka la cadaadiyo OK waxay dhalin doontaa xidhiidh teleefankan oo waxa ay soo b
     </plurals>
     <!-- Emergency SMS destination -->
     <string name="outbound_api_preset_sms">SMS degdeg ah</string>
-    <string name="outbound_api_preset_sms_desc">U dir dad markii digniin aan laga jawaabin, qiimuhu halis noqdo, ama xiriirka xogtu go\'o</string>
     <string name="sms_section_who">Cidda ay khusayso</string>
     <string name="sms_subject_name">Magaca</string>
     <string name="sms_subject_name_help">Waxaa la dhigayaa bilowga fariin kasta, tusaale “Mia: digniinta HOOSE lagama jawaabin”.</string>
@@ -3459,6 +3473,17 @@ Marka la cadaadiyo OK waxay dhalin doontaa xidhiidh teleefankan oo waxa ay soo b
     </plurals>
     <string name="nightscout_upload_sensor_start">Dir bilowga dareemaha</string>
     <string name="nightscout_upload_sensor_start_desc">Dir dhacdada Sensor Start ee dareeme kasta (daʼda, nooca iyo lambarka taxanaha)</string>
+
+    <!-- Glucifer setup and compact destination controls. -->
+    <string name="glucifer_data_title">Xog dheeraad ah</string>
+    <string name="glucifer_live_short">Isbeddellada isla markiiba dir</string>
+    <string name="glucifer_spacing_summary">Ugu yaraan %1$s u dhexeeya codsiyada</string>
+    <string name="glucifer_fallback_short">Hubin ka dib firfircooni la’aan</string>
+    <string name="glucifer_spacing_short">Kala fogaanta codsiyada gadaasha</string>
+    <string name="glucifer_help_install">1. Home Assistant gudaheeda, ku dar pannal/glucifer-ha HACS sida isdhexgal gaar ah. Ku rakib, dib u bilow, ka dibna ku dar Glucifer HA qaybta Qalabka iyo adeegyada.</string>
+    <string name="glucifer_help_pair">2. Fur dejinta isdhexgalka. Halkan ku sawir koodhka QR ama ku dheji URL-ka isku xirka oo buuxa. URL-kan sir ka dhig.</string>
+    <string name="glucifer_help_test">3. Daar bartilmaameedkan oo dir farriin tijaabo ah. Ka hubi qiimaha Home Assistant. Isbeddellada si toos ah ayaa loo kaydiyaa.</string>
+    <string name="glucifer_setup_guide">Fur hagaha dejinta</string>
     <string name="ican_calibration_marker">Qalabayn (F6)</string>
     <string name="ican_calibration_status">Qalabayn</string>
     <string name="ican_calibration_installed">Waa la rakibay</string>
@@ -4011,4 +4036,7 @@ Marka la cadaadiyo OK waxay dhalin doontaa xidhiidh teleefankan oo waxa ay soo b
     <string name="wear_alarms_all_enabled">Shidan dhammaan digniinaha</string>
     <string name="wear_alarms_some_enabled">%1$d ka mid ah %2$d digniinood</string>
     <string name="wear_alarms_phone_settings_desc">Xuduudaha, jadwallada, iyo digniinaha shidan</string>
+    <string name="glucifer_journal_clear_title">Ma tirtirtaa diiwaanka Home Assistant?</string>
+    <string name="glucifer_journal_clear_body">Waxay joojinaysaa isku-dubaridka diiwaanka, waxayna tirtiraysaa qoraallada ku jira Home Assistant ka dib isku-xirka xiga ee guulaysta. Qoraallada Glucy way sii jiraan.</string>
+    <string name="glucifer_journal_clear_action">Tirtir oo jooji isku-dubaridka</string>
 </resources>

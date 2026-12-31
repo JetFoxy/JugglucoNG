@@ -2196,6 +2196,26 @@ Durch Drücken von „OK“ wird eine Verbindung auf diesem Telefon hergestellt 
     <string name="haptic_profile_steady">Gleichmäßig</string>
     <string name="haptic_profile_strong">Stark</string>
     <string name="haptic_profile_escalating">Ansteigend</string>
+    <string name="glucifer_delivery_failed">Glucifer HA: Übertragung fehlgeschlagen; erneuter Versuch ausstehend</string>
+    <string name="glucifer_not_acknowledged">Glucifer HA hat die Daten nicht bestätigt; erneuter Versuch ausstehend</string>
+    <string name="glucifer_qr_confirm">Empfänger unter %1$s verwenden?</string>
+    <string name="glucifer_journal_help">Sendet Insulin- und Kohlenhydrateinträge beim Erstellen, Ändern oder Löschen. Ausschalten löscht das Tagebuch in Home Assistant nach der nächsten erfolgreichen Verbindung.</string>
+    <string name="glucifer_journal_notes">Notizen und Notizeinträge einschließen</string>
+    <string name="glucifer_journal_failed">Tagebuchübertragung wurde nicht bestätigt</string>
+    <string name="glucifer_description">Ausgewählte Daten an Home Assistant senden</string>
+    <string name="glucifer_glucose_required">Glukose und Messzeit werden immer gesendet. Weitere Datenfelder und Alarme einzeln auswählen.</string>
+    <string name="glucifer_delta">Glukoseänderung (5 Min.)</string>
+    <string name="glucifer_rate">Änderungsrate</string>
+    <string name="glucifer_raw">Rohe Glukosewerte</string>
+    <string name="glucifer_auto">Automatisch kalibrierte Glukose</string>
+    <string name="glucifer_fallback_help">Nach dieser Zeit ohne erfolgreiches Live-Update auf geänderte Daten prüfen. Unveränderte Daten werden nicht gesendet.</string>
+    <string name="glucifer_background_spacing_help">Begrenzt, wie schnell ausstehende Hintergrunddaten gesendet werden. Löst keine regelmäßigen Übertragungen aus. Live-Ereignisse werden bevorzugt gesendet.</string>
+    <string name="glucifer_all_spacing_help">Abstand zwischen Live-Updates und Hintergrundanfragen. Ausstehende Updates warten, bis diese Pause abgelaufen ist.</string>
+    <string name="glucifer_all_spacing_title">Pause zwischen allen Anfragen</string>
+    <string name="glucifer_live_bypass_help">Ein: Neue Glukosewerte, Tagebuchänderungen und Alarme werden zeitnah gesendet, höchstens einmal pro Sekunde. Aus: Auch dafür gilt die folgende Pause.</string>
+    <string name="glucifer_phone_battery">Akkustand des Telefons</string>
+    <string name="glucifer_sensor_id">Sensorkennung</string>
+    <string name="glucifer_sensor_generation">Sensorgeneration</string>
     <string name="outbound_api_title">API-Ziele</string>
     <string name="outbound_api_desc">Vorlagen für die Zustellung an Chatbots, Webhooks und per Notfall-SMS</string>
     <string name="outbound_api_settings_title">API-Ziele</string>
@@ -2203,11 +2223,12 @@ Durch Drücken von „OK“ wird eine Verbindung auf diesem Telefon hergestellt 
     <string name="outbound_api_destinations">Ziele</string>
     <string name="outbound_api_add_destination">Ziel hinzufügen</string>
     <string name="outbound_api_no_destinations">Keine Ziele hinzugefügt</string>
+    <string name="outbound_api_empty_hint">Sende Glukosewerte an einen Bot oder Webhook oder Warnungen per SMS.</string>
     <string name="outbound_api_delete_destination_message">%1$s wird entfernt.</string>
     <string name="outbound_api_destination_name">Zielname</string>
     <string name="outbound_api_preset_custom_json">Eigener Webhook</string>
     <string name="outbound_api_preset_telegram">Telegram-Bot</string>
-    <string name="outbound_api_preset_gluco_watch_vk">VK-Direktnachricht</string>
+    <string name="outbound_api_preset_gluco_watch_vk">VK · Kompaktes GV</string>
     <string name="outbound_api_preset_vk">VK-Textnachricht</string>
     <string name="outbound_api_provider">Zieltyp</string>
     <string name="outbound_api_provider_webhook">Webhook JSON</string>
@@ -2273,17 +2294,11 @@ Durch Drücken von „OK“ wird eine Verbindung auf diesem Telefon hergestellt 
     <string name="api_source_status_config_needed">Quell-URL eingeben</string>
     <string name="api_source_status_no_readings">Noch keine API-Werte</string>
     <string name="api_source_status_sync_failed">API-Quellensynchronisierung fehlgeschlagen</string>
-    <string name="outbound_api_preset_sheet_title">Zielvorlage wählen</string>
-    <string name="outbound_api_preset_custom_json_desc">Sendet normalisiertes Glukose-JSON per POST an einen beliebigen Endpunkt</string>
-    <string name="outbound_api_preset_telegram_desc">Sendet Text über die Telegram Bot API. Die URL kann auf ein Relais zeigen</string>
-    <string name="outbound_api_preset_gluco_watch_vk_desc">Sendet kompakten GV-Text über VK-Community-Nachrichten</string>
-    <string name="outbound_api_preset_vk_desc">Sendet lesbaren Glukosetext über VK-Community-Nachrichten</string>
     <string name="outbound_api_telegram_recipient_help">Numerische Chat-ID oder @Kanalname verwenden. Eine Person muss den Bot zuerst starten</string>
     <string name="outbound_api_vk_recipient_help">Numerische VK-Benutzer- oder Peer-IDs verwenden. Jeder Empfänger muss der Community zuerst schreiben</string>
     <string name="outbound_api_url_template_help">Unterstützt {token}; verwende eine Relais-URL, wenn api.telegram.org nicht erreichbar ist</string>
     <string name="api_source_import_readings">Messwerte importieren</string>
     <string name="api_source_preset">Voreinstellung</string>
-    <string name="api_source_preset_sheet_title">Quellvorlage wählen</string>
     <string name="api_source_preset_custom_json">Eigener JSON-Endpunkt</string>
     <string name="api_source_preset_custom_json_desc">Fragt eine URL ab, die das normalisierte Glukose-JSON-Schema zurückgibt</string>
     <string name="api_source_preset_telegram">Telegram-Bot-Updates</string>
@@ -2656,7 +2671,6 @@ Durch Drücken von „OK“ wird eine Verbindung auf diesem Telefon hergestellt 
     </plurals>
     <!-- Emergency SMS destination -->
     <string name="outbound_api_preset_sms">Notfall-SMS</string>
-    <string name="outbound_api_preset_sms_desc">Personen benachrichtigen, wenn ein Alarm unbeantwortet bleibt, ein Wert kritisch wird oder die Datenverbindung ausfällt</string>
     <string name="sms_section_who">Um wen es geht</string>
     <string name="sms_subject_name">Name</string>
     <string name="sms_subject_name_help">Steht am Anfang jeder Nachricht, zum Beispiel „Mia: Alarm TIEF unbeantwortet“.</string>
@@ -3389,6 +3403,17 @@ Durch Drücken von „OK“ wird eine Verbindung auf diesem Telefon hergestellt 
     </plurals>
     <string name="nightscout_upload_sensor_start">Sensorstart senden</string>
     <string name="nightscout_upload_sensor_start_desc">Für jeden Sensor ein Sensor-Start-Ereignis senden (Alter, Typ und Seriennummer)</string>
+
+    <!-- Glucifer setup and compact destination controls. -->
+    <string name="glucifer_data_title">Zusätzliche Daten</string>
+    <string name="glucifer_live_short">Änderungen sofort senden</string>
+    <string name="glucifer_spacing_summary">Mindestens %1$s zwischen Anfragen</string>
+    <string name="glucifer_fallback_short">Prüfung bei Inaktivität</string>
+    <string name="glucifer_spacing_short">Abstand zwischen Hintergrundanfragen</string>
+    <string name="glucifer_help_install">1. Füge pannal/glucifer-ha in Home Assistant als benutzerdefinierte Integration zu HACS hinzu. Installiere sie, starte neu und füge Glucifer HA unter Geräte &amp; Dienste hinzu.</string>
+    <string name="glucifer_help_pair">2. Öffne die Konfiguration der Integration. Scanne hier den QR-Code oder füge die vollständige Verbindungs-URL ein. Halte diese URL geheim.</string>
+    <string name="glucifer_help_test">3. Aktiviere dieses Ziel und sende eine Testnachricht. Prüfe den Wert in Home Assistant. Änderungen werden automatisch gespeichert.</string>
+    <string name="glucifer_setup_guide">Einrichtungsanleitung öffnen</string>
     <string name="ican_calibration_marker">Kalibrierung (F6)</string>
     <string name="ican_calibration_status">Kalibrierung</string>
     <string name="ican_calibration_installed">Installiert</string>
@@ -3939,4 +3964,7 @@ Durch Drücken von „OK“ wird eine Verbindung auf diesem Telefon hergestellt 
     <string name="wear_alarms_all_enabled">Für alle Alarme ein</string>
     <string name="wear_alarms_some_enabled">%1$d von %2$d Alarmen</string>
     <string name="wear_alarms_phone_settings_desc">Schwellenwerte, Zeitpläne und aktive Alarme</string>
+    <string name="glucifer_journal_clear_title">Home-Assistant-Tagebuch löschen?</string>
+    <string name="glucifer_journal_clear_body">Beendet die Tagebuchsynchronisierung und löscht die Einträge in Home Assistant nach der nächsten erfolgreichen Verbindung. Die Einträge in Glucy bleiben erhalten.</string>
+    <string name="glucifer_journal_clear_action">Löschen und Synchronisierung beenden</string>
 </resources>

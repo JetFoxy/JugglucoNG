@@ -31,7 +31,7 @@ import tk.glucodata.data.journal.JournalTreatmentTransfer
 import tk.glucodata.data.journal.isCloneJournalExportSource
 import tk.glucodata.data.prediction.PredictionModelProfileStore
 
-object OutboundApiJournalSnapshot : JournalSnapshotBridge {
+object OutboundApiJournalSnapshot : JournalSnapshotBridge, GluciferSnapshotBridge {
     private const val PREFS_NAME = "tk.glucodata_preferences"
     private const val SNAPSHOT_EVENT_WINDOW_MS = 12L * 60L * 60L * 1000L
     private const val DEFAULT_ACTIVE_WINDOW_MS = 24L * 60L * 60L * 1000L
@@ -105,6 +105,7 @@ object OutboundApiJournalSnapshot : JournalSnapshotBridge {
                     val now = System.currentTimeMillis()
                     val values = runCatching { buildBroadcastIob(now) }.getOrNull()
                     broadcastIobCache = BroadcastIobCache(now, values)
+                    GluciferSender.requestUpdate()
                     JournalIobAccess.pushWatchserver(now)
                     WearJournalSync.onJournalChanged()
                     if (values != null) JugglucoSend.rebroadcastIob()
@@ -324,6 +325,35 @@ object OutboundApiJournalSnapshot : JournalSnapshotBridge {
         withContext(Dispatchers.IO) {
             importJournal(raw, sourcePrefix.trim().ifBlank { API_SOURCE_PREFIX })
         }
+    }
+
+    /** Only explicitly selected journal content; no IOB snapshot window truncation. */
+    override fun predictionJson(context: android.content.Context, sensorId: String?, glucoseTime: Long) =
+        GluciferPredictionSnapshot.snapshotJson(context, sensorId, glucoseTime)
+
+    override fun journalJson(days: Int, includeNotes: Boolean, atMillis: Long): String = runBlocking(Dispatchers.IO) {
+        val dao = HistoryDatabase.getInstance(Applic.app).journalDao()
+        val presets = dao.getInsulinPresets().associateBy { it.id }
+        val entries = dao.getWebTreatmentsNewest(atMillis - days.coerceIn(1, 90) * 86400000L,
+            atMillis + 1, if (includeNotes) listOf("insulin", "carbs", "note") else listOf("insulin", "carbs"),
+            atMillis, Long.MAX_VALUE, GluciferJournal.MAX_ENTRIES)
+        JSONArray().apply {
+            entries.forEach { entry ->
+                val kind = entry.entryType
+                val amount = entry.amount?.takeIf { it.isFinite() && it > 0f && it <= 100000f }
+                if (kind != "note" && amount == null) return@forEach
+                val label = when (kind) {
+                    "insulin" -> presets[entry.insulinPresetId]?.displayName ?: "Insulin"
+                    "carbs" -> "Carbohydrates"
+                    else -> "Note"
+                }
+                val value = JSONObject().put("id", "j${entry.id}").put("time_ms", entry.timestamp)
+                    .put("kind", kind).put("label", label.take(128))
+                if (kind != "note") value.put("amount", amount!!.toString().toDouble())
+                if (includeNotes) value.put("note", (entry.note ?: if (kind == "note") entry.title else "").take(256))
+                put(value)
+            }
+        }.toString()
     }
 
     private suspend fun buildSnapshot(atMillis: Long): JSONObject {

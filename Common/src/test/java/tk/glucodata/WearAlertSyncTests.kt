@@ -301,6 +301,42 @@ class WearAlertSyncTests {
         assertTrue(AlarmSink.calls.contains("remote-stop:false"))
     }
 
+    @Test fun lossAcknowledgementsClearExportWithoutCreatingAnEpisodeOrCooldown() {
+        val type = AlertType.LOSS
+        AlarmSink.currentKind = type.id
+        AlertStateTracker.supersedeManualTest(type)
+        assertEquals(true, AlertStateTracker.activeEpisodeForExport(type))
+        assertFalse(AlertStateTracker.isEpisodeActive(type))
+        AlertActions.handle(type.id, null)
+        assertEquals(false, AlertStateTracker.activeEpisodeForExport(type))
+        assertEquals("acknowledged", AlertStateTracker.snapshotForExport().details.single { it.alert == "loss" }.reason)
+        assertFalse(AlertStateTracker.isDismissed(type))
+        assertFalse(AlertStateTracker.isWaitingForRearmCooldown(type))
+
+        AlertStateTracker.supersedeManualTest(type)
+        assertEquals(true, AlertStateTracker.activeEpisodeForExport(type))
+        val now = WearAlertSync.nextActionTimeMillis(type.id)
+        receive(WearAlertAcknowledgement(type.id, false, now, now + 300_000))
+        assertEquals(false, AlertStateTracker.activeEpisodeForExport(type))
+        assertFalse(AlertStateTracker.isEpisodeActive(type))
+        assertFalse(AlertStateTracker.isDismissed(type))
+        assertFalse(AlertStateTracker.isWaitingForRearmCooldown(type))
+    }
+
+    @Test fun lossManualTestActionsLeaveTheProductionExportActive() {
+        val type = AlertType.LOSS
+        AlertStateTracker.supersedeManualTest(type)
+        AlertStateTracker.allowNextTriggerForTest(type)
+        assertTrue(AlertStateTracker.shouldTrigger(type, tk.glucodata.alerts.AlertConfig(type = type)))
+        AlertActions.handle(type.id, null)
+        assertEquals(true, AlertStateTracker.activeEpisodeForExport(type))
+        AlertStateTracker.allowNextTriggerForTest(type)
+        assertTrue(AlertStateTracker.shouldTrigger(type, tk.glucodata.alerts.AlertConfig(type = type)))
+        val now = WearAlertSync.nextActionTimeMillis(type.id)
+        AlertActions.applyRemote(WearAlertAcknowledgement(type.id, false, now, now + 300_000))
+        assertEquals(true, AlertStateTracker.activeEpisodeForExport(type))
+    }
+
     @Test fun clearingASnoozeAllowsRearmingAndADuplicateCannotRestoreIt() {
         val now = System.currentTimeMillis()
         val action = WearAlertAcknowledgement(AlertType.HIGH.id, true, now, now + 300_000)

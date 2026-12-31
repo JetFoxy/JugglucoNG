@@ -2778,6 +2778,7 @@ public class Notify {
     private static int lastalarm = -1;
 
     static void stoplossalarm() {
+        AlertStateTracker.INSTANCE.onLossEndedForExport();
         if (lastalarm == 4) {
             lastalarm = -1;
             stopalarm();

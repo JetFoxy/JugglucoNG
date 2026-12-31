@@ -1983,11 +1983,12 @@
     <string name="outbound_api_destinations">Destinos</string>
     <string name="outbound_api_add_destination">Adicionar destino</string>
     <string name="outbound_api_no_destinations">Nenhum destino adicionado</string>
+    <string name="outbound_api_empty_hint">Envie leituras de glicose para um bot ou webhook, ou alertas por SMS.</string>
     <string name="outbound_api_delete_destination_message">%1$s será removido.</string>
     <string name="outbound_api_destination_name">Nome do destino</string>
     <string name="outbound_api_preset_custom_json">Webhook personalizado</string>
     <string name="outbound_api_preset_telegram">Bot Telegram</string>
-    <string name="outbound_api_preset_gluco_watch_vk">Mensagem direta VK</string>
+    <string name="outbound_api_preset_gluco_watch_vk">VK · GV compacto</string>
     <string name="outbound_api_preset_vk">Mensagem de texto VK</string>
     <string name="outbound_api_provider">Tipo de destino</string>
     <string name="outbound_api_provider_webhook">Webhook JSON</string>
@@ -2053,17 +2054,11 @@
     <string name="api_source_status_config_needed">Insira o URL da fonte</string>
     <string name="api_source_status_no_readings">Ainda sem leituras API</string>
     <string name="api_source_status_sync_failed">Falha ao sincronizar fonte API</string>
-    <string name="outbound_api_preset_sheet_title">Escolher predefinição de destino</string>
-    <string name="outbound_api_preset_custom_json_desc">Envia JSON de glicose normalizado por POST para qualquer endpoint</string>
-    <string name="outbound_api_preset_telegram_desc">Envia texto pela Telegram Bot API. O URL pode apontar para um relay</string>
-    <string name="outbound_api_preset_gluco_watch_vk_desc">Envia texto GV compacto por mensagens de comunidade VK</string>
-    <string name="outbound_api_preset_vk_desc">Envia texto legível de glicose por mensagens de comunidade VK</string>
     <string name="outbound_api_telegram_recipient_help">Use um ID de chat numérico ou o @nome do canal. A pessoa precisa iniciar o bot primeiro</string>
     <string name="outbound_api_vk_recipient_help">Use IDs numéricos de usuário ou peer do VK. Cada destinatário precisa enviar uma mensagem à comunidade primeiro</string>
     <string name="outbound_api_url_template_help">Suporta {token}; use um URL de relay se api.telegram.org estiver inacessível</string>
     <string name="api_source_import_readings">Importar leituras</string>
     <string name="api_source_preset">Predefinição</string>
-    <string name="api_source_preset_sheet_title">Escolher predefinição da fonte</string>
     <string name="api_source_preset_custom_json">Endpoint JSON personalizado</string>
     <string name="api_source_preset_custom_json_desc">Consulta um URL que retorna o esquema JSON de glicose normalizado</string>
     <string name="api_source_preset_telegram">Atualizações do bot Telegram</string>
@@ -2503,7 +2498,6 @@
     </plurals>
     <!-- Emergency SMS destination -->
     <string name="outbound_api_preset_sms">SMS de emergência</string>
-    <string name="outbound_api_preset_sms_desc">Enviar mensagem a pessoas quando um alarme fica sem resposta, um valor fica crítico ou a conexão de dados cai</string>
     <string name="sms_section_who">De quem se trata</string>
     <string name="sms_subject_name">Nome</string>
     <string name="sms_subject_name_help">Vai no início de cada mensagem, por exemplo “Mia: alarme de BAIXA sem resposta”.</string>
@@ -3881,4 +3875,36 @@
     <string name="wear_alarms_all_enabled">Ativado para todos os alarmes</string>
     <string name="wear_alarms_some_enabled">%1$d de %2$d alarmes</string>
     <string name="wear_alarms_phone_settings_desc">Limites, horários e alertas ativados</string>
+    <string name="glucifer_delivery_failed">Falha no envio para o Glucifer HA; nova tentativa pendente</string>
+    <string name="glucifer_not_acknowledged">O Glucifer HA não confirmou os dados; nova tentativa pendente</string>
+    <string name="glucifer_qr_confirm">Usar o receptor em %1$s?</string>
+    <string name="glucifer_journal_help">Envia entradas de insulina e carboidratos ao criar, editar ou eliminar. Desativar apaga o diário no Home Assistant após a próxima conexão bem-sucedida.</string>
+    <string name="glucifer_journal_notes">Incluir notas e entradas de notas</string>
+    <string name="glucifer_journal_failed">Receção do diário não confirmada</string>
+    <string name="glucifer_description">Enviar dados selecionados para o Home Assistant</string>
+    <string name="glucifer_glucose_required">A glicose e a hora da medição são sempre enviadas. Escolha abaixo cada campo e alerta adicional.</string>
+    <string name="glucifer_delta">Variação da glicose (5 min)</string>
+    <string name="glucifer_rate">Taxa de variação</string>
+    <string name="glucifer_raw">Glicose bruta</string>
+    <string name="glucifer_auto">Glicose calibrada automaticamente</string>
+    <string name="glucifer_fallback_help">Após este tempo sem um envio em direto bem-sucedido, procurar alterações. Os dados inalterados não são enviados.</string>
+    <string name="glucifer_background_spacing_help">Limita a rapidez de envio dos dados pendentes em segundo plano. Não inicia atualizações periódicas. Os eventos em tempo real têm prioridade.</string>
+    <string name="glucifer_all_spacing_help">Espaça as atualizações em direto e os pedidos em segundo plano. As atualizações aguardam o fim desta pausa.</string>
+    <string name="glucifer_all_spacing_title">Pausa entre todos os pedidos</string>
+    <string name="glucifer_live_bypass_help">Ativado: novas leituras, alterações do diário e alertas são enviados prontamente, no máximo uma vez por segundo. Desativado: a pausa abaixo também se aplica.</string>
+    <string name="glucifer_phone_battery">Nível de bateria do telefone</string>
+    <string name="glucifer_sensor_id">Identificador do sensor</string>
+    <string name="glucifer_sensor_generation">Geração do sensor</string>
+    <string name="glucifer_data_title">Dados adicionais</string>
+    <string name="glucifer_live_short">Enviar alterações imediatamente</string>
+    <string name="glucifer_spacing_summary">Pelo menos %1$s entre pedidos</string>
+    <string name="glucifer_fallback_short">Verificação após inatividade</string>
+    <string name="glucifer_spacing_short">Intervalo dos pedidos em segundo plano</string>
+    <string name="glucifer_help_install">1. No Home Assistant, adicione pannal/glucifer-ha ao HACS como integração personalizada. Instale, reinicie e adicione Glucifer HA em Dispositivos e serviços.</string>
+    <string name="glucifer_help_pair">2. Abra a configuração da integração. Leia aqui o código QR ou cole o URL de conexão completo. Mantenha este URL privado.</string>
+    <string name="glucifer_help_test">3. Ative este destino e envie uma mensagem de teste. Verifique o valor no Home Assistant. As alterações são guardadas automaticamente.</string>
+    <string name="glucifer_setup_guide">Abrir guia de configuração</string>
+    <string name="glucifer_journal_clear_title">Limpar o diário do Home Assistant?</string>
+    <string name="glucifer_journal_clear_body">Interrompe a sincronização do diário e apaga as entradas no Home Assistant após a próxima conexão bem-sucedida. As entradas no Glucy são mantidas.</string>
+    <string name="glucifer_journal_clear_action">Limpar e parar sincronização</string>
 </resources>

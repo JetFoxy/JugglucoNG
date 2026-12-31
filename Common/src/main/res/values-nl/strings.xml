@@ -2045,6 +2045,26 @@ Als je op OK drukt, wordt er een verbinding gemaakt op deze telefoon en wordt er
     <string name="haptic_profile_steady">Gelijkmatig</string>
     <string name="haptic_profile_strong">Sterk</string>
     <string name="haptic_profile_escalating">Oplopend</string>
+    <string name="glucifer_delivery_failed">Verzenden naar Glucifer HA mislukt; nieuwe poging volgt</string>
+    <string name="glucifer_not_acknowledged">Glucifer HA heeft de gegevens niet bevestigd; nieuwe poging volgt</string>
+    <string name="glucifer_qr_confirm">Ontvanger op %1$s gebruiken?</string>
+    <string name="glucifer_journal_help">Verstuurt insuline- en koolhydraatinvoer bij toevoegen, wijzigen of verwijderen. Uitschakelen wist het dagboek in Home Assistant na de volgende geslaagde verbinding.</string>
+    <string name="glucifer_journal_notes">Notities en notitie-items opnemen</string>
+    <string name="glucifer_journal_failed">Ontvangst van dagboek niet bevestigd</string>
+    <string name="glucifer_description">Geselecteerde gegevens naar Home Assistant sturen</string>
+    <string name="glucifer_glucose_required">Glucose en meettijd worden altijd verzonden. Kies hieronder elk extra gegevensveld en alarm.</string>
+    <string name="glucifer_delta">Glucoseverschil (5 min)</string>
+    <string name="glucifer_rate">Veranderingssnelheid</string>
+    <string name="glucifer_raw">Ruwe glucose</string>
+    <string name="glucifer_auto">Automatisch gekalibreerde glucose</string>
+    <string name="glucifer_fallback_help">Controleer na deze tijd zonder geslaagde live-update op gewijzigde gegevens. Ongewijzigde gegevens worden niet verzonden.</string>
+    <string name="glucifer_background_spacing_help">Beperkt hoe snel wachtende achtergrondgegevens worden verzonden. Start geen periodieke updates. Livegebeurtenissen krijgen voorrang.</string>
+    <string name="glucifer_all_spacing_help">Spreidt live-updates en achtergrondverzoeken. Wachtende updates worden na deze pauze verzonden.</string>
+    <string name="glucifer_all_spacing_title">Pauze tussen alle verzoeken</string>
+    <string name="glucifer_live_bypass_help">Aan: nieuwe glucosemetingen, dagboekwijzigingen en alarmen worden snel verzonden, maximaal eenmaal per seconde. Uit: de onderstaande pauze geldt ook hiervoor.</string>
+    <string name="glucifer_phone_battery">Batterijniveau van de telefoon</string>
+    <string name="glucifer_sensor_id">Sensoridentificatie</string>
+    <string name="glucifer_sensor_generation">Sensorgeneratie</string>
     <string name="outbound_api_title">API-bestemmingen</string>
     <string name="outbound_api_desc">Preset-gebaseerde chatbot-, webhook- en nood-sms-bezorging</string>
     <string name="outbound_api_settings_title">API-bestemmingen</string>
@@ -2052,11 +2072,12 @@ Als je op OK drukt, wordt er een verbinding gemaakt op deze telefoon en wordt er
     <string name="outbound_api_destinations">Bestemmingen</string>
     <string name="outbound_api_add_destination">Bestemming toevoegen</string>
     <string name="outbound_api_no_destinations">Geen bestemmingen toegevoegd</string>
+    <string name="outbound_api_empty_hint">Stuur glucosewaarden naar een bot of webhook, of meldingen via sms.</string>
     <string name="outbound_api_delete_destination_message">%1$s wordt verwijderd.</string>
     <string name="outbound_api_destination_name">Bestemmingsnaam</string>
     <string name="outbound_api_preset_custom_json">Aangepaste webhook</string>
     <string name="outbound_api_preset_telegram">Telegram-bot</string>
-    <string name="outbound_api_preset_gluco_watch_vk">VK-direct bericht</string>
+    <string name="outbound_api_preset_gluco_watch_vk">VK · Compacte GV</string>
     <string name="outbound_api_preset_vk">VK-tekstbericht</string>
     <string name="outbound_api_provider">Bestemmingstype</string>
     <string name="outbound_api_provider_webhook">Webhook JSON</string>
@@ -2122,17 +2143,11 @@ Als je op OK drukt, wordt er een verbinding gemaakt op deze telefoon en wordt er
     <string name="api_source_status_config_needed">Voer bron-URL in</string>
     <string name="api_source_status_no_readings">Nog geen API-metingen</string>
     <string name="api_source_status_sync_failed">Synchronisatie van API-bron mislukt</string>
-    <string name="outbound_api_preset_sheet_title">Kies bestemmingspreset</string>
-    <string name="outbound_api_preset_custom_json_desc">POST genormaliseerde glucose-JSON naar een willekeurig endpoint</string>
-    <string name="outbound_api_preset_telegram_desc">Stuurt tekst via Telegram Bot API. De URL kan naar een relay wijzen</string>
-    <string name="outbound_api_preset_gluco_watch_vk_desc">Stuurt compacte GV-tekst via VK-communityberichten</string>
-    <string name="outbound_api_preset_vk_desc">Stuurt leesbare glucosetekst via VK-communityberichten</string>
     <string name="outbound_api_telegram_recipient_help">Gebruik een numerieke chat-ID of @kanaalnaam. Een persoon moet eerst de bot starten</string>
     <string name="outbound_api_vk_recipient_help">Gebruik numerieke VK-gebruiker- of peer-ID’s. Elke ontvanger moet eerst de community berichten</string>
     <string name="outbound_api_url_template_help">Ondersteunt {token}; gebruik een relay-URL als api.telegram.org onbereikbaar is</string>
     <string name="api_source_import_readings">Metingen importeren</string>
     <string name="api_source_preset">Voorinstelling</string>
-    <string name="api_source_preset_sheet_title">Kies bronpreset</string>
     <string name="api_source_preset_custom_json">Aangepast JSON-endpoint</string>
     <string name="api_source_preset_custom_json_desc">Pollt een URL die het genormaliseerde glucose-JSON-schema teruggeeft</string>
     <string name="api_source_preset_telegram">Telegram-botupdates</string>
@@ -2587,7 +2602,6 @@ Als je op OK drukt, wordt er een verbinding gemaakt op deze telefoon en wordt er
     </plurals>
     <!-- Emergency SMS destination -->
     <string name="outbound_api_preset_sms">Nood-sms</string>
-    <string name="outbound_api_preset_sms_desc">Stuur mensen een bericht als een alarm onbeantwoord blijft, een waarde kritiek wordt of de dataverbinding wegvalt</string>
     <string name="sms_section_who">Over wie dit gaat</string>
     <string name="sms_subject_name">Naam</string>
     <string name="sms_subject_name_help">Komt aan het begin van elk bericht, bijvoorbeeld “Mia: alarm LAAG onbeantwoord”.</string>
@@ -3317,6 +3331,17 @@ Als je op OK drukt, wordt er een verbinding gemaakt op deze telefoon en wordt er
     </plurals>
     <string name="nightscout_upload_sensor_start">Sensorstart verzenden</string>
     <string name="nightscout_upload_sensor_start_desc">Verzend per sensor een Sensor Start-gebeurtenis (leeftijd, type en serienummer)</string>
+
+    <!-- Glucifer setup and compact destination controls. -->
+    <string name="glucifer_data_title">Extra gegevens</string>
+    <string name="glucifer_live_short">Wijzigingen direct verzenden</string>
+    <string name="glucifer_spacing_summary">Minstens %1$s tussen verzoeken</string>
+    <string name="glucifer_fallback_short">Controle bij inactiviteit</string>
+    <string name="glucifer_spacing_short">Tijd tussen achtergrondverzoeken</string>
+    <string name="glucifer_help_install">1. Voeg in Home Assistant pannal/glucifer-ha toe aan HACS als aangepaste integratie. Installeer deze, herstart en voeg Glucifer HA toe onder Apparaten &amp; diensten.</string>
+    <string name="glucifer_help_pair">2. Open de configuratie van de integratie. Scan hier de QR-code of plak de volledige verbindings-URL. Houd deze URL geheim.</string>
+    <string name="glucifer_help_test">3. Schakel deze bestemming in en stuur een testbericht. Controleer de waarde in Home Assistant. Wijzigingen worden automatisch opgeslagen.</string>
+    <string name="glucifer_setup_guide">Installatiehandleiding openen</string>
     <string name="ican_calibration_marker">Kalibratie (F6)</string>
     <string name="ican_calibration_status">Kalibratie</string>
     <string name="ican_calibration_installed">Geïnstalleerd</string>
@@ -3868,4 +3893,7 @@ Als je op OK drukt, wordt er een verbinding gemaakt op deze telefoon en wordt er
     <string name="wear_alarms_all_enabled">Aan voor alle alarmen</string>
     <string name="wear_alarms_some_enabled">%1$d van %2$d alarmen</string>
     <string name="wear_alarms_phone_settings_desc">Drempels, schema\'s en ingeschakelde alarmen</string>
+    <string name="glucifer_journal_clear_title">Home Assistant-dagboek wissen?</string>
+    <string name="glucifer_journal_clear_body">Stopt de dagboeksynchronisatie en wist de vermeldingen in Home Assistant na de volgende geslaagde verbinding. De vermeldingen in Glucy blijven bewaard.</string>
+    <string name="glucifer_journal_clear_action">Wissen en synchronisatie stoppen</string>
 </resources>

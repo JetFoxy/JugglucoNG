@@ -500,3 +500,31 @@ touched; only the default for new destinations changes.
 - **Headers on the edit path:** any custom `headers` field on the
   destination is also applied to `editMessageText` so e.g.
   `Authorization: Bearer …` relays keep working.
+
+## Glucifer HA
+
+Add **Glucifer HA** under API destinations. Scan the receiver QR code or paste
+its private HTTPS webhook URL. Check the host before confirming a scan. Enable
+the destination and send a test. Settings backups omit the URL and delivery
+state, so pair the receiver again after importing settings.
+
+Each snapshot includes the exchanged glucose value and its measurement time.
+Trend, five-minute delta and alerts default on. Optional glucose history covers
+up to seven days. Journal sync is separate, with notes off by default. Disabling
+journal sync requests a remote clear on the next successful connection.
+
+Live changes bypass background spacing by default, with at least one second
+between requests. With bypass off, live and background work share the interval.
+The inactivity check skips unchanged data. A successful HTTP response alone
+does not acknowledge delivery.
+
+Selected alert booleans are unknown until evaluated, true on production firing,
+and false on recovery, acknowledgement or snooze. Manual tests do not count.
+The export leaves episode suppression and rearming unchanged. A snapshot can
+include both a firing and its acknowledgement even when the boolean is off.
+
+`alert_details` holds the latest change per selected alert. `alert_events` draws
+from the last 32 changes in this process. Each has a stable retry ID, alert,
+measurement-independent event time and reason (`fired`, `acknowledged`,
+`snoozed` or `cleared`). Snoozes also carry `snoozed_until_ms`. The first
+inactive evaluation may produce `cleared` without a preceding firing.

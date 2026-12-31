@@ -2,6 +2,9 @@ package tk.glucodata.ui.components
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.indication
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.runtime.remember
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
@@ -30,6 +33,7 @@ fun ExpandableEditorCard(
     modifier: Modifier = Modifier,
     containerColor: Color = MaterialTheme.colorScheme.surfaceContainerHigh,
     expandedAlpha: Float = 1f,
+    titleMaxLines: Int = 1,
     enabled: Boolean = true,
     deleting: Boolean = false,
     deleteLabel: String = stringResource(R.string.delete),
@@ -38,33 +42,43 @@ fun ExpandableEditorCard(
 ) {
     Surface(modifier = modifier.fillMaxWidth(), shape = cardShape(CardPosition.SINGLE), color = containerColor) {
         Column {
-            Row(
-                modifier = Modifier.fillMaxWidth().clickable(enabled = enabled, onClick = onToggleExpanded)
-                    .heightIn(min = 76.dp).padding(start = 16.dp, end = 8.dp, top = 12.dp, bottom = 12.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            val expandLabel = stringResource(if (expanded) R.string.show_less else R.string.show_more)
+            // Draw the disclosure ripple across the header while keeping the actions independent.
+            val disclosure = remember { MutableInteractionSource() }
+            AdaptiveTrailingRow(
+                modifier = Modifier.fillMaxWidth().indication(disclosure, ripple()).padding(end = 8.dp),
+                spacing = 8.dp,
+                trailingContent = {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        headerControls()
+                        IconButtonTooltip(deleteLabel) {
+                            IconButton(onClick = onDelete, enabled = enabled, shapes = IconButtonDefaults.shapes(),
+                                modifier = Modifier.semantics { contentDescription = deleteLabel }) {
+                                if (deleting) CircularProgressIndicator(Modifier.size(24.dp), strokeWidth = 2.dp)
+                                else Icon(Symbols.DeleteFilled, null)
+                            }
+                        }
+                    }
+                }
             ) {
-                leadingContent()
-                Column(Modifier.weight(1f)) {
-                    Text(title, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    subtitle?.takeIf { it.isNotBlank() }?.let {
-                        Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Row(
+                    modifier = Modifier.fillMaxWidth().clickable(
+                        interactionSource = disclosure, indication = null, enabled = enabled,
+                        onClickLabel = expandLabel, onClick = onToggleExpanded
+                    )
+                        .heightIn(min = 72.dp).padding(start = 16.dp, end = 4.dp, top = 12.dp, bottom = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    leadingContent()
+                    Column(Modifier.weight(1f)) {
+                        Text(title, style = MaterialTheme.typography.titleMedium, maxLines = titleMaxLines, overflow = TextOverflow.Ellipsis)
+                        subtitle?.takeIf { it.isNotBlank() }?.let {
+                            Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        }
                     }
-                }
-                headerControls()
-                IconButtonTooltip(deleteLabel) {
-                    IconButton(onClick = onDelete, enabled = enabled, shapes = IconButtonDefaults.shapes(),
-                        modifier = Modifier.semantics { contentDescription = deleteLabel }) {
-                        if (deleting) CircularProgressIndicator(Modifier.size(24.dp), strokeWidth = 2.dp)
-                        else Icon(Symbols.DeleteFilled, null)
-                    }
-                }
-                val expandLabel = stringResource(if (expanded) R.string.show_less else R.string.show_more)
-                IconButtonTooltip(expandLabel) {
-                    IconButton(onClick = onToggleExpanded, enabled = enabled, shapes = IconButtonDefaults.shapes()) {
-                        Icon(if (expanded) Symbols.ExpandLessFilled else Symbols.ExpandMoreFilled, expandLabel)
-                    }
+                    Icon(if (expanded) Symbols.ExpandLessFilled else Symbols.ExpandMoreFilled, null)
                 }
             }
             AnimatedVisibility(visible = expanded) {

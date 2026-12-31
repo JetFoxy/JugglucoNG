@@ -2018,6 +2018,26 @@
     <string name="haptic_profile_steady">稳定</string>
     <string name="haptic_profile_strong">强烈</string>
     <string name="haptic_profile_escalating">递增</string>
+    <string name="glucifer_delivery_failed">Glucifer HA 发送失败；等待重试</string>
+    <string name="glucifer_not_acknowledged">Glucifer HA 未确认数据；等待重试</string>
+    <string name="glucifer_qr_confirm">使用 %1$s 的接收器？</string>
+    <string name="glucifer_journal_help">创建、修改或删除胰岛素和碳水化合物条目时发送。关闭后，将在下次成功连接时清除 Home Assistant 中的日记。</string>
+    <string name="glucifer_journal_notes">包含备注和笔记条目</string>
+    <string name="glucifer_journal_failed">日记接收未确认</string>
+    <string name="glucifer_description">向 Home Assistant 发送所选数据</string>
+    <string name="glucifer_glucose_required">始终发送葡萄糖和测量时间。请在下方逐项选择其他数据和警报。</string>
+    <string name="glucifer_delta">葡萄糖变化（5 分钟）</string>
+    <string name="glucifer_rate">变化速率</string>
+    <string name="glucifer_raw">原始葡萄糖</string>
+    <string name="glucifer_auto">自动校准的葡萄糖</string>
+    <string name="glucifer_fallback_help">超过此时间没有成功发送实时更新时，检查数据变化。不会发送未变化的数据。</string>
+    <string name="glucifer_background_spacing_help">限制待发送后台数据的发送速度。不会触发定期更新。实时事件优先发送。</string>
+    <string name="glucifer_all_spacing_help">控制实时更新和后台请求之间的间隔。待发送的更新会等到此间隔结束。</string>
+    <string name="glucifer_all_spacing_title">所有请求之间的间隔</string>
+    <string name="glucifer_live_bypass_help">开启：新的血糖读数、日志更改和警报会及时发送，每秒最多一次。关闭：这些更新也遵守下方的请求间隔。</string>
+    <string name="glucifer_phone_battery">手机电量</string>
+    <string name="glucifer_sensor_id">传感器标识</string>
+    <string name="glucifer_sensor_generation">传感器代次</string>
     <string name="outbound_api_title">API 目标</string>
     <string name="outbound_api_desc">基于预设的聊天机器人、Webhook 和紧急短信发送</string>
     <string name="outbound_api_settings_title">API 目标</string>
@@ -2025,11 +2045,12 @@
     <string name="outbound_api_destinations">目标</string>
     <string name="outbound_api_add_destination">添加目标</string>
     <string name="outbound_api_no_destinations">未添加目标</string>
+    <string name="outbound_api_empty_hint">将血糖读数发送至机器人或 Webhook，或通过短信发送警报。</string>
     <string name="outbound_api_delete_destination_message">%1$s 将被移除。</string>
     <string name="outbound_api_destination_name">目标名称</string>
     <string name="outbound_api_preset_custom_json">自定义 Webhook</string>
     <string name="outbound_api_preset_telegram">Telegram 机器人</string>
-    <string name="outbound_api_preset_gluco_watch_vk">VK 私信</string>
+    <string name="outbound_api_preset_gluco_watch_vk">VK · 精简 GV</string>
     <string name="outbound_api_preset_vk">VK 文本消息</string>
     <string name="outbound_api_provider">目标类型</string>
     <string name="outbound_api_provider_webhook">Webhook JSON</string>
@@ -2095,17 +2116,11 @@
     <string name="api_source_status_config_needed">输入源 URL</string>
     <string name="api_source_status_no_readings">还没有 API 读数</string>
     <string name="api_source_status_sync_failed">API 源同步失败</string>
-    <string name="outbound_api_preset_sheet_title">选择目标预设</string>
-    <string name="outbound_api_preset_custom_json_desc">将标准化血糖 JSON 通过 POST 发送到任意端点</string>
-    <string name="outbound_api_preset_telegram_desc">通过 Telegram Bot API 发送文本。URL 可指向中继服务</string>
-    <string name="outbound_api_preset_gluco_watch_vk_desc">通过 VK 社区消息发送紧凑 GV 文本</string>
-    <string name="outbound_api_preset_vk_desc">通过 VK 社区消息发送可读血糖文本</string>
     <string name="outbound_api_telegram_recipient_help">使用数字 chat ID 或 @频道名。用户必须先启动机器人</string>
     <string name="outbound_api_vk_recipient_help">使用数字 VK 用户 ID 或 peer ID。每个接收者必须先给社区发消息</string>
     <string name="outbound_api_url_template_help">支持 {token}；如果无法访问 api.telegram.org，请使用中继 URL</string>
     <string name="api_source_import_readings">导入读数</string>
     <string name="api_source_preset">预设</string>
-    <string name="api_source_preset_sheet_title">选择来源预设</string>
     <string name="api_source_preset_custom_json">自定义 JSON 端点</string>
     <string name="api_source_preset_custom_json_desc">轮询返回标准化血糖 JSON 架构的 URL</string>
     <string name="api_source_preset_telegram">Telegram 机器人更新</string>
@@ -2559,7 +2574,6 @@
     </plurals>
     <!-- Emergency SMS destination -->
     <string name="outbound_api_preset_sms">紧急短信</string>
-    <string name="outbound_api_preset_sms_desc">当警报无人处理、数值进入危险区间或数据连接中断时，向他人发送短信</string>
     <string name="sms_section_who">关于谁</string>
     <string name="sms_subject_name">姓名</string>
     <string name="sms_subject_name_help">放在每条消息开头，例如“Mia：低血糖警报无人处理”。</string>
@@ -3283,6 +3297,17 @@
     </plurals>
     <string name="nightscout_upload_sensor_start">发送传感器启动事件</string>
     <string name="nightscout_upload_sensor_start_desc">为每个传感器发送 Sensor Start 事件（使用时长、类型和序列号）</string>
+
+    <!-- Glucifer setup and compact destination controls. -->
+    <string name="glucifer_data_title">附加数据</string>
+    <string name="glucifer_live_short">立即发送变化</string>
+    <string name="glucifer_spacing_summary">请求间隔至少 %1$s</string>
+    <string name="glucifer_fallback_short">无更新时检查</string>
+    <string name="glucifer_spacing_short">后台请求间隔</string>
+    <string name="glucifer_help_install">1. 在 Home Assistant 中，将 pannal/glucifer-ha 作为自定义集成添加到 HACS。安装并重启后，在“设备与服务”中添加 Glucifer HA。</string>
+    <string name="glucifer_help_pair">2. 打开集成的配置页面。在此扫描二维码，或粘贴完整的连接 URL。请勿泄露此 URL。</string>
+    <string name="glucifer_help_test">3. 启用此目标并发送测试消息。在 Home Assistant 中检查数值。更改会自动保存。</string>
+    <string name="glucifer_setup_guide">打开设置指南</string>
     <string name="ican_calibration_marker">校准 (F6)</string>
     <string name="ican_calibration_status">校准</string>
     <string name="ican_calibration_installed">已安装</string>
@@ -3988,4 +4013,7 @@
     <string name="wear_alarms_all_enabled">已为所有警报开启</string>
     <string name="wear_alarms_some_enabled">%1$d / %2$d 项警报</string>
     <string name="wear_alarms_phone_settings_desc">阈值、时段和已启用的警报</string>
+    <string name="glucifer_journal_clear_title">清空 Home Assistant 日志？</string>
+    <string name="glucifer_journal_clear_body">停止同步日志，并在下次成功连接后清空 Home Assistant 中的日志记录。Glucy 中的记录将保留。</string>
+    <string name="glucifer_journal_clear_action">清空并停止同步</string>
 </resources>

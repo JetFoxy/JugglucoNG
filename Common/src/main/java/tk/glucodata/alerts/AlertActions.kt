@@ -77,6 +77,7 @@ object AlertActions {
             if (AlertStateTracker.isEpisodeActive(type)) {
                 AlertStateTracker.onAlertDismissed(type, action.untilMs)
             }
+            AlertStateTracker.onAlertAcknowledgedForExport(type)
             SnoozeManager.clearSnooze(type, recordCancellation = false)
         }
     }

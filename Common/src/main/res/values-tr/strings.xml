@@ -2030,6 +2030,26 @@ Tamam\'a basmak bağlantı için QR kod görüntüleyecektir. QR kodu diğer tel
     <string name="haptic_profile_steady">Sabit</string>
     <string name="haptic_profile_strong">Güçlü</string>
     <string name="haptic_profile_escalating">Artan</string>
+    <string name="glucifer_delivery_failed">Glucifer HA aktarımı başarısız; yeniden deneme bekleniyor</string>
+    <string name="glucifer_not_acknowledged">Glucifer HA verileri onaylamadı; yeniden deneme bekleniyor</string>
+    <string name="glucifer_qr_confirm">%1$s adresindeki alıcı kullanılsın mı?</string>
+    <string name="glucifer_journal_help">İnsülin ve karbonhidrat kayıtlarını oluşturulduğunda, düzenlendiğinde veya silindiğinde gönderir. Kapatmak, sonraki başarılı bağlantıda Home Assistant günlüğünü temizler.</string>
+    <string name="glucifer_journal_notes">Notları ve not kayıtlarını dahil et</string>
+    <string name="glucifer_journal_failed">Günlük teslimi onaylanmadı</string>
+    <string name="glucifer_description">Seçilen verileri Home Assistant sistemine gönder</string>
+    <string name="glucifer_glucose_required">Glikoz ve ölçüm zamanı her zaman gönderilir. Aşağıdan her ek veri alanını ve alarmı seçin.</string>
+    <string name="glucifer_delta">Glikoz değişimi (5 dk)</string>
+    <string name="glucifer_rate">Değişim hızı</string>
+    <string name="glucifer_raw">Ham glikoz</string>
+    <string name="glucifer_auto">Otomatik kalibre edilmiş glikoz</string>
+    <string name="glucifer_fallback_help">Bu süre boyunca başarılı canlı gönderim olmazsa değişen verileri kontrol eder. Değişmeyen veriler gönderilmez.</string>
+    <string name="glucifer_background_spacing_help">Bekleyen arka plan verilerinin gönderim hızını sınırlar. Düzenli güncellemeler başlatmaz. Canlı olaylara öncelik verilir.</string>
+    <string name="glucifer_all_spacing_help">Canlı güncellemeler ve arka plan istekleri arasına süre koyar. Bekleyen güncellemeler bu sürenin dolmasını bekler.</string>
+    <string name="glucifer_all_spacing_title">Tüm istekler arasındaki bekleme</string>
+    <string name="glucifer_live_bypass_help">Açık: yeni glikoz ölçümleri, günlük değişiklikleri ve uyarılar saniyede en fazla bir kez hızla gönderilir. Kapalı: aşağıdaki bekleme bunlara da uygulanır.</string>
+    <string name="glucifer_phone_battery">Telefon pil seviyesi</string>
+    <string name="glucifer_sensor_id">Sensör kimliği</string>
+    <string name="glucifer_sensor_generation">Sensör nesli</string>
     <string name="outbound_api_title">API hedefleri</string>
     <string name="outbound_api_desc">Ön ayarlı sohbet botu, webhook ve acil SMS gönderimi</string>
     <string name="outbound_api_settings_title">API hedefleri</string>
@@ -2037,11 +2057,12 @@ Tamam\'a basmak bağlantı için QR kod görüntüleyecektir. QR kodu diğer tel
     <string name="outbound_api_destinations">Hedefler</string>
     <string name="outbound_api_add_destination">Hedef ekle</string>
     <string name="outbound_api_no_destinations">Hedef eklenmedi</string>
+    <string name="outbound_api_empty_hint">Glikoz ölçümlerini bir bota veya webhook’a, uyarıları ise SMS ile gönderin.</string>
     <string name="outbound_api_delete_destination_message">%1$s kaldırılacak.</string>
     <string name="outbound_api_destination_name">Hedef adı</string>
     <string name="outbound_api_preset_custom_json">Özel webhook</string>
     <string name="outbound_api_preset_telegram">Telegram botu</string>
-    <string name="outbound_api_preset_gluco_watch_vk">VK doğrudan mesaj</string>
+    <string name="outbound_api_preset_gluco_watch_vk">VK · Kısa GV</string>
     <string name="outbound_api_preset_vk">VK metin mesajı</string>
     <string name="outbound_api_provider">Hedef türü</string>
     <string name="outbound_api_provider_webhook">Webhook JSON</string>
@@ -2107,17 +2128,11 @@ Tamam\'a basmak bağlantı için QR kod görüntüleyecektir. QR kodu diğer tel
     <string name="api_source_status_config_needed">Kaynak URL girin</string>
     <string name="api_source_status_no_readings">Henüz API ölçümü yok</string>
     <string name="api_source_status_sync_failed">API kaynağı senkronizasyonu başarısız</string>
-    <string name="outbound_api_preset_sheet_title">Hedef ön ayarını seç</string>
-    <string name="outbound_api_preset_custom_json_desc">Normalleştirilmiş glikoz JSON’unu herhangi bir endpoint’e POST eder</string>
-    <string name="outbound_api_preset_telegram_desc">Telegram Bot API ile metin gönderir. URL bir relay’e yönlenebilir</string>
-    <string name="outbound_api_preset_gluco_watch_vk_desc">VK topluluk mesajlarıyla kompakt GV metni gönderir</string>
-    <string name="outbound_api_preset_vk_desc">VK topluluk mesajlarıyla okunabilir glikoz metni gönderir</string>
     <string name="outbound_api_telegram_recipient_help">Sayısal chat ID veya @kanal_adı kullanın. Kişi önce botu başlatmalıdır</string>
     <string name="outbound_api_vk_recipient_help">Sayısal VK kullanıcı veya peer ID kullanın. Her alıcı önce topluluğa mesaj yazmalıdır</string>
     <string name="outbound_api_url_template_help">{token} desteklenir; api.telegram.org erişilemiyorsa relay URL kullanın</string>
     <string name="api_source_import_readings">Ölçümleri içe aktar</string>
     <string name="api_source_preset">Ön ayar</string>
-    <string name="api_source_preset_sheet_title">Kaynak ön ayarını seç</string>
     <string name="api_source_preset_custom_json">Özel JSON endpoint</string>
     <string name="api_source_preset_custom_json_desc">Normalleştirilmiş glikoz JSON şemasını döndüren bir URL’yi yoklar</string>
     <string name="api_source_preset_telegram">Telegram bot güncellemeleri</string>
@@ -2572,7 +2587,6 @@ Tamam\'a basmak bağlantı için QR kod görüntüleyecektir. QR kodu diğer tel
     </plurals>
     <!-- Emergency SMS destination -->
     <string name="outbound_api_preset_sms">Acil SMS</string>
-    <string name="outbound_api_preset_sms_desc">Bir alarm yanıtsız kaldığında, bir değer kritikleştiğinde veya veri bağlantısı kesildiğinde kişilere mesaj gönder</string>
     <string name="sms_section_who">Kimin hakkında</string>
     <string name="sms_subject_name">Ad</string>
     <string name="sms_subject_name_help">Her mesajın başına eklenir, örneğin “Mia: DÜŞÜK alarmı yanıtsız”.</string>
@@ -3302,6 +3316,17 @@ Tamam\'a basmak bağlantı için QR kod görüntüleyecektir. QR kodu diğer tel
     </plurals>
     <string name="nightscout_upload_sensor_start">Sensör başlangıcını gönder</string>
     <string name="nightscout_upload_sensor_start_desc">Her sensör için Sensor Start olayı gönder (yaş, tür ve seri numarası)</string>
+
+    <!-- Glucifer setup and compact destination controls. -->
+    <string name="glucifer_data_title">Ek veriler</string>
+    <string name="glucifer_live_short">Değişiklikleri hemen gönder</string>
+    <string name="glucifer_spacing_summary">İstekler arasında en az %1$s</string>
+    <string name="glucifer_fallback_short">Hareketsizlik kontrolü</string>
+    <string name="glucifer_spacing_short">Arka plan istek aralığı</string>
+    <string name="glucifer_help_install">1. Home Assistant içinde pannal/glucifer-ha deposunu HACS’a özel entegrasyon olarak ekleyin. Kurun, yeniden başlatın ve Cihazlar ve hizmetler bölümünden Glucifer HA’yı ekleyin.</string>
+    <string name="glucifer_help_pair">2. Entegrasyonun yapılandırmasını açın. QR kodunu burada tarayın veya tam bağlantı URL’sini yapıştırın. Bu URL’yi gizli tutun.</string>
+    <string name="glucifer_help_test">3. Bu hedefi etkinleştirin ve test mesajı gönderin. Home Assistant içindeki değeri kontrol edin. Değişiklikler otomatik kaydedilir.</string>
+    <string name="glucifer_setup_guide">Kurulum kılavuzunu aç</string>
     <string name="ican_calibration_marker">Kalibrasyon (F6)</string>
     <string name="ican_calibration_status">Kalibrasyon</string>
     <string name="ican_calibration_installed">Yüklendi</string>
@@ -3853,4 +3878,7 @@ Tamam\'a basmak bağlantı için QR kod görüntüleyecektir. QR kodu diğer tel
     <string name="wear_alarms_all_enabled">Tüm alarmlar için açık</string>
     <string name="wear_alarms_some_enabled">%2$d alarmdan %1$d tanesi</string>
     <string name="wear_alarms_phone_settings_desc">Eşikler, zamanlamalar ve etkin uyarılar</string>
+    <string name="glucifer_journal_clear_title">Home Assistant günlüğü temizlensin mi?</string>
+    <string name="glucifer_journal_clear_body">Günlük eşitlemesini durdurur ve bir sonraki başarılı bağlantıdan sonra Home Assistant günlük kayıtlarını siler. Glucy kayıtları korunur.</string>
+    <string name="glucifer_journal_clear_action">Temizle ve eşitlemeyi durdur</string>
 </resources>
