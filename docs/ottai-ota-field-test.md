@@ -44,8 +44,11 @@ recovery can run without an account when local keys are present, and failed mate
 reuse matching cached parameters. Missing/wrong-version keys, invalid coefficients, absent V1.8
 calibration, and cancellation cannot use that fallback. New experiments still need an account.
 
-Preparation has a durable checkpoint before binding, cleared only after all parameter writes
-finish or explicit discard. Saved keys alone do not bypass it after a close, crash or restart.
+Preparation has a durable checkpoint before saving refreshed binding materials, cleared after
+all parameter writes finish or explicit discard. A mandatory OTA refusal before saving materials
+does not create a checkpoint; an older preparation-only checkpoint without saved keys can be
+cleared on that explicit refusal. With saved keys the firmware dialog offers the update without
+clearing potentially partial preparation; OTA transfer journals are never discarded automatically. Saved keys alone do not bypass it after a close, crash or restart.
 Connect resumes it without another firmware-host request; both normal and forced activation
 are blocked until it finishes. A verified already-active sensor can return to streaming without
 parameter/activation writes. The checkpoint retains the original BLE address and has the same
@@ -116,8 +119,9 @@ The BLE sequence was recovered from CN evidence; its global/Syai compatibility i
 assumption, not hardware proof. Use Fresh sensor or Started sensor as appropriate; installation
 and parameter writes remain separate explicit actions.
 
-Fresh sensor installation requires a target with a supported V1 factory-preparation profile.
-An unsupported target such as V2 is rejected with `factory_parameter_profile` before the
+Fresh sensor installation requires a target with a supported factory-preparation profile (V1 or
+the composite CN V2.0.S family described below). An unsupported target is rejected with
+`factory_parameter_profile` before the
 journal is created and before any OTA write, including when retrying a saved recovery image.
 This prevents a successful flash from leaving activation blocked by an impossible preparation
 step. Started sensor mode does not perform factory preparation and keeps its cross-major
@@ -353,7 +357,7 @@ Factory provisioning follows #727's reported version gates:
   preparation value in seconds as milliseconds, a December 2026 start appears in January 1970.
   JugglucoNG already converts older seconds values when loading sensor materials.
 
-Only the recovered V1.3–V1.8 profiles and version-named HTTPS `.gbl` offers are accepted.
+Version-named HTTPS `.gbl` offers and supported factory profiles are required for fresh-sensor OTA.
 Download redirects must remain HTTPS; cloud authorization headers are not sent to download
 hosts. File size is limited to 2 MiB. Unknown formats fail before transfer.
 
@@ -406,3 +410,15 @@ used classification or prove that unbinding resets it.
 Preparation tolerates cloud version metadata that omits the sensor's variant or supplies its
 application profile. A conflicting named build or variant is still rejected, and MAC/auth-key
 checks remain mandatory. Failure always leaves the explicit discard path available.
+
+### CN V2.0 (reported hardware verification, #1386)
+
+[RubyMM's hardware report](https://github.com/ctqvva/Glucy/issues/1386) describes a fresh
+`E1.4.0(V2.0.S2637.f)` sensor accepting the offered `E1.4.1(V2.0.S2642.8)` image only with the
+`03` finish command. The package uses a 12-byte header with version word `0x08000000` and a
+zero-extended CRC16/MODBUS over the bytes before the END tag; the existing v3/CRC32 format
+remains unchanged. The V2.0.S profile uses the same `09` coefficient and `0B` calibration
+packets as V1.8 after target readback and local authentication. Other unknown profiles do not
+inherit these factory writes. A V2.0.S mandatory-OTA bind rejection cannot be converted into
+cached credentials or read-only binding recovery. A new sensor test of the Glucy implementation
+is still needed; the reported hardware sequence is not validation of this patch.

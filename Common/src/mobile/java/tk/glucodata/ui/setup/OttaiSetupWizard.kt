@@ -1058,10 +1058,10 @@ fun OttaiSetupWizard(
                     if (prepared?.stage != OttaiFirmwareStage.COMPLETE) {
                         val error = prepared?.errorCode.orEmpty()
                         if (error.contains(OttaiCloudClient.BIZ_TOKEN_INVALID, true)) invalidateSession()
-                        else showStatus(context.getString(
-                            if (error.contains(OttaiCloudClient.BIZ_OTA_UPGRADE_REQUIRED, true))
-                                R.string.ottai_ota_upgrade_required else R.string.status_connection_failed
-                        ), error = true)
+                        else if (error.contains(OttaiCloudClient.BIZ_OTA_UPGRADE_REQUIRED, true)) {
+                            showStatus(context.getString(R.string.ottai_ota_upgrade_required), error = true)
+                            fullModeGuard { openFirmware(setupAddress) }
+                        } else showStatus(context.getString(R.string.status_connection_failed), error = true)
                         return@launch
                     }
                     alreadyActive = prepared.setupSensorAlreadyActive

@@ -20,6 +20,26 @@ internal fun testGbl(payloadSize: Int = 600): ByteArray {
     return out.toByteArray()
 }
 
+// Synthetic package matching the public #1386 header/tag layout (no vendor binary).
+internal fun testV20Gbl(): ByteArray {
+    val out = ByteBuffer.allocate(130820).order(ByteOrder.LITTLE_ENDIAN)
+    out.putInt(0x03a617eb).putInt(12).putInt(0x08000000).putInt(0).putInt(0xcaa1)
+    out.putInt(0xf40a0af4.toInt()).putInt(28).put(ByteArray(28))
+    out.putInt(0xfd0303fd.toInt()).putInt(130744).put(ByteArray(130744) { it.toByte() })
+    // Independent bit-at-a-time oracle over the bytes preceding the END header.
+    var crc = 0xffff
+    for (i in 0 until out.position()) for (bit in 0..7) {
+        val low = (crc xor (out.get(i).toInt() ushr bit)) and 1
+        crc = crc ushr 1
+        if (low != 0) crc = crc xor 0xa001
+    }
+    out.putInt(0xfc0404fc.toInt()).putInt(4).putInt(crc)
+    return out.array()
+}
+
+private const val V20_SOURCE = "E1.4.0(V2.0.S2637.f)"
+private const val V20_TARGET = "E1.4.1(V2.0.S2642.8)"
+
 internal const val TEST_OTTAI_COMPOSITE_REVISION = "E1.1.4(V1.7.S2530.1),STDRD"
 
 class OttaiOtaTests {
@@ -29,6 +49,28 @@ class OttaiOtaTests {
         assertEquals(bytes.size + 4, OttaiOtaPackage.parse(bytes + ByteArray(4) { 0xff.toByte() }).size)
         bytes[30] = (bytes[30].toInt() xor 1).toByte()
         assertThrows(IllegalArgumentException::class.java) { OttaiOtaPackage.parse(bytes) }
+    }
+
+    @Test fun cnV20ExtendedHeaderRequiresItsOwnCrcAndExactEnd() {
+        val bytes = testV20Gbl()
+        assertEquals(130820, OttaiOtaPackage.parse(bytes).size)
+        assertEquals(bytes.size + 2, OttaiOtaPackage.parse(bytes + byteArrayOf(-1, -1)).size)
+        for (index in listOf(4, 8, 24, 1000, bytes.size - 4, bytes.size - 1)) {
+            val corrupt = bytes.copyOf().also { it[index] = (it[index].toInt() xor 1).toByte() }
+            assertThrows(IllegalArgumentException::class.java) { OttaiOtaPackage.parse(corrupt) }
+        }
+        assertThrows(IllegalArgumentException::class.java) { OttaiOtaPackage.parse(bytes.copyOf(bytes.size - 1)) }
+        assertThrows(IllegalArgumentException::class.java) { OttaiOtaPackage.parse(bytes + byteArrayOf(0)) }
+    }
+
+    @Test fun cnV20UsesVerifiedProfileWhileOtherMajorVersionsStayUnchanged() {
+        assertEquals(0x03.toByte(), OttaiOtaProtocol.finishCommand(V20_SOURCE))
+        assertEquals(8, OttaiOtaProtocol.factoryParameterLevel(V20_TARGET))
+        assertEquals(7, OttaiOtaProtocol.factoryParameterLevel(TEST_OTTAI_COMPOSITE_REVISION))
+        for (unknown in listOf("V2.0", "V2.8", "E2.0(V2.1.S2600.1),STDRD", "E3.0(V3.0.S2600.1)")) {
+            assertEquals(-1, OttaiOtaProtocol.factoryParameterLevel(unknown))
+            assertEquals(OttaiOtaProtocol.FINISH, OttaiOtaProtocol.finishCommand(unknown))
+        }
     }
 
     @Test fun truncatedOverflowMissingEndAndGarbageAreRejected() {
@@ -278,8 +320,8 @@ class OttaiFirmwareControllerTests {
             onWrite(characteristic, value)
             ack = done
         }
-        override fun finishUpdate(done: (Result<OttaiOtaFinish>) -> Unit) {
-            write(OttaiConstants.SERVICE_OTA, OttaiConstants.CHAR_OTA_CONTROL, byteArrayOf(OttaiOtaProtocol.FINISH)) {
+        override fun finishUpdate(command: Byte, done: (Result<OttaiOtaFinish>) -> Unit) {
+            write(OttaiConstants.SERVICE_OTA, OttaiConstants.CHAR_OTA_CONTROL, byteArrayOf(command)) {
                 done(it.map { finishResult })
             }
         }
@@ -319,6 +361,7 @@ class OttaiFirmwareControllerTests {
         override fun clearRecovery() { cleared = true; journal = null; pendingPreparation = false }
         override fun preparationPending() = pendingPreparation
         override fun markPreparationStarted(version: String) { pendingPreparation = true }
+        override fun clearPreparationCheckpoint() { pendingPreparation = false }
         override fun log(message: String) { logs += message }
         override fun disconnect() {}
         override fun close(completed: Boolean) { closed = true; closedSuccessfully = completed }
@@ -328,11 +371,13 @@ class OttaiFirmwareControllerTests {
         mode: OttaiFirmwareMode = OttaiFirmwareMode.PREACTIVATION,
         target: String = "V1.8.1",
         revisionBytes: ByteArray? = null,
+        packageBytes: ByteArray? = null,
         withoutKeys: Boolean = false,
         prepareForSetup: Boolean = false,
         onState: (OttaiFirmwareState, FakeIo) -> Unit = { _, _ -> },
         configure: (FakeIo) -> Unit = {}): Pair<OttaiFirmwareController, FakeIo> {
-        val io = FakeIo(image.copy(source = version, target = target))
+        val io = FakeIo(image.copy(source = version, target = target,
+            image = packageBytes?.let(OttaiOtaPackage::parse) ?: image.image))
         io.commandStatus = command
         configure(io)
         val device = OttaiBleAuth.generateKeyPair()
@@ -574,6 +619,69 @@ class OttaiFirmwareControllerTests {
         assertFalse(io.saved)
         assertFalse(controller.state.transferring)
         assertTrue(io.closed)
+    }
+
+    @Test fun mandatoryOtaRejectionDoesNotLeaveASetupLockAndCanClearAnOldPreparationOnlyLock() {
+        for (pending in listOf(false, true)) {
+            val (controller, io) = normal(version = V20_SOURCE, target = V20_TARGET,
+                withoutKeys = true, prepareForSetup = true) { it.pendingPreparation = pending }
+            finishFreshCloudAuth(io)
+            assertEquals(pending, io.pendingPreparation)
+            io.refresh!!(Result.failure(IllegalStateException("ota_request_http=200_biz=OTA_UPGRADE_REQUIRED")))
+            assertEquals(OttaiFirmwareStage.FAILED, controller.state.stage)
+            assertFalse(io.pendingPreparation)
+            assertFalse(io.saved)
+            assertNull(io.journal)
+            assertTrue(io.persisted.isEmpty())
+            assertTrue(io.writes.none { it.first == OttaiConstants.CHAR_DESTRUCTIVE })
+        }
+    }
+
+    @Test fun mandatoryOtaOffersExplicitInstallWithoutDiscardingPossiblyPartialPreparation() {
+        val (controller, io) = normal(version = V20_SOURCE, target = V20_TARGET) {
+            it.pendingPreparation = true
+        }
+        assertEquals(OttaiFirmwareStage.PREPARATION_READY, controller.state.stage)
+        controller.prepareOnly()
+        io.refresh!!(Result.failure(IllegalStateException("ota_request_http=200_biz=OTA_UPGRADE_REQUIRED")))
+        assertEquals(OttaiFirmwareStage.READY, controller.state.stage)
+        assertTrue(io.pendingPreparation)
+        assertEquals(1, io.offerRequests)
+        assertFalse(io.saved)
+        assertTrue(io.writes.none { it.first in setOf(OttaiConstants.CHAR_DESTRUCTIVE, OttaiConstants.CHAR_OTA_CONTROL) })
+    }
+
+    @Test fun cnV20FreshOtaUses03AndPreparesOnlyAfterVerifiedReadbackAndBind() {
+        val (controller, io) = normal(version = V20_SOURCE, target = V20_TARGET,
+            withoutKeys = true, packageBytes = testV20Gbl())
+        finishFreshCloudAuth(io)
+        assertEquals(OttaiFirmwareStage.READY, controller.state.stage)
+        assertNull(io.refresh)
+        controller.install()
+        while (controller.state.stage == OttaiFirmwareStage.INSTALLING) { io.tick(); io.acknowledge() }
+        assertTrue(io.saved)
+        assertNull(io.refresh)
+        assertArrayEquals(byteArrayOf(0x03), io.writes.last().second)
+        assertEquals(OttaiConstants.CHAR_OTA_CONTROL, io.writes.last().first)
+        val answer = requireNotNull(io.readAnswer)
+        io.readAnswer = { ch -> if (ch == OttaiConstants.CHAR_SOFTWARE_VERSION) V20_TARGET.toByteArray() else answer(ch) }
+        io.tick()
+        io.connected!!(Result.success(OttaiFirmwareGatt(251, bootloaderOnly = false, hasOta = true)))
+        finishFreshCloudAuth(io)
+        assertEquals(OttaiFirmwareStage.PREPARATION_READY, controller.state.stage)
+        assertTrue(io.reported)
+        assertNull(io.refresh)
+        io.fresh = materials.copy(deviceVersion = V20_TARGET, coefficient = List(14) { "1.0" }.joinToString(","),
+            calibrationValueK = 1.0, calibrationValueB = -2.0)
+        controller.prepareOnly()
+        repeat(4) { io.tick(); io.acknowledge() }
+        assertEquals(OttaiFirmwareStage.COMPLETE, controller.state.stage)
+        assertTrue(io.cleared)
+        val packets = io.writes.filter { it.first == OttaiConstants.CHAR_DESTRUCTIVE }.map { it.second }
+        assertEquals(listOf(60, 17), packets.map { it.size })
+        assertEquals(listOf(9, 11), packets.map { it[0].toInt() })
+        assertTrue(io.writes.none { it.first in setOf(OttaiConstants.CHAR_COMMAND, OttaiConstants.CHAR_CURRENT_TIME,
+            OttaiConstants.CHAR_MAX_ACTIVE_TIME) })
     }
 
     @Test fun freshOtaChecksAndFlashesBeforeBindingThenUsesLocalAuthForCalibration() {

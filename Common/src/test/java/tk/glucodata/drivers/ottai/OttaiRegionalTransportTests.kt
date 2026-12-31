@@ -546,6 +546,24 @@ class OttaiRegionalTransportTests {
         }
     }
 
+    @Test fun mandatoryOtaRefusalNeverReadsEvenMatchingCachedBinding() {
+        val server = Server(OttaiConstants.API_BASE)
+        server.businessForPath = { path ->
+            if (path.endsWith("/bindV3")) JSONObject().put("code", "OTA_UPGRADE_REQUIRED")
+            else JSONObject("""{"code":"OK","data":{"mac":"001122334455","keyA":"encrypted-key","deviceVersion":"E1.4.0(V2.0.S2637.f)"}}""")
+        }
+        val client = OttaiCloudClient.OtaClient(OttaiConstants.API_BASE,
+            OttaiCloudClient.cnPhoneHeaders("n:synthetic-cn", "synthetic-token", 0L, "synthetic"),
+            server::connection, userId = "synthetic-user")
+        try {
+            assertEquals("OTA_UPGRADE_REQUIRED", assertThrows(OttaiOtaCloudException::class.java) {
+                client.bindMaterials("001122334455", "E1.4.0(V2.0.S2637.f)")
+            }.businessCode)
+            assertEquals(2, server.calls.size)
+            assertTrue(server.calls.none { it.url.endsWith("/deviceBind/getBindDevice") })
+        } finally { client.close() }
+    }
+
     @Test fun expiredAccountDoesNotTriggerBindFallbackRequests() {
         val server = Server()
         server.business = JSONObject().put("code", OttaiCloudClient.BIZ_TOKEN_INVALID)

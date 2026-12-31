@@ -162,8 +162,10 @@ internal fun OttaiFirmwareDialogContent(
     val expired = state?.errorCode?.contains(OttaiCloudClient.BIZ_TOKEN_INVALID, true) == true
     LaunchedEffect(stage) {
         if (action != FirmwareAction.DISCARD) {
-            if (working && stage in setOf(OttaiFirmwareStage.COMPLETE, OttaiFirmwareStage.PREPARATION_READY,
-                    OttaiFirmwareStage.FAILED, OttaiFirmwareStage.CLOSED)) {
+            val preparationRedirectedToOffer = action == FirmwareAction.PREPARE &&
+                stage in setOf(OttaiFirmwareStage.READY, OttaiFirmwareStage.NO_UPDATE, OttaiFirmwareStage.CHECK_FAILED)
+            if (working && (preparationRedirectedToOffer || stage in setOf(OttaiFirmwareStage.COMPLETE,
+                    OttaiFirmwareStage.PREPARATION_READY, OttaiFirmwareStage.FAILED, OttaiFirmwareStage.CLOSED))) {
                 working = false
                 action = null
             } else if (!working &&
@@ -225,6 +227,10 @@ internal fun OttaiFirmwareDialogContent(
                     }))
                     else -> {
                         status?.let { Text(it) }
+                        state?.errorCode?.takeIf { stage == OttaiFirmwareStage.CHECK_FAILED && it.isNotBlank() }?.let {
+                            Text(stringResource(R.string.ottai_ota_error_code, it),
+                                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
                         if (checkRunning) LinearWavyProgressIndicator(modifier = Modifier.fillMaxWidth())
                         if (canChooseMode) {
                             AdaptiveButtonRow {

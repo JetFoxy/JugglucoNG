@@ -271,7 +271,7 @@ class OttaiFirmwareConnectTests {
             // The shadow ACKs writes immediately. Queue the reboot callback first so the
             // session processes it after submitWrite returns but before processing the ACK.
             callback.onConnectionStateChange(gatt, BluetoothGatt.GATT_SUCCESS, BluetoothProfile.STATE_DISCONNECTED)
-            session.finishUpdate { outcomes += it.getOrThrow() }
+            session.finishUpdate(OttaiOtaProtocol.FINISH) { outcomes += it.getOrThrow() }
         }
         session.onHandler {}
         assertArrayEquals(byteArrayOf(OttaiOtaProtocol.FINISH), shadowOf(gatt).latestWrittenBytes)

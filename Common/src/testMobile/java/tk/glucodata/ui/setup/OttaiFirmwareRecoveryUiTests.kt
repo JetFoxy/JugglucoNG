@@ -207,4 +207,38 @@ class OttaiFirmwareRecoveryUiTests {
         compose.onAllNodes(isDialog()).assertCountEquals(1)
         compose.onNodeWithText(text(R.string.close)).assertIsDisplayed()
     }
+    @Test fun mandatoryOtaAfterPreparationReturnsToExplicitInstallConfirmation() {
+        var stage by mutableStateOf(OttaiFirmwareStage.PREPARATION_READY)
+        var installed = 0
+        compose.setContent {
+            MaterialTheme(colorScheme = darkColorScheme(), typography = AppTypography) {
+                OttaiFirmwareDialogContent(state = OttaiFirmwareState(stage = stage,
+                    firmware = "E1.4.0(V2.0.S2637.f)", target = "E1.4.1(V2.0.S2642.8)",
+                    totalBytes = 130820, canPrepareParameters = stage == OttaiFirmwareStage.PREPARATION_READY),
+                    pending = true, onPrepare = { stage = OttaiFirmwareStage.PREPARING },
+                    onInstall = { installed++; stage = OttaiFirmwareStage.INSTALLING },
+                    onDiscard = {}, onLeave = {})
+            }
+        }
+        compose.onNodeWithText(text(R.string.ottai_ota_parameters)).performClick()
+        compose.onAllNodesWithText(text(R.string.ottai_ota_parameters)).onLast().performClick()
+        compose.runOnIdle { stage = OttaiFirmwareStage.CHECKING }
+        compose.runOnIdle { stage = OttaiFirmwareStage.READY }
+        compose.onNodeWithText(text(R.string.ottai_ota_install)).assertIsDisplayed().performClick()
+        assertEquals(0, installed)
+        compose.onNodeWithText(text(R.string.ottai_ota_confirm)).assertIsDisplayed()
+        compose.onAllNodesWithText(text(R.string.ottai_ota_install)).onLast().performClick()
+        compose.runOnIdle { assertEquals(1, installed) }
+    }
+
+    @Test fun firmwareCheckFailureDisplaysTheBoundedDiagnosticCode() {
+        compose.setContent {
+            MaterialTheme {
+                OttaiFirmwareDialogContent(state = OttaiFirmwareState(stage = OttaiFirmwareStage.CHECK_FAILED,
+                    errorCode = "gbl_header"), onDiscard = {}, onLeave = {})
+            }
+        }
+        compose.onNodeWithText(context.getString(R.string.ottai_ota_error_code, "gbl_header")).assertIsDisplayed()
+    }
+
 }

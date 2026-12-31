@@ -102,7 +102,15 @@ class SetupScanHandoffWiringTests {
         val pending = section(connect, "if (OttaiFirmwareSession.hasPendingTransfer(context, canonical))", "val storedState")
         assertTrue(pending.contains("fullModeGuard { openFirmware(setupAddress.orEmpty()) }"))
         assertTrue(pending.endsWith("return } "))
-        assertFalse(connect.substring(connect.indexOf("val storedState")).contains("openFirmware("))
+        // Normal setup stays inline. Only an explicit cloud-mandated OTA may open the
+        // existing firmware dialog after preparation has released its BLE session.
+        val normal = connect.substring(connect.indexOf("val storedState"))
+        val mandatory = "else if (error.contains(OttaiCloudClient.BIZ_OTA_UPGRADE_REQUIRED, true)) { " +
+            "showStatus(context.getString(R.string.ottai_ota_upgrade_required), error = true) " +
+            "fullModeGuard { openFirmware(setupAddress) } }"
+        assertTrue("mandatory OTA opens firmware controls", normal.contains(mandatory))
+        assertFalse("no other inline setup path opens firmware", normal.replace(mandatory, "").contains("openFirmware("))
+        assertTrue(normal.indexOf(mandatory) > normal.indexOf("awaitOttaiPreparation("))
         assertFalse(connect.contains("AlertDialog("))
         assertFalse(wizard.contains("OttaiSetupStep.FIRMWARE"))
         assertTrue(wizard.contains("if (showFirmware) OttaiFirmwareDialog("))

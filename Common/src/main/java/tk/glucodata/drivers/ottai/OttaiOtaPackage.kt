@@ -7,7 +7,7 @@ import java.nio.ByteOrder
 import java.security.MessageDigest
 import java.util.zip.CRC32
 
-/** GBL v3 envelope validation, not a replacement for the sensor's signature verification. */
+/** GBL envelope validation, not a replacement for the sensor's signature verification. */
 internal class OttaiOtaPackage private constructor(
     private val content: ByteArray,
     val sha256: String,
@@ -27,7 +27,10 @@ internal class OttaiOtaPackage private constructor(
         fun parse(bytes: ByteArray): OttaiOtaPackage {
             require(bytes.size in 28..MAX_BYTES) { "gbl_size" }
             fun u32(at: Int): Long = ByteBuffer.wrap(bytes, at, 4).order(ByteOrder.LITTLE_ENDIAN).int.toLong() and 0xffffffffL
-            require(u32(0) == HEADER && u32(4) == 8L && u32(8) ushr 24 == 3L) { "gbl_header" }
+            val legacyHeader = u32(4) == 8L && u32(8) ushr 24 == 3L
+            // CN V2.0 hardware (#1386): extended header and CRC16/MODBUS END payload.
+            val extendedHeader = u32(4) == 12L && u32(8) == 0x08000000L
+            require(u32(0) == HEADER && (legacyHeader || extendedHeader)) { "gbl_header" }
             var at = 0
             var end = -1
             while (at < bytes.size) {
@@ -46,7 +49,18 @@ internal class OttaiOtaPackage private constructor(
                 }
             }
             require(end > 0 && bytes.copyOfRange(end, bytes.size).all { it == 0xff.toByte() }) { "gbl_end" }
-            require(CRC32().apply { update(bytes, 0, end) }.value == 0x2144df1cL) { "gbl_crc" }
+            val validCrc = if (legacyHeader) {
+                CRC32().apply { update(bytes, 0, end) }.value == 0x2144df1cL
+            } else {
+                // END tag is 8-byte header + four-byte (zero-extended CRC16) payload.
+                var crc = 0xffff
+                for (i in 0 until end - 12) {
+                    crc = crc xor (bytes[i].toInt() and 255)
+                    repeat(8) { crc = if (crc and 1 != 0) (crc ushr 1) xor 0xa001 else crc ushr 1 }
+                }
+                u32(end - 4) == crc.toLong()
+            }
+            require(validCrc) { "gbl_crc" }
             val digest = MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it.toInt() and 255) }
             return OttaiOtaPackage(bytes.copyOf(), digest)
         }
@@ -91,6 +105,19 @@ internal object OttaiOtaProtocol {
         return if (parts.first() == BigInteger.ONE)
             parts.getOrNull(1)?.toString()?.toIntOrNull() ?: -1 else -1
     }
+
+
+    // Only the composite V2.0.S build family has hardware evidence for this protocol (#1386).
+    // Do not assume arbitrary later major/minor profiles use the same factory format.
+    fun isCnV20Profile(version: String): Boolean {
+        val profile = application(version) ?: return false
+        return profile.composite && profile.numbers == listOf(BigInteger.valueOf(2L), BigInteger.ZERO) &&
+            profile.build.matches(Regex("\\.S[0-9]+\\.[A-Za-z0-9]+"))
+    }
+
+    fun factoryParameterLevel(version: String): Int = if (isCnV20Profile(version)) 8 else minor(version)
+
+    fun finishCommand(source: String): Byte = if (isCnV20Profile(source)) 0x03 else FINISH
 
     fun sameVersion(left: String, right: String): Boolean {
         val from = version(left) ?: return false

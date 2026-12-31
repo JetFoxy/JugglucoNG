@@ -1406,6 +1406,7 @@ object OttaiCloudClient {
         /** Bind after BLE identity proof; recover a previous/lost successful bind read-only. */
         fun bindMaterials(mac: String, firmware: String): DeviceResp {
             if (userId.isBlank()) throw OttaiOtaCloudException("ota_session")
+            val strictOtaRequired = OttaiOtaProtocol.isCnV20Profile(firmware)
             val body = bindRequestBody(mac, firmware, userId, now(), BindContract.V3, apiBase)
             fun matching(response: JSONObject): DeviceResp? = parseDeviceResp(response)?.takeIf {
                 OttaiConstants.canonicalSensorId(it.mac) == OttaiConstants.canonicalSensorId(mac) &&
@@ -1418,7 +1419,8 @@ object OttaiCloudClient {
                 if (closed || Thread.currentThread().isInterrupted ||
                     (error is OttaiOtaCloudException && (error.diagnostic == "cancelled" ||
                         error.diagnostic.startsWith("ota_exchange") ||
-                        error.businessCode.equals(BIZ_TOKEN_INVALID, true)))) throw error
+                        error.businessCode.equals(BIZ_TOKEN_INVALID, true) ||
+                        (strictOtaRequired && error.businessCode.equals(BIZ_OTA_UPGRADE_REQUIRED, true))))) throw error
                 error
             }
             // Do not repeat a state-changing request: the server may have committed the bind
@@ -1428,7 +1430,8 @@ object OttaiCloudClient {
                     ?.let { return it }
             } catch (error: Exception) {
                 if (error is OttaiOtaCloudException && (error.diagnostic == "cancelled" ||
-                        error.businessCode.equals(BIZ_TOKEN_INVALID, true))) throw error
+                        error.businessCode.equals(BIZ_TOKEN_INVALID, true) ||
+                        (strictOtaRequired && error.businessCode.equals(BIZ_OTA_UPGRADE_REQUIRED, true)))) throw error
             }
             throw failure
         }

@@ -57,7 +57,7 @@ internal interface OttaiFirmwareIo {
     fun read(service: UUID, characteristic: UUID, done: (Result<ByteArray>) -> Unit)
     fun readOptional(service: UUID, characteristic: UUID, done: (Result<ByteArray>) -> Unit) = read(service, characteristic, done)
     fun write(service: UUID, characteristic: UUID, value: ByteArray, done: (Result<Unit>) -> Unit)
-    fun finishUpdate(done: (Result<OttaiOtaFinish>) -> Unit)
+    fun finishUpdate(command: Byte, done: (Result<OttaiOtaFinish>) -> Unit)
     fun after(delayMs: Long, action: () -> Unit)
     fun prepareImage(version: String, done: (Result<OttaiFirmwareImage?>) -> Unit)
     fun verifyCloudAuth(param: ByteArray, signature: ByteArray, done: (Result<OttaiCloudClient.V3AuthMaterial>) -> Unit)
@@ -66,6 +66,7 @@ internal interface OttaiFirmwareIo {
     fun savedImage(): OttaiFirmwareImage?
     fun preparationPending(): Boolean = false
     fun markPreparationStarted(version: String) {}
+    fun clearPreparationCheckpoint() {}
     fun markTransferStarted(image: OttaiFirmwareImage)
     fun reportVerified(image: OttaiFirmwareImage)
     fun clearRecovery()
@@ -454,7 +455,7 @@ internal class OttaiFirmwareController(
             require(hasOta) { "ota_service_missing" }
             // Fresh mode must finish factory preparation after flashing. Check the offered
             // target (also for saved recovery images) before creating a journal or any OTA write.
-            require(mode != OttaiFirmwareMode.PREACTIVATION || OttaiOtaProtocol.minor(image.target) >= 0) {
+            require(mode != OttaiFirmwareMode.PREACTIVATION || OttaiOtaProtocol.factoryParameterLevel(image.target) >= 0) {
                 "factory_parameter_profile"
             }
             // Durable before the first write. Recovery never downloads a different image.
@@ -471,7 +472,7 @@ internal class OttaiFirmwareController(
     private fun sendNext(transfer: OttaiOtaTransfer) {
         if (transfer.complete) {
             later(OttaiOtaProtocol.WRITE_DELAY_MS) {
-                io.finishUpdate(completion { result ->
+                io.finishUpdate(OttaiOtaProtocol.finishCommand(requireNotNull(installed).source), completion { result ->
                     io.log("ota_finish=$result")
                     update(OttaiFirmwareStage.RECONNECTING)
                     io.disconnect()
@@ -499,16 +500,34 @@ internal class OttaiFirmwareController(
     }
 
     private fun prepareParameters() {
-        val minor = OttaiOtaProtocol.minor(state.firmware)
+        val minor = OttaiOtaProtocol.factoryParameterLevel(state.firmware)
         // Preserve the previous credential-only setup path for an existing unknown profile.
         // Never invent V1 packets for it or use this escape for a flashed/recovery target.
         require(minor >= 0 || (prepareForSetup && installed == null && !state.recovery)) { "factory_parameter_profile" }
         if (minor < 0) io.log("setup_credentials_only=unknown_factory_profile")
-        // Durable before binding: saving keys is not proof that parameter writes finished.
-        io.markPreparationStarted(state.firmware)
         update(OttaiFirmwareStage.PREPARING) { it.copy(errorCode = "") }
-        io.refreshMaterials(state.firmware, completion { fresh ->
+        val done = completion<Result<OttaiRegistry.DeviceMaterials>> { result ->
+            if (result.isFailure) {
+                val error = requireNotNull(result.exceptionOrNull())
+                // An explicit mandatory OTA refusal cannot be satisfied by retrying bind.
+                // Release a preparation-only checkpoint left by an older build, never a transfer journal.
+                val mandatory = error.message.orEmpty().endsWith("_biz=${OttaiCloudClient.BIZ_OTA_UPGRADE_REQUIRED}", true)
+                if (mandatory && installed == null && io.savedImage() == null) {
+                    // Without locally saved keys no factory writes could have started under the
+                    // old checkpoint. Preserve potentially partial factory work if keys exist.
+                    if (io.preparationPending() && materials.authKeys == null) io.clearPreparationCheckpoint()
+                    if (!prepareForSetup) {
+                        state = state.copy(canPrepareParameters = false)
+                        requestOffer(state.firmware) // Explicit install confirmation is still required.
+                        return@completion
+                    }
+                }
+                throw error
+            }
+            val fresh = result.getOrThrow()
             require(OttaiOtaProtocol.materialsVersionMatches(state.firmware, fresh.deviceVersion) && fresh.authKeys != null) { "materials_version" }
+            // Durable before storing keys, not before a cloud request that may reject the bind.
+            io.markPreparationStarted(state.firmware)
             io.persistMaterials(fresh)
             materials = fresh
             if (sessionKey.isEmpty()) {
@@ -523,7 +542,8 @@ internal class OttaiFirmwareController(
                     })
                 }
             } else writeFactoryParameters(minor, fresh)
-        })
+        }
+        io.refreshMaterials(state.firmware) { done(Result.success(it)) }
     }
 
     private fun writeFactoryParameters(minor: Int, fresh: OttaiRegistry.DeviceMaterials) {

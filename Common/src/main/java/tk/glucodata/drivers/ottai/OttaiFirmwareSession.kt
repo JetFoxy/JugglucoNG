@@ -161,8 +161,10 @@ internal class OttaiFirmwareSession private constructor(
             refresh()
         } catch (error: Exception) {
             if (Thread.currentThread().isInterrupted ||
-                error is InterruptedException || (error is OttaiOtaCloudException && error.diagnostic == "cancelled")) throw error
-            val minor = OttaiOtaProtocol.minor(version)
+                error is InterruptedException || (error is OttaiOtaCloudException &&
+                    (error.diagnostic == "cancelled" || (OttaiOtaProtocol.isCnV20Profile(version) &&
+                        error.businessCode.equals(OttaiCloudClient.BIZ_OTA_UPGRADE_REQUIRED, true))))) throw error
+            val minor = OttaiOtaProtocol.factoryParameterLevel(version)
             val reusable = cached.authKeys != null && OttaiOtaProtocol.materialsVersionMatches(version, cached.deviceVersion) &&
                 minor >= 0 && (minor < 6 || runCatching { OttaiOtaProtocol.coefficientPacket(cached.coefficient) }.isSuccess) &&
                 (minor < 8 || (cached.calibrationValueK?.isFinite() == true && cached.calibrationValueB?.isFinite() == true))
@@ -532,8 +534,8 @@ internal class OttaiFirmwareSession private constructor(
         return accepted
     }
 
-    override fun finishUpdate(done: (Result<OttaiOtaFinish>) -> Unit) {
-        val accepted = submitWrite(OttaiConstants.SERVICE_OTA, OttaiConstants.CHAR_OTA_CONTROL, byteArrayOf(OttaiOtaProtocol.FINISH)) { result ->
+    override fun finishUpdate(command: Byte, done: (Result<OttaiOtaFinish>) -> Unit) {
+        val accepted = submitWrite(OttaiConstants.SERVICE_OTA, OttaiConstants.CHAR_OTA_CONTROL, byteArrayOf(command)) { result ->
             done(result.map { OttaiOtaFinish.ACKNOWLEDGED })
         }
         // GATT callbacks are queued on this owner. Only a write accepted by Android can
@@ -706,6 +708,7 @@ internal class OttaiFirmwareSession private constructor(
         require(!hasPendingTransfer(context, sensorId)) { "recovery_clear" }
     }
     override fun preparationPending(): Boolean = hasPendingPreparation(context, sensorId)
+    override fun clearPreparationCheckpoint() = clearPreparation(context, sensorId)
     override fun markPreparationStarted(version: String) = markPreparation(context, sensorId, address, version)
     override fun log(message: String) { logi("OttaiOTA") { message } }
 
