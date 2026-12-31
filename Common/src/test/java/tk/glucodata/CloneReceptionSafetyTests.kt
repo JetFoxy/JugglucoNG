@@ -99,7 +99,11 @@ class CloneReceptionSafetyTests {
         assertTrue(windowFn.contains("jhistorySyncSensorWindow"))
         assertTrue(cmdline.contains("void javaMirrorSyncSensorWindow("))
 
-        assertTrue(commands.contains("mirrorSyncRecentSensorForPath(namesv, sendindex, startpos, cloneTransport"))
+        val stream = commands.substringAfter("if((gegs->dowith&streamupdatebit)==streamupdatebit)")
+            .substringBefore("if((gegs->dowith&starthistoryupdate)")
+        assertTrue(stream.contains("mirrorLocalSensorIndex(namesv, sendindex, wearCloneReceiver)"))
+        val guarded = stream.substringAfter("if (refreshMirrorReceivedStream(localIndex)) {", "")
+        assertTrue(guarded.startsWith(" if (!wearCloneReceiver || localIndex >= 0) processglucosevalue(localIndex,startpos); mirrorSyncRecentSensorForPath(namesv, localIndex, startpos, cloneTransport"))
         assertTrue(commands.contains("mirrorPollHasExportableReading(hist, el, libreLanes)"))
         assertTrue(commands.contains("hist->getRawForPoll(el)"))
         assertTrue(commands.contains("earliestUpdatedTimeMs < anchorTimeMs"))

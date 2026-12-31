@@ -137,7 +137,7 @@ int alignadd(int was,int bij) {
 extern bool receivelastpos(const lastpos_t *data) ;
 
 static bool savefileonce(const struct fileonce_t *gegs, int cloneTransport,
-                         const char *cloneConnectionIdentity);
+                         const char *cloneConnectionIdentity, bool wearCloneReceiver);
 
 static std::string mirrorSensorSerial(int sendindex) {
     if(sendindex < 0 || !sensors) {
@@ -162,6 +162,15 @@ static std::string extractMirrorSensorSerial(std::string_view name) {
         return {};
     }
     return std::string(rest.substr(0, slash));
+}
+
+// The watch's sender index does not select a local sensor. An absent exact
+// directory identity is normal while the first stream precedes its roster.
+static int mirrorLocalSensorIndex(std::string_view path, int sendindex,
+                                  bool wearCloneReceiver) {
+    if (!wearCloneReceiver) return sendindex;
+    const auto serial = extractMirrorSensorSerial(path);
+    return sensors && !serial.empty() ? sensors->sensorindex(std::string_view(serial)) : -1;
 }
 
 static std::string mirrorSensorSerialForPath(std::string_view path, int sendindex) {
@@ -195,6 +204,16 @@ static bool mirrorPollHasExportableReading(const SensorGlucoseData *hist,
     const uint16_t rawVal = hist->getRawForPoll(el);
     return rawVal > 0 && el->id >= 0 &&
            el->t > 1598911200u && el->t < 2145909600u;
+}
+
+// A Clone file write extends the on-disk stream but not a mapping's published
+// logical size. Do not process an older terminal if a newly advertised range
+// cannot be made visible yet. New/unlisted native slots are retried by roster.
+static bool refreshMirrorReceivedStream(int localIndex) {
+    if (!sensors || localIndex < 0) return true;
+    if (auto *hist = sensors->getSensorData(localIndex))
+        return hist->refreshMirrorPollStorage();
+    return true;
 }
 
 static void mirrorSyncRecentSensorForPath(std::string_view path, int sendindex,
@@ -918,8 +937,9 @@ for(int it=0;it<len;) {
                 return {it,comlen};
                 }
 extern                bool updateDevices() ;
-            flushPendingMirrorSensorSyncs(cloneTransportCode(),
-                                          cloneConnectionIdentity.c_str());
+            if (!wearCloneReceiver)
+                flushPendingMirrorSensorSyncs(cloneTransportCode(),
+                                              cloneConnectionIdentity.c_str());
             // Mark imported records as Clone before Java rebuilds the callback
             // roster.  Primary Clone selection is driven by live stream data,
             // not by the receiver's global current-sensor field.
@@ -1044,7 +1064,7 @@ extern                bool updateDevices() ;
                 break;
                 }
             ret=savefileonce(gegs, cloneTransportCode(),
-                             cloneConnectionIdentity.c_str());
+                             cloneConnectionIdentity.c_str(), wearCloneReceiver);
             } break;
         default:;
         }
@@ -1469,12 +1489,63 @@ static bool startedreceiving() {
 #include        <filesystem>
 #include "strsepconcat.hpp"
 */
+// A WCS roster frame contains the sender's high-water mark followed by complete
+// sparse descriptors. Validate the entire frame before changing the local roster.
+// Never apply its high-water mark, index offsets, or source list links to our map.
+static bool mergeWearCloneRoster(const fileonce_t *gegs, const uint8_t *payload,
+                                int cloneTransport, const char *cloneConnectionIdentity) {
+    if (!sensors || gegs->nr < 2 || gegs->gegs[0].off != 0 ||
+        gegs->gegs[0].len != sizeof(int32_t)) return false;
+    int32_t high;
+    memcpy(&high, payload, sizeof(high));
+    payload += sizeof(high);
+    if (high < 0) return false;
+    std::vector<sensor> records;
+    records.reserve(gegs->nr - 1);
+    for (int i = 1; i < gegs->nr; ++i) {
+        const auto &part = gegs->gegs[i];
+        if (part.len != sizeof(sensor) || part.off < static_cast<int>(sizeof(sensor)) ||
+            part.off % sizeof(sensor) != 0 || part.off / static_cast<int>(sizeof(sensor)) - 1 > high)
+            return false;
+        sensor incoming;
+        memcpy(&incoming, payload, sizeof(incoming));
+        payload += sizeof(incoming);
+        const auto name = incoming.fullname();
+        if (name.empty() || incoming.name[sensornamelen] != '\0' ||
+            name == "." || name == ".." || name.find('/') != std::string_view::npos ||
+            incoming.wasRemovedByUser()) return false;
+        records.push_back(incoming);
+    }
+    std::vector<int> localSlots;
+    for (const auto &record : records) {
+        const auto index = sensors->mergeWearCloneRosterRecord(record);
+        if (index < 0) return false;
+        localSlots.push_back(index);
+    }
+    sensors->setindices();
+    // The full sender pass writes stream files and their completion before its
+    // roster. For newly discovered slots, process that already-received fresh
+    // terminal now (reactivateFromData refuses user-removed records). Existing
+    // slots cannot be re-finished by the sender's local lifecycle metadata.
+    for (size_t i = 0; i < localSlots.size(); ++i) {
+        if (refreshMirrorReceivedStream(localSlots[i]))
+            processglucosevalue(localSlots[i], -1);
+        // Unlike ordinary Clone's shared pending path list, these are exactly
+        // the authenticated watch's descriptors, not another host's pending data.
+        javaMirrorSyncSensor(records[i].name, true, cloneTransport, cloneConnectionIdentity);
+    }
+    return true;
+}
+
 static bool savefileonce(const struct fileonce_t *gegs, int cloneTransport,
-                         const char *cloneConnectionIdentity) {
+                         const char *cloneConnectionIdentity, bool wearCloneReceiver) {
     const int nr=gegs->nr;
     const uint8_t *start=reinterpret_cast<const uint8_t*>(&gegs->gegs[nr]);
     const char *name=reinterpret_cast<const char *>(start);
     const std::string_view namesv{name};
+    if (wearCloneReceiver && namesv == "sensors/sensors.dat")
+        return mergeWearCloneRoster(gegs, start + gegs->namelen, cloneTransport,
+                                   cloneConnectionIdentity);
     int fp=filedata.open(name);
     LOGGERTAG("savefileonce %s %d show=%d\n",name,nr, (gegs->dowith&startcalibratedupdate));
     if(fp<0)
@@ -1501,8 +1572,9 @@ static bool savefileonce(const struct fileonce_t *gegs, int cloneTransport,
     }
     if((gegs->dowith&startcalibratedupdate)==startcalibratedupdate) {
         const auto [sendindex,startpos,history]= getcaliinfo(gegs,start);
-        setcalibratedstart(sendindex,startpos,history);
-        mirrorSyncSensorForPath(namesv, sendindex, true, cloneTransport,
+        const int localIndex = mirrorLocalSensorIndex(namesv, sendindex, wearCloneReceiver);
+        if (!wearCloneReceiver || localIndex >= 0) setcalibratedstart(localIndex,startpos,history);
+        mirrorSyncSensorForPath(namesv, localIndex, true, cloneTransport,
                                 cloneConnectionIdentity);
 /*
         int namelen=gegs->namelen-1;
@@ -1518,16 +1590,20 @@ static bool savefileonce(const struct fileonce_t *gegs, int cloneTransport,
      else {
         if((gegs->dowith&streamupdatebit)==streamupdatebit) {
                 const auto [sendindex,startpos]=getstartinfo(gegs,start);
-                processglucosevalue(sendindex,startpos);
-                mirrorSyncRecentSensorForPath(namesv, sendindex, startpos, cloneTransport,
-                                              cloneConnectionIdentity);
+                const int localIndex = mirrorLocalSensorIndex(namesv, sendindex, wearCloneReceiver);
+                if (refreshMirrorReceivedStream(localIndex)) {
+                    if (!wearCloneReceiver || localIndex >= 0) processglucosevalue(localIndex,startpos);
+                    mirrorSyncRecentSensorForPath(namesv, localIndex, startpos, cloneTransport,
+                                                  cloneConnectionIdentity);
+                }
 
                 }
         else {
                 if((gegs->dowith&starthistoryupdate)==starthistoryupdate) {
                         const auto [sendindex,startpos]=getstartinfo(gegs,start);
-                        sethistorystart(sendindex,startpos);
-                        mirrorSyncSensorForPath(namesv, sendindex, true, cloneTransport,
+                        const int localIndex = mirrorLocalSensorIndex(namesv, sendindex, wearCloneReceiver);
+                        if (!wearCloneReceiver || localIndex >= 0) sethistorystart(localIndex,startpos);
+                        mirrorSyncSensorForPath(namesv, localIndex, true, cloneTransport,
                                                 cloneConnectionIdentity);
                         }
              }
@@ -1553,7 +1629,7 @@ static bool savefileonce(const struct fileonce_t *gegs, int cloneTransport,
             javaImportCloneJournalSnapshot(json.c_str(), cloneTransport);
         }
     }
-    if (isMirrorSensorInfoPath(namesv) || isMirrorSensorDataPath(namesv)) {
+    if (!wearCloneReceiver && (isMirrorSensorInfoPath(namesv) || isMirrorSensorDataPath(namesv))) {
         queueMirrorSyncSensorForPath(namesv, isMirrorSensorDataPath(namesv));
     }
     // Some mirror sessions do not follow sensors.dat with sresetdevices. Mark

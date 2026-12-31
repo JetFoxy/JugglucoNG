@@ -26,6 +26,11 @@
 #include <stdlib.h>
 #include <string>
 #include <array>
+#include <algorithm>
+#include <atomic>
+#include <utility>
+#include <memory>
+#include <limits>
 #include <string_view>
 #include <vector>
 #include <new>
@@ -316,10 +321,26 @@ void shrink(size_t siz) {
 template <class T> class Mmap {
 protected:
 size_t  len;
+// Optional stable virtual-address reservation for externally growing files.
+// The logical size remains the verified file extent, not the reservation.
+// Only the owner may extend it; lock-free readers can keep existing addresses.
+struct StableGrowth {
+    size_t reservedBytes, protectedBytes, pageSize;
+    dev_t device;
+    ino_t inode;
+    std::atomic<size_t> visibleBytes;
+    StableGrowth(size_t reserve, size_t protect, size_t page, dev_t dev, ino_t ino, size_t visible)
+        : reservedBytes(reserve), protectedBytes(protect), pageSize(page), device(dev), inode(ino), visibleBytes(visible) {}
+};
+std::unique_ptr<StableGrowth> stableGrowth;
 void *buf;
 
+static size_t roundMappingPages(size_t bytes, size_t page) {
+    if (!page || bytes > std::numeric_limits<size_t>::max() - (page - 1)) return 0;
+    return ((bytes + page - 1) / page) * page;
+}
 
-void *mopen(const char *filename) {
+void *mopen(const char *filename, size_t reserveCount = 0) {
 	if(!filename)
 		return nullptr;
       int    fp= open(filename,O_RDWR|O_CREAT,S_IRUSR |S_IWUSR);
@@ -343,6 +364,36 @@ void *mopen(const char *filename) {
 		}
 	else
 		len=st.st_size;
+#ifndef _WIN32
+        // Reserve only address space: do not grow the file to the reservation
+        // or read its unbacked pages. Protect the tail until later authenticated
+        // mirror writes have extended the same backing inode. Unlike extend(),
+        // this never moves an already published data() pointer.
+        if (len && reserveCount <= std::numeric_limits<size_t>::max() / sizeof(T)) {
+            const size_t requested = reserveCount * sizeof(T);
+            const long page = sysconf(_SC_PAGESIZE);
+            if (requested > len && page > 0) {
+                const size_t initial = roundMappingPages(len, page);
+                const size_t reserved = roundMappingPages(requested, page);
+                if (initial && reserved > initial) {
+                    std::unique_ptr<StableGrowth> growth(new(std::nothrow) StableGrowth(
+                        reserved, initial, page, st.st_dev, st.st_ino, len));
+                    if (growth) {
+                        void *address = mmap(nullptr, reserved, PROT_NONE, MAP_SHARED, fp, 0);
+                        if (address != MAP_FAILED) {
+                            if (mprotect(address, initial, PROT_READ | PROT_WRITE) == 0) {
+                                stableGrowth = std::move(growth);
+                                close(fp);
+                                return address;
+                            }
+                            munmap(address, reserved);
+                        }
+                    }
+                    LOGAR("Stable file growth reservation unavailable; retaining initial capacity");
+                }
+            }
+        }
+#endif
         void *mmapbuf=mmap(NULL, len, PROT_READ |PROT_WRITE,MAP_SHARED, fp, 0);
        close(fp);
        if(mmapbuf== MAP_FAILED) {
@@ -357,16 +408,19 @@ void *mopen(const std::string_view base,const std::string_view endname) {
       }
 public:
 typedef T unittype;
-Mmap(Mmap && ander):len(ander.len),buf(ander.buf) {
+Mmap(Mmap && ander):len(ander.len),stableGrowth(std::move(ander.stableGrowth)),buf(ander.buf) {
 //	LOGSTRING(" Mmap(Mmap && ander)\n");
 	ander.buf=nullptr;
 	}
 Mmap& operator=(Mmap&& ander) {
 //	LOGSTRING("Mmap& operator=(Mmap&& ander) {");
-	this->~Mmap() ;
-	buf=ander.buf;
-	len=ander.len;
-	ander.buf=nullptr;
+    if (this != &ander) {
+        if (buf && buf != MAP_FAILED) munmap(buf, stableGrowth ? stableGrowth->reservedBytes : len);
+        buf=ander.buf;
+        len=ander.len;
+        stableGrowth=std::move(ander.stableGrowth);
+        ander.buf=nullptr;
+    }
 	return *this;
 	}
 Mmap(size_t count):len(count*sizeof(T)),buf(mmap(NULL,len, PROT_READ |PROT_WRITE,MAP_ANONYMOUS|MAP_PRIVATE,-1,0)) {
@@ -378,6 +432,8 @@ if(MAP_FAILED==buf)
 Mmap(const char *filename,size_t  count=0):len(count*sizeof(T)),buf(mopen(filename)) {
 //	LOGGER("Mmap %s %p %zu\n",filename,buf,len);
 }
+Mmap(const char *filename,size_t count,size_t reserveCount):len(count*sizeof(T)),buf(mopen(filename,reserveCount)) {}
+Mmap(const std::string_view base,const std::string_view endname,int count,size_t reserveCount):Mmap(pathconcat(base,endname),count,reserveCount) {}
 Mmap(const std::string_view base,const std::string_view endname,int count=0):Mmap(pathconcat(base,endname),count) { 
 //LOGGER("MMap string_view %s\n",endname.data());
 
@@ -419,9 +475,39 @@ T & operator[](int index)
 	*/
 
 auto count() const {
+    return (stableGrowth ? stableGrowth->visibleBytes.load(std::memory_order_acquire) : len) / sizeof(T);
+    }
 
-	return len/sizeof(T);
-	}
+// Called by the file owner after successful external writes (under its write
+// lock). Verify the same inode / actual backed records before granting readers
+// more capacity. Existing pages are never unmapped, readdressed or truncated.
+bool refreshExternalGrowth(const char *filename, size_t requiredCount) {
+    if (requiredCount <= count()) return buf != nullptr;
+#ifndef _WIN32
+    if (!buf || !stableGrowth || requiredCount > stableGrowth->reservedBytes / sizeof(T)) return false;
+    auto &growth = *stableGrowth;
+    const int fd = open(filename, O_RDONLY | O_CLOEXEC);
+    if (fd < 0) return false;
+    struct stat st{};
+    const bool valid = fstat(fd, &st) == 0 && S_ISREG(st.st_mode) && st.st_size >= 0 &&
+        st.st_dev == growth.device && st.st_ino == growth.inode &&
+        static_cast<uintmax_t>(st.st_size) >= requiredCount * sizeof(T);
+    close(fd);
+    if (!valid) return false;
+    const size_t visible = static_cast<size_t>(std::min<uintmax_t>(st.st_size, growth.reservedBytes));
+    const size_t protect = roundMappingPages(visible, growth.pageSize);
+    if (protect > growth.protectedBytes) {
+        if (mprotect(static_cast<uint8_t *>(buf) + growth.protectedBytes,
+                     protect - growth.protectedBytes, PROT_READ | PROT_WRITE) != 0)
+            return false;
+        growth.protectedBytes = protect;
+    }
+    growth.visibleBytes.store(visible, std::memory_order_release);
+    return true;
+#else
+    return false;
+#endif
+}
 auto size() const {
 	return count();
 	}
@@ -437,7 +523,7 @@ void extend(Ts... args) {
 virtual ~Mmap() {
 //	LOGGER("munmap %p %zu\n",buf,len);
 	if(buf&&buf!=MAP_FAILED) {
-		munmap(buf,len);
+		munmap(buf,stableGrowth ? stableGrowth->reservedBytes : len);
                 buf=nullptr;
                 }
 	}

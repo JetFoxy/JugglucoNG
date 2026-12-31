@@ -48,6 +48,7 @@ jobs:
       - name: Test watch Clone source admission, transport failure and lifecycle
         run: |
           python3 tools/test-wear-clone-source.py
+          python3 tools/test-clone-poll-growth.py
           python3 tools/test-managed-presentation-lifecycle.py
       - name: Test complete HTTPS token and rendezvous replies
         run: python3 tools/test-context-https.py

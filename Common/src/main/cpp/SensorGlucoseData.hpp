@@ -788,7 +788,7 @@ public:
     if (!poll)
       return 0;
     const ptrdiff_t idx = poll - polls.data();
-    if (idx >= 0 && idx < (ptrdiff_t)polls.size())
+    if (idx >= 0 && static_cast<size_t>(idx) < std::min(polls.size(), rawpolls.size()))
       return rawpolls[idx].raw;
     return 0;
   }
@@ -866,6 +866,36 @@ public:
                      info && info->managedFamilyCode() == 9u ? size_t{32 * 24 * 60} : size_t{0}}),
                  static_cast<size_t>(std::numeric_limits<int32_t>::max())));
   }
+  // Ordinary Clone and read-only Watch Clone both write these native arrays
+  // from outside their current mapping. Reserve only the mobile receiver's
+  // poll arrays; Wear/other builds keep their original virtual-space budget.
+  static constexpr size_t externalPollReservation() {
+#if defined(__ANDROID__) && !defined(WEAROS)
+    return maxminutes;
+#else
+    return 0;
+#endif
+  }
+
+  bool refreshMirrorPollStorage() {
+    const std::lock_guard<std::recursive_mutex> writing(pollWriteMutex());
+    const auto *info = getinfo();
+    if (!info) return false;
+    const size_t required = info->pollcount;
+    if (required <= pollStorageCapacity()) return true;
+    // The stream completion follows data, raw and temperature writes. Expose
+    // only backed ranges, and publish the poll array last: readers may already
+    // hold ScanData pointers, so none of these mappings can move.
+    const bool ready = rawpolls.refreshExternalGrowth(pathconcat(sensordir, "rawpolls.dat"), required) &&
+                       temppolls.refreshExternalGrowth(pathconcat(sensordir, "temppolls.dat"), required) &&
+                       polls.refreshExternalGrowth(pathconcat(sensordir, "polls.dat"), required);
+    if (!ready) {
+      LOGGER("Mirror poll range unavailable: required=%zu capacity=%zu\n", required, pollStorageCapacity());
+      return false;
+    }
+    return required <= pollStorageCapacity();
+  }
+
   size_t pollStorageCapacity() const {
     if (!polls.data() || !rawpolls.data() || !temppolls.data())
       return 0;
@@ -1985,11 +2015,11 @@ private:
       : sensordir(sensordir), meminfo(sensordir, infopdat, sizeof(struct Info)),
         historydata(sensordir, "data.dat", initialHistoryBytes()),
         scansize(maxscansize()), scans(sensordir, "current.dat", scansize),
-        polls(sensordir, "polls.dat", pollStorageSize(minimumPollRecords)),
+        polls(sensordir, "polls.dat", pollStorageSize(minimumPollRecords), externalPollReservation()),
         rawpolls(sensordir, "rawpolls.dat",
-                 pollStorageSize(minimumPollRecords)),
+                 pollStorageSize(minimumPollRecords), externalPollReservation()),
         temppolls(sensordir, "temppolls.dat",
-                  pollStorageSize(minimumPollRecords)),
+                  pollStorageSize(minimumPollRecords), externalPollReservation()),
         trends(sensordir, trendsdat, scansize), specstart(spec),
         polluit(baseuit, "polls.dat"), rawpolluit(baseuit, "rawpolls.dat"),
         temppolluit(baseuit, "temppolls.dat"), infopath(baseuit, infopdat),

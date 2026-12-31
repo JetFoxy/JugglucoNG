@@ -27,6 +27,7 @@
 #include <algorithm>
 #include <iostream>
 #include <limits.h>
+#include <mutex>
 #include <string.h>
 #include <time.h>
 #include <vector>
@@ -117,6 +118,7 @@ class Sensoren {
   // sensor *sensorlist();
   int maxhist;
   SensorGlucoseData **hist;
+  mutable std::recursive_mutex rosterMutex;
   int error = 0;
 
 public:
@@ -309,6 +311,7 @@ private:
   }
 
   bool trimTrailingEmptySensorSlots(const char *reason) {
+    const std::lock_guard<std::recursive_mutex> lock(rosterMutex);
     int32_t &lastref = infoblockptr()->last;
     const int32_t oldlast = lastref;
     while (lastref >= 0 && emptyClearedSensorSlot(lastref)) {
@@ -331,6 +334,9 @@ private:
   }
 
   void setmaxhistory(int max) {
+    const std::lock_guard<std::recursive_mutex> lock(rosterMutex);
+    if (max <= maxhist)
+      return;
     LOGGER("setmaxhistory(%d)\n", max);
     SensorGlucoseData **tmphist = new SensorGlucoseData *[max]();
     memcpy(tmphist, hist, sizeof(SensorGlucoseData *) * maxhist);
@@ -342,7 +348,14 @@ private:
 
   int getmaxhistory() const { return maxhist; }
 
+  // Lock order across the codebase: SensorGlucoseData::pollWriteMutex() before
+  // rosterMutex. Any Sensoren path that may construct a SensorGlucoseData
+  // (whose constructor acquires pollWriteMutex() in repairDexcomMinuteSlots())
+  // must hold pollWriteMutex() before acquiring rosterMutex.
   void removeunused() {
+    const std::lock_guard<std::recursive_mutex> pollLock(
+        SensorGlucoseData::pollWriteMutex());
+    const std::lock_guard<std::recursive_mutex> lock(rosterMutex);
     if (const int l = last(); l >= 0 && l < maxhist) {
       SensorGlucoseData *hist = getSensorData(l);
       if (hist && hist->unused()) {
@@ -386,15 +399,17 @@ public:
     return addsensor(std::string_view(name.data(), name.size()));
   }
   int addsensor(const string_view name, size_t minimumPollRecords = 0) {
+    const std::lock_guard<std::recursive_mutex> pollLock(
+        SensorGlucoseData::pollWriteMutex());
+    const std::lock_guard<std::recursive_mutex> lock(rosterMutex);
     LOGGER("addsensor(%.16s)\n", name.data());
     removeunused();
     int endindex = getendindex();
-    infoblockptr()->last++;
+    const int32_t lastpos = ++infoblockptr()->last;
     sensorlistmap();
-    if (last() >= getmaxhistory()) {
-      setmaxhistory(last() * 2);
+    if (lastpos >= getmaxhistory()) {
+      setmaxhistory((lastpos + 1) * 2);
     }
-    const int32_t lastpos = infoblockptr()->last;
     pathconcat sdir(inbasedir, name);
     mkdir(sdir.data(), 0700);
     SensorGlucoseData::initInfoFile(pathconcat(sdir, "info.dat"), 14, 3);
@@ -470,49 +485,60 @@ public:
     if (name.empty()) {
       return nullptr;
     }
-    int ind = sensorindex(name);
-    if (ind < 0) {
-      ind = sensorindexshort(name);
-    }
-    if (ind < 0) {
-      ind = addsensor(name, minimumPollRecords);
-    }
-    if (ind < 0) {
-      return nullptr;
-    }
-    sensorlistmap();
-    const auto fullname = sensorlist()[ind].fullname();
-    if (fullname.empty()) {
-      return nullptr;
-    }
-    pathconcat sdir(inbasedir, fullname);
-    mkdir(sdir.data(), 0700);
-    SensorGlucoseData::initInfoFile(pathconcat(sdir, "info.dat"), 14, 3);
-    if (hist[ind] && hist[ind]->error()) {
-      auto *broken = hist[ind];
-      hist[ind] = nullptr;
-      delete broken;
-    }
-    if (!hist[ind]) {
-      hist[ind] =
-          minimumPollRecords > 0
-              ? new SensorGlucoseData(
-                    sdir, ind,
-                    SensorGlucoseData::DirectStreamCapacity{
-                        minimumPollRecords})
-              : new SensorGlucoseData(sdir, ind);
-      LOGGER("repair hist[%d]=%p\n", ind, hist[ind]);
-    }
-    if (!hist[ind] || hist[ind]->error()) {
-      if (hist[ind]) {
+    int ind = -1;
+    SensorGlucoseData *shell = nullptr;
+    {
+      const std::lock_guard<std::recursive_mutex> pollLock(
+          SensorGlucoseData::pollWriteMutex());
+      const std::lock_guard<std::recursive_mutex> lock(rosterMutex);
+      ind = sensorindex(name);
+      if (ind < 0) {
+        ind = sensorindexshort(name);
+      }
+      if (ind < 0) {
+        ind = addsensor(name, minimumPollRecords);
+      }
+      if (ind < 0) {
+        return nullptr;
+      }
+      sensorlistmap();
+      if (ind >= getmaxhistory()) {
+        setmaxhistory((ind + 1) * 2);
+      }
+      const auto fullname = sensorlist()[ind].fullname();
+      if (fullname.empty()) {
+        return nullptr;
+      }
+      pathconcat sdir(inbasedir, fullname);
+      mkdir(sdir.data(), 0700);
+      SensorGlucoseData::initInfoFile(pathconcat(sdir, "info.dat"), 14, 3);
+      if (hist[ind] && hist[ind]->error()) {
         auto *broken = hist[ind];
         hist[ind] = nullptr;
         delete broken;
       }
-      return nullptr;
+      if (!hist[ind]) {
+        hist[ind] =
+            minimumPollRecords > 0
+                ? new SensorGlucoseData(
+                      sdir, ind,
+                      SensorGlucoseData::DirectStreamCapacity{
+                          minimumPollRecords})
+                : new SensorGlucoseData(sdir, ind);
+        LOGGER("repair hist[%d]=%p\n", ind, hist[ind]);
+      }
+      if (!hist[ind] || hist[ind]->error()) {
+        if (hist[ind]) {
+          auto *broken = hist[ind];
+          hist[ind] = nullptr;
+          delete broken;
+        }
+        return nullptr;
+      }
+      shell = hist[ind];
     }
     if (minimumPollRecords > 0 &&
-        hist[ind]->pollStorageCapacity() < minimumPollRecords) {
+        shell->pollStorageCapacity() < minimumPollRecords) {
       // Geometry is fixed at creation, so a larger request cannot be honoured
       // here. The existing mapping is still perfectly usable, though, and
       // abandoning the call skipped the present/finished flags below -- which
@@ -521,27 +547,34 @@ public:
       // size itself matters.
       LOGGER("ensureDirectStreamShell %.16s capacity=%zu requested=%zu; "
              "active mapping unchanged\n",
-             name.data(), hist[ind]->pollStorageCapacity(),
+             name.data(), shell->pollStorageCapacity(),
              minimumPollRecords);
     }
-    auto *info = hist[ind]->getinfo();
+    auto *info = shell->getinfo();
     // A Dexcom's start comes from the sensor, and its slots are counted from
     // it. A start guessed from mirrored readings must not move it.
     if (starttime > 0 && !(info && info->dexcom)) {
       const std::lock_guard<std::recursive_mutex> writing(SensorGlucoseData::pollWriteMutex());
-      const bool temporary = hist[ind]->hasTemporaryStreamOrigin();
+      const std::lock_guard<std::recursive_mutex> lock(rosterMutex);
+      const bool temporary = shell->hasTemporaryStreamOrigin();
       if (info && (temporary || info->starttime == 0 || starttime <= info->starttime)) {
         info->setStreamStart(starttime);
       }
       if (temporary || sensorlist()[ind].starttime == 0 || starttime < sensorlist()[ind].starttime) {
         sensorlist()[ind].starttime = starttime;
       }
-    } else if (sensorlist()[ind].starttime == 0) {
-      sensorlist()[ind].starttime = hist[ind]->getstarttime();
+    } else {
+      const std::lock_guard<std::recursive_mutex> lock(rosterMutex);
+      if (sensorlist()[ind].starttime == 0) {
+        sensorlist()[ind].starttime = shell->getstarttime();
+      }
     }
-    sensorlist()[ind].present = 1;
-    sensorlist()[ind].reactivateFromData();
-    return hist[ind];
+    {
+      const std::lock_guard<std::recursive_mutex> lock(rosterMutex);
+      sensorlist()[ind].present = 1;
+      sensorlist()[ind].reactivateFromData();
+    }
+    return shell;
   }
   const sensor *getsensor(const int ind) const { return sensorlist() + ind; }
 
@@ -1092,6 +1125,7 @@ public:
   }
 
   int sensorindex(const char *name) const {
+    const std::lock_guard<std::recursive_mutex> lock(rosterMutex);
     const sensor *sens = findsensor(name);
     if (!sens)
       return -1;
@@ -1099,6 +1133,7 @@ public:
   }
 
   int sensorindex(const std::string_view name) const {
+    const std::lock_guard<std::recursive_mutex> lock(rosterMutex);
     const sensor *sens = findsensor(name);
     if (!sens)
       return -1;
@@ -1106,6 +1141,7 @@ public:
   }
 
   int sensorindexshort(const char *name) const {
+    const std::lock_guard<std::recursive_mutex> lock(rosterMutex);
     const sensor *sens = findsensorshort(name);
     if (!sens)
       return -1;
@@ -1113,6 +1149,7 @@ public:
   }
 
   int sensorindexshort(const std::string_view name) const {
+    const std::lock_guard<std::recursive_mutex> lock(rosterMutex);
     const sensor *sens = findsensorshort(name);
     if (!sens)
       return -1;
@@ -1292,6 +1329,7 @@ public:
         const_cast<Sensoren *>(this)->getSensorData(ind));
   }
   SensorGlucoseData *getSensorData(int ind = -1) {
+    std::unique_lock<std::recursive_mutex> lock(rosterMutex);
     if (ind < 0) {
       ind = last();
       if (ind < 0) {
@@ -1314,17 +1352,38 @@ public:
     }
     sensorlistmap();
     if (ind >= getmaxhistory())
-      setmaxhistory(ind * 2);
+      setmaxhistory((ind + 1) * 2);
     const char *name = sensorlist()[ind].name;
     if (!hist[ind]) {
       if (!name[0]) {
         LOGGER("getSensorData sensorlist()[%d].name[0]==0\n", ind);
         return nullptr;
       }
-      LOGGER("getSensorData(%d) %s\n", ind, name);
-      hist[ind] =
-          new SensorGlucoseData(pathconcat(inbasedir, sensorlist()[ind].fullname()), ind);
-      LOGGER("hist[%d]=%p\n", ind, hist[ind]);
+      // Preserve single global lock order (pollWriteMutex before rosterMutex):
+      // SensorGlucoseData's constructor acquires pollWriteMutex() for Dexcom
+      // slot repair, while callers such as ensureSensorShellInternal lock
+      // pollWriteMutex() before calling into Sensoren.
+      lock.unlock();
+      const std::lock_guard<std::recursive_mutex> pollLock(
+          SensorGlucoseData::pollWriteMutex());
+      lock.lock();
+      if (ind > last()) {
+        return nullptr;
+      }
+      sensorlistmap();
+      if (ind >= getmaxhistory())
+        setmaxhistory((ind + 1) * 2);
+      name = sensorlist()[ind].name;
+      if (!hist[ind]) {
+        if (!name[0]) {
+          LOGGER("getSensorData sensorlist()[%d].name[0]==0\n", ind);
+          return nullptr;
+        }
+        LOGGER("getSensorData(%d) %s\n", ind, name);
+        hist[ind] =
+            new SensorGlucoseData(pathconcat(inbasedir, sensorlist()[ind].fullname()), ind);
+        LOGGER("hist[%d]=%p\n", ind, hist[ind]);
+      }
     }
     if (hist[ind]) {
       const bool error = hist[ind]->error();
@@ -1988,6 +2047,30 @@ public:
 #endif
   }
 
+  // An authenticated watch source can be a second Clone source. Its native
+  // slot is an outgoing wire index, not an identifier in this phone's roster.
+  // Match exact directory identity and append without initializing info.dat:
+  // the source already sent that file ahead of the roster.
+  int mergeWearCloneRosterRecord(const sensor &incoming) {
+    const std::lock_guard<std::recursive_mutex> lock(rosterMutex);
+    const auto name = incoming.fullname();
+    if (name.empty()) return -1;
+    if (const int existing = sensorindex(name); existing >= 0)
+      return existing; // preserve local lifecycle, including user removal
+    if (last() >= LISTEND - 1) return -1;
+    const int index = ++infoblockptr()->last;
+    sensorlistmap();
+    if (index >= getmaxhistory())
+      setmaxhistory((index + 1) * 2);
+    auto &local = sensorlist()[index];
+    local = incoming;
+    local.next = local.prev = 0;
+    // Only an actual fresh terminal already present in the receiver's data
+    // can reactivate this record. The sender's local finished bit is unrelated.
+    local.finished = sensorFinished;
+    return index;
+  }
+
   // Existing Clone framing supports sparse subdata writes. Keep the sender's
   // original sensor indices (stream/info commands refer to them); never copy
   // another lane's descriptor or linked-list/selection metadata. The receiver
@@ -2315,6 +2398,7 @@ public:
 
 public:
   void makelinks(const int index, int previndex) {
+    const std::lock_guard<std::recursive_mutex> lock(rosterMutex);
     LOGGER("makelinks(%d,%d)\n", index, previndex);
     sensor *sens = getsensor(index);
     if (previndex < 0) {
@@ -2323,6 +2407,7 @@ public:
       placesensorinlist(sens, index, previndex);
   }
   void setindices() {
+    const std::lock_guard<std::recursive_mutex> lock(rosterMutex);
     const int lastpos = last();
     LOGGER("setindices %d\n", lastpos);
     if (lastpos < 0)
@@ -2339,6 +2424,7 @@ public:
 
 private:
   bool removelinks(int index) {
+    const std::lock_guard<std::recursive_mutex> lock(rosterMutex);
     sensor *sens = getsensor(index);
     int wasprev = sens->prev;
     int wasnext = sens->next;
