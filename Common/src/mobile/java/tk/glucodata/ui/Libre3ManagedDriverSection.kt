@@ -64,7 +64,7 @@ internal fun Libre3ManagedDriverSection() {
     var selectedVersion by remember { mutableStateOf<String?>(null) }
     LaunchedEffect(reload) {
         val (version, installedLabels) = withContext(Dispatchers.IO) {
-            val identities = Libre3Persistence.loadIdentities(context)
+            val identities = Libre3Persistence.loadIdentitiesForSettings(context)
             val version = Libre3Persistence.selectedIdentityVersion(context)
             version to identities.map { identity -> version?.let { identity.label.removePrefix("$it/") } ?: identity.label }
         }

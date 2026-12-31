@@ -21,10 +21,11 @@ a stored PIN or address needs one NFC scan.
 2. Keep a working independent glucose reader available during this first test.
 3. Open **Sensors → Add sensor → Libre → Libre 3**. After pairing a sensor with
    the managed driver, the same page also appears under **Settings → Devices**.
-4. For Libre 3 and 3 Plus, the first NFC scan verifies and saves the bundled
-   credentials offline. To set them up in advance or restore them after removal,
-   expand **Connection credentials** and tap **Set up credentials**. Import a
-   Lingo identity file here before scanning a Lingo.
+4. On a fresh distribution install, opening Libre 3 settings verifies and saves
+   the bundled Libre 3 / 3 Plus credentials offline. The first NFC scan can also
+   do this independently. After deliberate removal, expand **Connection
+   credentials** and tap **Set up credentials** to restore them. Import a Lingo
+   identity file here before scanning a Lingo.
 5. Leave **Use LibreView account ID** enabled for sensors started by
    Juggluco. An absent account ID refuses the scan with the legacy 0xF8 result.
    Only choose this phone's own ID deliberately, for the intended activation.
@@ -149,6 +150,9 @@ services used are the generic managed-sensor mirror and lifecycle services.
 - Minute values and gap-filling five-minute values use the stock native mirror
   path, preserving downstream calibration. New Libre 3 shells have 32 days of
   minute capacity, including the full 15-day wear interval without a mirror rebase.
+- During reconnect, a temporary Keystore outage backs off and retries when no
+  usable authorization is available. If saving the cached key fails after full
+  authorization, the authenticated link continues streaming.
 - Remove increments a credential revision under the same lock used by installs
   and kAuth saves. Work begun before removal cannot reinstall or cache credentials;
   active drivers also close their authenticated links.

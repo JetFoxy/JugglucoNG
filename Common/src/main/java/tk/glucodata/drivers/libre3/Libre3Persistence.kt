@@ -54,7 +54,7 @@ internal object Libre3SecretBox {
     }
 
     /** Null when the blob is not ours (restored from another device, or the key was reset). */
-    fun open(sealed: String?): ByteArray? {
+    fun open(sealed: String?, onUnavailable: () -> Unit = {}): ByteArray? {
         if (sealed.isNullOrEmpty()) return null
         return try {
             val all = Base64.decode(sealed, Base64.NO_WRAP)
@@ -63,6 +63,11 @@ internal object Libre3SecretBox {
             cipher.init(Cipher.DECRYPT_MODE, key(), GCMParameterSpec(128, all, 1, ivLen))
             cipher.doFinal(all, 1 + ivLen, all.size - 1 - ivLen)
         } catch (t: Throwable) {
+            // A corrupt blob or a different device's key needs the normal restore path.
+            // A busy Keystore must not make us replace an installed set during reconnect.
+            if (t !is javax.crypto.BadPaddingException && t !is android.security.keystore.KeyPermanentlyInvalidatedException &&
+                (t is java.security.GeneralSecurityException || t is java.security.ProviderException || t is java.io.IOException)
+            ) onUnavailable()
             Log.w(TAG, "cannot open sealed Libre 3 secret: ${t.javaClass.simpleName}")
             null
         }
@@ -203,14 +208,23 @@ object Libre3Persistence {
     @Synchronized
     fun credentialRevision(context: Context): Long = prefs(context).getLong(KEY_CREDENTIAL_REVISION, 0L)
 
-    data class AuthorizationSnapshot(val revision: Long, val cached: Pair<ByteArray, String>?, val identities: List<Libre3AppIdentity>)
+    data class AuthorizationSnapshot(
+        val revision: Long,
+        val cached: Pair<ByteArray, String>?,
+        val identities: List<Libre3AppIdentity>,
+        val storageUnavailable: Boolean = false,
+    )
 
     @Synchronized
     fun authorizationSnapshot(context: Context, sensorId: String): AuthorizationSnapshot {
         val revision = credentialRevision(context)
         val cached = loadCachedAuth(context, sensorId)
         val lingo = loadSensor(context, sensorId)?.isLingo == true
-        val identities = loadPairingIdentities(context, sensorId, lingo)
+        var unavailable = false
+        val identities = loadPairingIdentities(context, sensorId, lingo) { unavailable = true }
+        if (unavailable && identities.isEmpty() && (cached == null || lingo)) {
+            return AuthorizationSnapshot(revision, cached, identities, storageUnavailable = true)
+        }
         // An upgraded sensor has no managed identity yet. Use the local asset on its
         // first connection, without dropping GATT or waiting for the network worker.
         if (cached == null && identities.isEmpty() && !lingo && !autoProvisionBlocked(context)) {
@@ -278,6 +292,20 @@ object Libre3Persistence {
 
     private val provisioningLock = Any()
 
+    /** Opening settings may initialize a fresh install offline. Never replace an existing selection. */
+    @Synchronized
+    fun loadIdentitiesForSettings(context: Context): List<Libre3AppIdentity> {
+        if (identityVersions(context).isEmpty() && !autoProvisionBlocked(context) && customIdentitySource(context) == null) {
+            try {
+                buildIdentitySource?.let { installBundledIdentities(context, it, credentialRevision(context)) }
+            } catch (e: Exception) {
+                Log.w("Libre3Persistence", "Could not install packaged identity: ${e.javaClass.simpleName}")
+                return emptyList()
+            }
+        }
+        return loadIdentities(context)
+    }
+
     /** No network here. Only builds without the asset fall back to the default mirrors. */
     private fun installBundledIdentities(
         context: Context, source: Libre3IdentitySource, revision: Long,
@@ -334,10 +362,22 @@ object Libre3Persistence {
         updated.forEach {
             array.put(org.json.JSONObject().put("id", it.id).put("sha256", it.sha256).put("installedAt", it.installedAtMs).put("origin", it.origin))
         }
-        // Payload before metadata: a failed write leaves the previous selection usable.
-        check(prefs(context).edit().putString(payloadKey(version), sealed).commit()) { "could not persist identity payload" }
-        check(prefs(context).edit().putString(KEY_VERSIONS, array.toString()).putString(KEY_SELECTED, version).putBoolean(KEY_PROVISION_BLOCKED, false).commit()) {
-            "could not persist identity selection"
+        val p = prefs(context)
+        check(p.edit().putString(payloadKey(version), sealed).commit()) { "could not persist identity payload" }
+        // commit() publishes to memory before writing to disk. Restore just the selection
+        // metadata on failure so a fresh install retries and an existing set stays selected.
+        val previous = p.edit()
+            .putString(KEY_VERSIONS, p.getString(KEY_VERSIONS, null))
+            .putString(KEY_SELECTED, p.getString(KEY_SELECTED, null))
+        if (p.contains(KEY_PROVISION_BLOCKED)) previous.putBoolean(KEY_PROVISION_BLOCKED, autoProvisionBlocked(context))
+        else previous.remove(KEY_PROVISION_BLOCKED)
+        try {
+            val saved = p.edit().putString(KEY_VERSIONS, array.toString())
+                .putString(KEY_SELECTED, version).putBoolean(KEY_PROVISION_BLOCKED, false).commit()
+            check(saved) { "could not persist identity selection" }
+        } catch (e: Exception) {
+            previous.apply()
+            throw e
         }
         val installed = relabel(version, parsed)
         // A driver stopped for missing credentials waits for these; Settings, a file import or a
@@ -352,9 +392,9 @@ object Libre3Persistence {
         return installIdentities(context, "import-${sha.take(12)}", sha, bytes, "file", expectedRevision)
     }
 
-    fun loadIdentityVersion(context: Context, version: String): List<Libre3AppIdentity> {
+    fun loadIdentityVersion(context: Context, version: String, onUnavailable: () -> Unit = {}): List<Libre3AppIdentity> {
         val meta = identityVersions(context).firstOrNull { it.id == version } ?: return emptyList()
-        val bytes = Libre3SecretBox.open(prefs(context).getString(payloadKey(version), null)) ?: return emptyList()
+        val bytes = Libre3SecretBox.open(prefs(context).getString(payloadKey(version), null), onUnavailable) ?: return emptyList()
         return runCatching { relabel(version, Libre3IdentityProvisioning.validate(bytes, meta.sha256)) }
             .onFailure { Log.w("Libre3Persistence", "identity set $version unreadable: ${it.message}") }
             .getOrDefault(emptyList())
@@ -368,15 +408,17 @@ object Libre3Persistence {
         loadPairingIdentities(context, sensorId, loadSensor(context, sensorId)?.isLingo == true)
 
     /** Prefer the paired and selected sets. A Lingo-only import must not displace Libre 3 credentials. */
-    private fun loadPairingIdentities(context: Context, sensorId: String, isLingo: Boolean): List<Libre3AppIdentity> {
+    private fun loadPairingIdentities(
+        context: Context, sensorId: String, isLingo: Boolean, onUnavailable: () -> Unit = {},
+    ): List<Libre3AppIdentity> {
         val pinned = pairedIdentityLabel(context, sensorId)?.substringBefore('/', "")?.takeIf { it.isNotEmpty() }
         val selected = selectedIdentityVersion(context)
-        val preferred = listOfNotNull(pinned, selected).distinct().flatMap { loadIdentityVersion(context, it) }
+        val preferred = listOfNotNull(pinned, selected).distinct().flatMap { loadIdentityVersion(context, it, onUnavailable) }
         val matching = preferred.filter { Libre3Lingo.matchesIdentity(it) == isLingo }
         if (matching.isNotEmpty() || (preferred.isEmpty() && !isLingo)) return matching
         return identityVersions(context).asReversed().asSequence()
             .filter { it.id != pinned && it.id != selected }
-            .map { version -> loadIdentityVersion(context, version.id).filter { Libre3Lingo.matchesIdentity(it) == isLingo } }
+            .map { version -> loadIdentityVersion(context, version.id, onUnavailable).filter { Libre3Lingo.matchesIdentity(it) == isLingo } }
             .firstOrNull { it.isNotEmpty() }.orEmpty()
     }
 
@@ -488,13 +530,18 @@ object Libre3Persistence {
     /** Whether a kAuth is stored, without the Keystore round trip [loadCachedAuth] costs. */
     fun hasCachedAuth(context: Context, sensorId: String): Boolean = prefs(context).contains("$sensorId.kauth")
 
+    enum class AuthCacheResult { SAVED, REVOKED, STORAGE_FAILURE }
+
     @Synchronized
-    fun saveCachedAuth(context: Context, sensorId: String, kAuth: ByteArray, identityLabel: String, expectedRevision: Long): Boolean {
-        if (expectedRevision != credentialRevision(context) || !hasIdentities(context)) return false
-        return prefs(context).edit()
+    fun saveCachedAuth(
+        context: Context, sensorId: String, kAuth: ByteArray, identityLabel: String, expectedRevision: Long,
+    ): AuthCacheResult {
+        if (expectedRevision != credentialRevision(context) || !hasIdentities(context)) return AuthCacheResult.REVOKED
+        val saved = prefs(context).edit()
             .putString("$sensorId.kauth", Libre3SecretBox.seal(kAuth))
             .putString("$sensorId.identity", identityLabel)
             .commit()
+        return if (saved) AuthCacheResult.SAVED else AuthCacheResult.STORAGE_FAILURE
     }
 
     fun clearCachedAuth(context: Context, sensorId: String) {
