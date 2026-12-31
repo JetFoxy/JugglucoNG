@@ -113,11 +113,12 @@ object JournalTreatmentTransfer {
                 val durationMinutes = entry.durationMinutes
                     ?: food?.absorptionMinutes
                     ?: defaultAbsorptionMinutes(grams, entry.proteinGrams, entry.fatGrams)
+                val durationMillis = durationMinutes * 60_000L
                 json.put("eventType", if (grams < 12f) "Carb Correction" else "Meal Bolus")
                     .put("carbs", grams.toDouble())
                     .put("food", food?.displayName ?: entry.title)
-                    .put("duration", durationMinutes * 60_000L)
-                    .put("durationInMilliseconds", durationMinutes * 60_000L)
+                    .put("duration", if (nightscoutUseMmol != null) durationMinutes else durationMillis)
+                    .put("durationInMilliseconds", durationMillis)
                     .put("absorptionTime", durationMinutes)
                 putFinite(json, "protein", entry.proteinGrams)
                 putFinite(json, "proteinGrams", entry.proteinGrams)

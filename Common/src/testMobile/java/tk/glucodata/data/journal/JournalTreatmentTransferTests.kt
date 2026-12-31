@@ -57,6 +57,22 @@ class JournalTreatmentTransferTests {
     )
 
     @Test
+    fun nightscoutCarbDurationUsesMinutesWhileCloneKeepsMilliseconds() {
+        for (grams in listOf(5f, 30f)) {
+            val entry = journalEntry(JournalEntryType.CARBS).copy(amount = grams, durationMinutes = 45)
+            val document = JournalTreatmentTransfer.buildNightscoutTreatmentJson(entry, null, null, useMmol = false)!!
+
+            assertEquals(45, document.getInt("duration"))
+            assertEquals(2_700_000L, document.getLong("durationInMilliseconds"))
+            assertEquals(45, document.getInt("absorptionTime"))
+            assertEquals(45, parseNightscout(document).durationMinutes)
+
+            val clone = JournalTreatmentTransfer.buildTreatmentJson(entry, "journal:1", null, null, useV3 = true)!!
+            assertEquals(2_700_000L, clone.getLong("duration"))
+        }
+    }
+
+    @Test
     fun nightscoutFingersticksUseDisplayPrecisionAndKeepCanonicalGlucose() {
         val entry = journalEntry(JournalEntryType.FINGERSTICK).copy(glucoseValueMgDl = 165.76744f)
 
