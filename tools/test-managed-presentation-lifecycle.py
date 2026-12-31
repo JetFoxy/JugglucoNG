@@ -8,6 +8,8 @@ root = Path(__file__).resolve().parents[1]
 cpp = root / 'Common/src/main/cpp'
 source = (cpp / 'SensorGlucoseData.hpp').read_text()
 methods = source[source.index('  bool supportsManagedPresentationLifecycle('):source.index('  bool hasTemporaryStreamOrigin() const {')]
+jni = (cpp / 'g.cpp').read_text()
+placeholder = jni[jni.index('extern "C" JNIEXPORT jboolean JNICALL fromjava(isManagedMirrorPlaceholder)'):jni.index('// Only exact native names: a short alias may match several physical sensors.')]
 harness = r'''
 #include "managedpresentationlifecycle.hpp"
 #include <cassert>
@@ -35,6 +37,18 @@ struct Sensor {
     const Point *lastValidStream() const { return point.t ? &point : nullptr; }
 '''+methods+r'''
 };
+using SensorGlucoseData = Sensor;
+struct streamdata { Sensor *hist; };
+using jlong = int64_t;
+using jint = int;
+using jboolean = bool;
+using JNIEnv = void;
+using jclass = void *;
+#define JNIEXPORT
+#define JNICALL
+#define JNI_FALSE false
+#define fromjava(name) name
+'''+placeholder+r'''
 int main() {
     const int64_t start = 1'798'000'000'000LL;
     constexpr int64_t day = 86'400'000;
@@ -48,6 +62,26 @@ int main() {
     assert(!ManagedPresentationLifecycle::fromMillis(3, start, 0, 0));
     assert(!ManagedPresentationLifecycle::fromMillis(3, start, -1, start+day));
     assert(!ManagedPresentationLifecycle::fromMillis(3, start, 0, (int64_t(UINT32_MAX)+1)*1000));
+    Sensor candidate;
+    streamdata wrapper{&candidate};
+    const auto pointer = reinterpret_cast<jlong>(&wrapper);
+    assert(!isManagedMirrorPlaceholder(nullptr, nullptr, 0, 6));
+    assert(isManagedMirrorPlaceholder(nullptr, nullptr, pointer, 6)); // unstamped history shell
+    candidate.setManagedPresentationLifecycle(*gs1);
+    assert(isManagedMirrorPlaceholder(nullptr, nullptr, pointer, 6));
+    assert(!isManagedMirrorPlaceholder(nullptr, nullptr, pointer, 3));
+    candidate.info.family = 3;
+    assert(!isManagedMirrorPlaceholder(nullptr, nullptr, pointer, 6));
+    candidate.info.family = 6;
+    candidate.info.haskAuth = true;
+    assert(!isManagedMirrorPlaceholder(nullptr, nullptr, pointer, 6));
+    candidate.info.haskAuth = false;
+    candidate.info.siIdlen = 17;
+    assert(!isManagedMirrorPlaceholder(nullptr, nullptr, pointer, 6));
+    candidate.info.siIdlen = 0;
+    candidate.mirror = false;
+    assert(!isManagedMirrorPlaceholder(nullptr, nullptr, pointer, 6));
+    assert(candidate.info.starttime == 100 && candidate.info.wearduration2 == 42);
     Sensor sender;
     assert(!sender.managedPresentationLifecycle());
     sender.info.family = 6;

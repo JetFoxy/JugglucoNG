@@ -82,14 +82,19 @@ class SensorRemovalRedrawTests {
     @Test
     fun removeDeviceRedrawsOnlyAfterTheCallbackLeftTheRoster() {
         val source = source("Common/src/main/java/tk/glucodata/SensorBluetooth.java")
-        val body = source.substring(source.indexOf("private synchronized void removeDevice("))
+        val body = source.substringAfter("private void removeDevice(String str) {", "")
+            .substringBefore("    private static void removePersistedManagedSensor(", "")
             .lineSequence()
             .filterNot { it.trimStart().startsWith("//") }
             .joinToString("\n")
-        val removed = body.indexOf("gattcallbacks.remove(i)")
+        assertTrue("removeDevice method must be found", body.isNotBlank())
+        val rosterLock = body.indexOf("synchronized (gattcallbacks)")
+        val removed = body.indexOf("if (gattcallbacks.remove(removed))")
+        val notification = body.indexOf("Notify.refreshAfterDisplaySourcesChanged()")
         val redraw = body.indexOf("GlucoseUpdateBroadcaster.sendNow()")
-        assertTrue(removed >= 0)
-        assertTrue("the redraw must follow the roster change", redraw > removed)
+        assertTrue("removeDevice must use the shared roster lock", rosterLock >= 0 && removed > rosterLock)
+        assertTrue("notification refresh must follow successful callback removal", notification > removed)
+        assertTrue("the redraw must follow removal from the roster", redraw > removed)
     }
 
     private fun source(relative: String): String {

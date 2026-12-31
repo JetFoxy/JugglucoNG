@@ -201,6 +201,8 @@ public class Natives {
 
         public static native long[] getSensorUiSnapshot(String sensorname);
         public static native long[] getSensorUiSnapshotFromDataPtr(long dataptr);
+        /** Credential-free native history shell compatible with this managed family. */
+        public static native boolean isManagedMirrorPlaceholder(long dataptr, int familyCode);
         /** Stores source presentation dates only; never changes the native grid. */
         public static native boolean setManagedPresentationLifecycle(String exactNativeName, int familyCode,
                         long startMs, long officialEndMs, long expectedEndMs);

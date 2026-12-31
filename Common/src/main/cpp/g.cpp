@@ -1275,6 +1275,17 @@ fromjava(getSensorUiSnapshotFromDataPtr)(JNIEnv *env, jclass, jlong dataptr) {
   return sensorUiSnapshot(env, data ? data->hist : nullptr);
 }
 
+// Read-only proof used before retiring a generic BLE wrapper after managed setup.
+extern "C" JNIEXPORT jboolean JNICALL fromjava(isManagedMirrorPlaceholder)(
+    JNIEnv *, jclass, jlong dataptr, jint family) {
+  const std::lock_guard<std::recursive_mutex> reading(SensorGlucoseData::pollWriteMutex());
+  const auto *data = reinterpret_cast<const streamdata *>(dataptr);
+  const auto *hist = data ? data->hist : nullptr;
+  if (!hist || !hist->supportsManagedPresentationLifecycle(family)) return JNI_FALSE;
+  const auto lifecycle = hist->managedPresentationLifecycle();
+  return !lifecycle || lifecycle->family() == family;
+}
+
 // Only exact native names: a short alias may match several physical sensors.
 extern "C" JNIEXPORT jboolean JNICALL fromjava(setManagedPresentationLifecycle)(
     JNIEnv *env, jclass, jstring serial, jint family, jlong startMs,
