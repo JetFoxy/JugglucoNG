@@ -12,7 +12,7 @@
 ## Download
 
 <!-- download-info:start -->
-[![Download Glucy 1.3.5-Alpha for Android](docs/assets/download-android.svg?version=1.3.5-Alpha)][download-phone] [![Nightly builds](docs/assets/download-nightly.svg)](https://github.com/ctqvva/Glucy/releases?q=nightly-&expanded=true) [![Add Glucy to Obtainium](docs/assets/download-obtainium.svg)](https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/ctqvva/Glucy)
+[![Download Glucy 1.3.6-Alpha for Android](docs/assets/download-android.svg?version=1.3.6-Alpha)][download-phone] [![Nightly builds](docs/assets/download-nightly.svg)](https://github.com/ctqvva/Glucy/releases?q=nightly-&expanded=true) [![Add Glucy to Obtainium](docs/assets/download-obtainium.svg)](https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/ctqvva/Glucy)
 <!-- download-info:end -->
 
 <sub>Android 8.0 or newer · [Release notes][download-release] · [Wear OS][download-wear] · [Phone DUB][download-phone-dub] · [Wear OS DUB][download-wear-dub]</sub>
@@ -47,11 +47,11 @@ To verify the authenticity of official APKs using AppVerifier or similar tools, 
 </details>
 
 <!-- download-links:start -->
-[download-phone]: https://github.com/ctqvva/Glucy/releases/download/1.3.5-Alpha/Glucy-1.3.5-Alpha.apk
-[download-wear]: https://github.com/ctqvva/Glucy/releases/download/1.3.5-Alpha/Glucy-1.3.5-Alpha-wear.apk
-[download-phone-dub]: https://github.com/ctqvva/Glucy/releases/download/1.3.5-Alpha/Glucy-1.3.5-Alpha-dub.apk
-[download-wear-dub]: https://github.com/ctqvva/Glucy/releases/download/1.3.5-Alpha/Glucy-1.3.5-Alpha-wear-dub.apk
-[download-release]: https://github.com/ctqvva/Glucy/releases/tag/1.3.5-Alpha
+[download-phone]: https://github.com/ctqvva/Glucy/releases/download/1.3.6-Alpha/Glucy-1.3.6-Alpha.apk
+[download-wear]: https://github.com/ctqvva/Glucy/releases/download/1.3.6-Alpha/Glucy-1.3.6-Alpha-wear.apk
+[download-phone-dub]: https://github.com/ctqvva/Glucy/releases/download/1.3.6-Alpha/Glucy-1.3.6-Alpha-dub.apk
+[download-wear-dub]: https://github.com/ctqvva/Glucy/releases/download/1.3.6-Alpha/Glucy-1.3.6-Alpha-wear-dub.apk
+[download-release]: https://github.com/ctqvva/Glucy/releases/tag/1.3.6-Alpha
 <!-- download-links:end -->
 
 ![Glucy dashboard, statistics, sensor management and settings](docs/screenshots/glucy-screens.png)
