@@ -1630,7 +1630,9 @@ static bool savefileonce(const struct fileonce_t *gegs, int cloneTransport,
         }
     }
     if (!wearCloneReceiver && (isMirrorSensorInfoPath(namesv) || isMirrorSensorDataPath(namesv))) {
-        queueMirrorSyncSensorForPath(namesv, isMirrorSensorDataPath(namesv));
+        const bool fullDataWrite = isMirrorSensorDataPath(namesv) &&
+            (nr != 1 || gegs->gegs[0].off == 0);
+        queueMirrorSyncSensorForPath(namesv, fullDataWrite);
     }
     // Some mirror sessions do not follow sensors.dat with sresetdevices. Mark
     // queued records now so SensorBluetooth never treats them as local BLE.

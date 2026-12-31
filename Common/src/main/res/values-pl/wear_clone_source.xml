@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="wear_clone_source_title">Clone z zegarka</string>
-    <string name="wear_clone_source_description">Udostępnia odczyty sensora z zegarka lub sparowanego telefonu. Lokalny Clone wymaga Wi-Fi w zegarku. Niektóre tryby kalibracji blokują udostępnianie. Odczyty z sensorów Dexcom nie są udostępniane.</string>
+    <string name="wear_clone_source_description">Udostępnia odczyty sensora z zegarka lub sparowanego telefonu.</string>
     <string name="wear_clone_source_qr_private">Każdy, kto ma ten kod, może odbierać Twoje odczyty. Zachowaj go dla siebie.</string>
     <string name="wear_clone_source_last_contact">Ostatni kontakt: %1$s</string>
     <string name="wear_clone_source_error">Nie udało się wykonać żądania. Spróbuj ponownie.</string>

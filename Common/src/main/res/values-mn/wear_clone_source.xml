@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="wear_clone_source_title">Цагнаас Clone илгээх</string>
-    <string name="wear_clone_source_description">Цаг эсвэл хослуулсан утаснаас мэдрэгчийн заалтыг хуваалцана. Дотоод Clone-д цаг Wi-Fi-д холбогдсон байх ёстой. Зарим каллибрацийн горимд хуваалцах боломжгүй. Dexcom мэдрэгчийн заалтыг хуваалцахгүй.</string>
+    <string name="wear_clone_source_description">Цаг эсвэл хослуулсан утаснаас мэдрэгчийн заалтыг хуваалцана.</string>
     <string name="wear_clone_source_qr_private">Энэ кодтой хэн ч таны заалтыг хүлээн авах боломжтой. Кодыг нууцал.</string>
     <string name="wear_clone_source_last_contact">Сүүлд холбогдсон: %1$s</string>
     <string name="wear_clone_source_error">Хүсэлтийг гүйцэтгэж чадсангүй. Дахин оролдоно уу.</string>

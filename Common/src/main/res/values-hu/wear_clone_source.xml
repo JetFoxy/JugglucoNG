@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="wear_clone_source_title">Clone az óráról</string>
-    <string name="wear_clone_source_description">Az óra vagy a párosított telefon szenzorértékeit osztja meg. A helyi Clone Wi-Fi-t igényel az órán. Egyes kalibrációs módok blokkolják a megosztást. A Dexcom szenzorok értékei nem oszthatók meg.</string>
+    <string name="wear_clone_source_description">Az óra vagy a párosított telefon szenzorértékeit osztja meg.</string>
     <string name="wear_clone_source_qr_private">A kód birtokában bárki fogadhatja a mért értékeit. Tartsa titokban.</string>
     <string name="wear_clone_source_last_contact">Utolsó kapcsolat: %1$s</string>
     <string name="wear_clone_source_error">A kérés nem teljesíthető. Próbálja újra.</string>

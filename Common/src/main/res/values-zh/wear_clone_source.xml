@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="wear_clone_source_title">从手表发送 Clone</string>
-    <string name="wear_clone_source_description">共享手表或配对手机读取的传感器数据。本地 Clone 要求手表连接 Wi-Fi。某些校准模式会阻止共享。不共享 Dexcom 传感器数据。</string>
+    <string name="wear_clone_source_description">共享手表或配对手机读取的传感器数据。</string>
     <string name="wear_clone_source_qr_private">任何拥有此二维码的人都可以接收您的读数。请妥善保管。</string>
     <string name="wear_clone_source_last_contact">最后联系时间：%1$s</string>
     <string name="wear_clone_source_error">无法完成请求，请重试。</string>

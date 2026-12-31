@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="wear_clone_source_title">Klon z hodiniek</string>
-    <string name="wear_clone_source_description">Zdieľa merania senzora z hodiniek alebo spárovaného telefónu. Miestny Klon vyžaduje Wi-Fi na hodinkách. Niektoré režimy kalibrácie bránia zdieľaniu. Merania zo senzorov Dexcom sa nezdieľajú.</string>
+    <string name="wear_clone_source_description">Zdieľa merania senzora z hodiniek alebo spárovaného telefónu.</string>
     <string name="wear_clone_source_qr_private">Každý, kto má tento kód, môže dostávať vaše merania. Kód nezdieľajte s cudzími ľuďmi.</string>
     <string name="wear_clone_source_last_contact">Posledný kontakt: %1$s</string>
     <string name="wear_clone_source_error">Požiadavku sa nepodarilo dokončiť. Skúste to znova.</string>

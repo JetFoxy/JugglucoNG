@@ -1000,6 +1000,10 @@ extern "C" JNIEXPORT jlong JNICALL fromjava(getdataptr)(JNIEnv *env, jclass cl,
   if (!managedDirectStreamId) {
     managedDirectStreamId = isManagedDirectStreamSensorId(env, sensor_chars);
   }
+  if (!managedDirectStreamId && sens->getinfo() &&
+      (sens->getinfo()->managedFamilyCode() != 0 || sens->isMirrorShell())) {
+    managedDirectStreamId = true;
+  }
   if (managedDirectStreamId) {
     seedDirectStreamStateIfMissing(sens, time(nullptr));
     data = makeStreamData();
@@ -1892,11 +1896,12 @@ static bool addGlucoseStreamInternal(JNIEnv *env, jlong timestamp, jfloat glucos
 #endif
   if (timestamp > 0) {
     if (SensorGlucoseData *hist = ensureDirectStreamShellForId(str, 0)) {
+      const bool hadPolls = hist->pollcount() > 0;
       seedDirectStreamStateIfMissing(hist, timestamp);
       stored = storeGlucoseStreamSample(
           hist, str, timestamp, glucose, rawGlucose, temperatureC,
           overwriteRaw, overwriteTemp, false, nullptr, false, false, localSource);
-      if (stored)
+      if (stored && !hadPolls)
         setstreaming(hist);
     }
   }
@@ -2111,6 +2116,7 @@ static jint addGlucoseStreamBatchWithRawTempInternal(
     hist = ensureDirectStreamShellForId(str, 0);
   }
   if (hist) {
+    const bool hadPolls = hist->pollcount() > 0;
     if (!protectLocalHistory)
       seedDirectStreamStateIfMissing(hist, firstTimestamp);
     int rewindFrom = -1;
@@ -2136,7 +2142,7 @@ static jint addGlucoseStreamBatchWithRawTempInternal(
       hist->backstream(rewindFrom);
       hist->backhistory(rewindFrom);
     }
-    if (stored > 0 && !protectLocalHistory)
+    if (stored > 0 && !protectLocalHistory && !hadPolls)
       setstreaming(hist);
     if (!protectLocalHistory && !repairOnly && stored < count) {
       LOGGER("native mirror %s stored=%d/%d start=%u polls=%d capacity=%zu\n",

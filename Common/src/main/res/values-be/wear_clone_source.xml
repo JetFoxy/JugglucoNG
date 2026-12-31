@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="wear_clone_source_title">Clone з гадзінніка</string>
-    <string name="wear_clone_source_description">Абмен паказаннямі датчыка з гадзінніка або спалучанага тэлефона. Лакальны Clone патрабуе Wi-Fi на гадзінніку. Некаторыя рэжымы каліброўкі блакуюць абмен. Паказанні датчыкаў Dexcom не перадаюцца.</string>
+    <string name="wear_clone_source_description">Абмен паказаннямі датчыка з гадзінніка або спалучанага тэлефона.</string>
     <string name="wear_clone_source_qr_private">Любы, хто мае гэты код, можа атрымліваць вашы паказанні. Не перадавайце яго староннім.</string>
     <string name="wear_clone_source_last_contact">Апошні кантакт: %1$s</string>
     <string name="wear_clone_source_error">Не ўдалося выканаць запыт. Паспрабуйце зноў.</string>

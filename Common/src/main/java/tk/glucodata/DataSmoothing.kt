@@ -195,9 +195,9 @@ object DataSmoothing {
         exchangeThrottleIntervalMinutes(getMinutes(context), targets(context))
 
     @JvmStatic
-    fun setMinutes(context: Context, minutes: Int) = saveWindow(context, minutes, enabling = false)
+    fun setMinutes(context: Context, minutes: Int) = saveWindow(context, minutes)
 
-    private fun saveWindow(context: Context, minutes: Int, enabling: Boolean) {
+    private fun saveWindow(context: Context, minutes: Int) {
         val sanitized = sanitizeMinutes(minutes)
         val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
         val previous = getMinutes(context)
@@ -205,12 +205,6 @@ object DataSmoothing {
             // Capture the old interval before changing the averaging window, including on disable.
             .putInt(SettingsRegistry.SMOOTHING_INTERVAL.key, configuredInterval(context))
             .putInt(SettingsRegistry.SMOOTHING_MINUTES.key, sanitized)
-        // Older installs can have a window but no method key. They used moving average.
-        if (enabling && previous == 0 && !prefs.contains(LAST_ENABLED_MINUTES_KEY) &&
-            !prefs.contains(SettingsRegistry.SMOOTHING_CAUSAL_LIVE.key)
-        ) {
-            editor.putBoolean(SettingsRegistry.SMOOTHING_CAUSAL_LIVE.key, true)
-        }
         val lastEnabled = if (sanitized > 0) sanitized else previous
         if (lastEnabled > 0) editor.putInt(LAST_ENABLED_MINUTES_KEY, lastEnabled)
         editor.apply()
@@ -218,7 +212,7 @@ object DataSmoothing {
 
     @JvmStatic
     fun setEnabled(context: Context, enabled: Boolean) {
-        saveWindow(context, if (enabled) getLastEnabledMinutes(context) else 0, enabling = enabled)
+        saveWindow(context, if (enabled) getLastEnabledMinutes(context) else 0)
     }
 
     @JvmStatic

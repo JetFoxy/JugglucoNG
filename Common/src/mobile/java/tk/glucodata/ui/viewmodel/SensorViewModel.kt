@@ -640,7 +640,10 @@ class SensorViewModel : ViewModel() {
                         mapManagedSensorInfo(snapshot)
                     } else {
                         // LEGACY NATIVE SENSOR LOGIC
-                        val nativePresentation = runCatching { Natives.getSensorUiSnapshotFromDataPtr(gatt.dataptr) }.getOrNull()
+                        val nativePresentation = runCatching {
+                            if (gatt.dataptr != 0L) Natives.getSensorUiSnapshotFromDataPtr(gatt.dataptr)
+                            else Natives.getSensorUiSnapshot(gatt.SerialNumber)
+                        }.getOrNull()
                         val officialEndMs = nativePresentation?.getOrNull(4) ?: Natives.getSensorEndTime(gatt.dataptr, true)
                         val expectedEndMs = nativePresentation?.getOrNull(3) ?: Natives.getSensorEndTime(gatt.dataptr, false)
                         val startMs = nativePresentation?.getOrNull(2) ?: Natives.getSensorStartmsec(gatt.dataptr)

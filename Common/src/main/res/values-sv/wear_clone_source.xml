@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="wear_clone_source_title">Clone från klockan</string>
-    <string name="wear_clone_source_description">Delar sensorvärden från klockan eller den parkopplade telefonen. Lokal Clone kräver wifi på klockan. Vissa kalibreringslägen hindrar delning. Värden från Dexcom-sensorer delas inte.</string>
+    <string name="wear_clone_source_description">Delar sensorvärden från klockan eller den parkopplade telefonen.</string>
     <string name="wear_clone_source_qr_private">Alla som har koden kan ta emot dina mätvärden. Håll den privat.</string>
     <string name="wear_clone_source_last_contact">Senaste kontakt: %1$s</string>
     <string name="wear_clone_source_error">Begäran kunde inte slutföras. Försök igen.</string>

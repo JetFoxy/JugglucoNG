@@ -130,7 +130,6 @@ internal fun WearCloneSourceScreen(onAdd: () -> Unit, onPeer: (String) -> Unit) 
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             item { WearSectionTitle(stringResource(R.string.wear_clone_source_title)) }
-            item { CloneSourceHint(stringResource(R.string.wear_clone_source_description)) }
             if (load.failed) item { CloneSourceError() }
             else if (peers == null) item { CloneSourceHint(stringResource(R.string.loading_data)) }
             if (peers != null) {
@@ -151,6 +150,7 @@ internal fun WearCloneSourceScreen(onAdd: () -> Unit, onPeer: (String) -> Unit) 
                     )
                 }
             }
+            item { CloneSourceHint(stringResource(R.string.wear_clone_source_description)) }
         }
     }
 }

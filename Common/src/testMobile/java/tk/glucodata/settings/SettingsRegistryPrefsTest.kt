@@ -49,16 +49,16 @@ class SettingsRegistryPrefsTest {
         assertEquals(360, SettingsRegistry.PREDICTION_HORIZON.readIntClamped(context))
     }
 
-    @Test fun firstEnableSelectsKalmanAndSubsequentEnablesKeepTheChosenMethod() {
+    @Test fun firstEnableKeepsMovingAverageDefaultAndPreservesChosenMethod() {
         val smoothing = tk.glucodata.DataSmoothing
         assertEquals(false, smoothing.isEnabled(context))
         smoothing.setEnabled(context, true)
-        assertEquals(true, smoothing.useCausalFilter(context))
-        smoothing.setUseCausalFilter(context, false)
+        assertEquals(false, smoothing.useCausalFilter(context))
+        smoothing.setUseCausalFilter(context, true)
         smoothing.setMinutes(context, 7)
         smoothing.setEnabled(context, false)
         smoothing.setEnabled(context, true)
-        assertEquals(false, smoothing.useCausalFilter(context))
+        assertEquals(true, smoothing.useCausalFilter(context))
         assertEquals(7, smoothing.getMinutes(context))
     }
 

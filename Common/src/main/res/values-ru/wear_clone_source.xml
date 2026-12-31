@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="wear_clone_source_title">Clone с часов</string>
-    <string name="wear_clone_source_description">Отправка показаний датчика с часов или сопряжённого телефона. Для локального Clone нужен Wi-Fi на часах. Некоторые режимы калибровки блокируют отправку. Показания датчиков Dexcom не передаются.</string>
+    <string name="wear_clone_source_description">Отправка показаний датчика с часов или сопряжённого телефона.</string>
     <string name="wear_clone_source_qr_private">Любой, у кого есть этот код, может получать ваши показания. Не передавайте код посторонним.</string>
     <string name="wear_clone_source_last_contact">Последняя связь: %1$s</string>
     <string name="wear_clone_source_error">Не удалось выполнить запрос. Попробуйте ещё раз.</string>

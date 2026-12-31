@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="wear_clone_source_title">Saatten Clone</string>
-    <string name="wear_clone_source_description">Saatin veya eşleştirilmiş telefonun sensör ölçümlerini paylaşır. Yerel Clone için saatte Wi-Fi gerekir. Bazı kalibrasyon modları paylaşımı engeller. Dexcom sensörlerinin ölçümleri paylaşılmaz.</string>
+    <string name="wear_clone_source_description">Saatin veya eşleştirilmiş telefonun sensör ölçümlerini paylaşır.</string>
     <string name="wear_clone_source_qr_private">Bu koda sahip herkes ölçümlerinizi alabilir. Kodu gizli tutun.</string>
     <string name="wear_clone_source_last_contact">Son bağlantı: %1$s</string>
     <string name="wear_clone_source_error">İstek tamamlanamadı. Tekrar deneyin.</string>

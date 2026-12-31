@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="wear_clone_source_title">Clone dall’orologio</string>
-    <string name="wear_clone_source_description">Condivide i valori del sensore dall’orologio o dal telefono associato. Il Clone locale richiede il Wi-Fi sull’orologio. Alcune modalità di calibrazione impediscono la condivisione. I valori dei sensori Dexcom non vengono condivisi.</string>
+    <string name="wear_clone_source_description">Condivide i valori del sensore dall’orologio o dal telefono associato.</string>
     <string name="wear_clone_source_qr_private">Chiunque abbia questo codice può ricevere i tuoi valori. Mantienilo riservato.</string>
     <string name="wear_clone_source_last_contact">Ultimo contatto: %1$s</string>
     <string name="wear_clone_source_error">Impossibile completare la richiesta. Riprova.</string>

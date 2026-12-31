@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="wear_clone_source_title">Clone from watch</string>
-    <string name="wear_clone_source_description">Shares sensor readings from this watch or its paired phone. Local Clone needs Wi-Fi on the watch. Some calibration modes block sharing. Dexcom sensors are not shared.</string>
+    <string name="wear_clone_source_description">Shares sensor readings from this watch or its paired phone.</string>
     <string name="wear_clone_source_qr_private">Anyone with this code can receive your readings. Keep it private.</string>
     <string name="wear_clone_source_last_contact">Last contact: %1$s</string>
     <string name="wear_clone_source_error">Could not complete the request. Try again.</string>

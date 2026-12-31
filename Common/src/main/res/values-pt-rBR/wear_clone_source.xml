@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="wear_clone_source_title">Clone a partir do relógio</string>
-    <string name="wear_clone_source_description">Compartilha leituras do sensor a partir do relógio ou do celular pareado. O Clone local requer Wi-Fi no relógio. Alguns modos de calibração bloqueiam o compartilhamento. As leituras de sensores Dexcom não são compartilhadas.</string>
+    <string name="wear_clone_source_description">Compartilha leituras do sensor a partir do relógio ou do celular pareado.</string>
     <string name="wear_clone_source_qr_private">Qualquer pessoa com este código pode receber suas leituras. Mantenha-o privado.</string>
     <string name="wear_clone_source_last_contact">Último contato: %1$s</string>
     <string name="wear_clone_source_error">Não foi possível concluir a solicitação. Tente novamente.</string>

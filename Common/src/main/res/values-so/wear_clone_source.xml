@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="wear_clone_source_title">Clone ka socda saacadda</string>
-    <string name="wear_clone_source_description">Waxay wadaagtaa akhrisyada dareemaha ee saacadda ama taleefanka ku lammaan. Clone maxalli ah wuxuu u baahan yahay Wi-Fi saacadda. Hababka qalabaynta qaarkood waxay joojiyaan wadaagista. Akhrisyada dareemayaasha Dexcom lama wadaago.</string>
+    <string name="wear_clone_source_description">Waxay wadaagtaa akhrisyada dareemaha ee saacadda ama taleefanka ku lammaan.</string>
     <string name="wear_clone_source_qr_private">Qof kasta oo koodhkan haysta wuxuu heli karaa akhrisyadaada. Koodhka sir u hay.</string>
     <string name="wear_clone_source_last_contact">Xiriirkii ugu dambeeyay: %1$s</string>
     <string name="wear_clone_source_error">Codsiga lama dhammaystiri karin. Mar kale isku day.</string>

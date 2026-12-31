@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="wear_clone_source_title">Klon von der Uhr</string>
-    <string name="wear_clone_source_description">Teilt Sensorwerte von der Uhr oder dem gekoppelten Telefon. Lokaler Klon benötigt WLAN auf der Uhr. Manche Kalibrierungsmodi verhindern die Freigabe. Messwerte von Dexcom-Sensoren werden nicht geteilt.</string>
+    <string name="wear_clone_source_description">Teilt Sensorwerte von der Uhr oder dem gekoppelten Telefon.</string>
     <string name="wear_clone_source_qr_private">Jeder, der diesen Code hat, kann deine Messwerte empfangen. Halte ihn geheim.</string>
     <string name="wear_clone_source_last_contact">Letzter Kontakt: %1$s</string>
     <string name="wear_clone_source_error">Anfrage konnte nicht abgeschlossen werden. Versuche es erneut.</string>

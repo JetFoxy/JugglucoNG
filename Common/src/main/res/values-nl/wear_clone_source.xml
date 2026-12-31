@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="wear_clone_source_title">Clone vanaf horloge</string>
-    <string name="wear_clone_source_description">Deelt sensorwaarden van het horloge of de gekoppelde telefoon. Lokale Clone vereist wifi op het horloge. Sommige kalibratiemodi blokkeren het delen. Waarden van Dexcom-sensoren worden niet gedeeld.</string>
+    <string name="wear_clone_source_description">Deelt sensorwaarden van het horloge of de gekoppelde telefoon.</string>
     <string name="wear_clone_source_qr_private">Iedereen met deze code kan je meetwaarden ontvangen. Houd de code privé.</string>
     <string name="wear_clone_source_last_contact">Laatste contact: %1$s</string>
     <string name="wear_clone_source_error">Het verzoek kon niet worden voltooid. Probeer het opnieuw.</string>
