@@ -3221,6 +3221,8 @@ Pressing OK will generate a connection on this phone and display a QR code that 
     <string name="quiet_window_select_end_time">Silent until</string>
     <string name="sibionics_adaptive_v2">Adaptive V2 (experimental)</string>
     <string name="sibionics_adaptive_v2_desc">Independent sensor-state estimate with a likely range</string>
+    <string name="sibionics_adaptive_v3">Adaptive V3 (experimental, vendor-free)</string>
+    <string name="sibionics_adaptive_v3_desc">Open physical model with likely range</string>
     <string name="glucose_likely_range">Likely range</string>
     <string name="glucose_likely_range_value">%1$s–%2$s likely range</string>
     <string name="glucose_estimated">Estimated glucose</string>

@@ -2958,6 +2958,8 @@ Durch Drücken von „OK“ wird eine Verbindung auf diesem Telefon hergestellt 
     <string name="quiet_window_select_end_time">Stumm bis</string>
     <string name="sibionics_adaptive_v2">Adaptive V2 (experimentell)</string>
     <string name="sibionics_adaptive_v2_desc">Unabhängige Sensorzustandsschätzung mit wahrscheinlichem Bereich</string>
+    <string name="sibionics_adaptive_v3">Adaptive V3 (experimentell, herstellerfrei)</string>
+    <string name="sibionics_adaptive_v3_desc">Offenes physikalisches Modell mit wahrscheinlichem Bereich</string>
     <string name="glucose_likely_range">Wahrscheinlicher Bereich</string>
     <string name="glucose_likely_range_value">wahrscheinlicher Bereich %1$s–%2$s</string>
     <string name="glucose_estimated">Geschätzter Glukosewert</string>

@@ -2834,6 +2834,8 @@ Pressing OK will generate a connection on this phone and display a QR code that 
     <string name="quiet_window_select_end_time">Silenzio fino alle</string>
     <string name="sibionics_adaptive_v2">Adaptive V2 (sperimentale)</string>
     <string name="sibionics_adaptive_v2_desc">Stima indipendente dello stato del sensore con intervallo probabile</string>
+    <string name="sibionics_adaptive_v3">Adaptive V3 (sperimentale, senza algoritmo produttore)</string>
+    <string name="sibionics_adaptive_v3_desc">Modello fisico aperto con intervallo probabile</string>
     <string name="glucose_likely_range">Intervallo probabile</string>
     <string name="glucose_likely_range_value">intervallo probabile %1$s–%2$s</string>
     <string name="glucose_estimated">Glicemia stimata</string>

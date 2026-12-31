@@ -2946,6 +2946,8 @@ OK дарснаар энэ утсан дээр холболт үүсч, өөр A
     <string name="quiet_window_select_end_time">Хүртэл чимээгүй</string>
     <string name="sibionics_adaptive_v2">Adaptive V2 (туршилтын)</string>
     <string name="sibionics_adaptive_v2_desc">Мэдрэгчийн төлөвийн бие даасан үнэлгээ, магадлалт мужтай</string>
+    <string name="sibionics_adaptive_v3">Adaptive V3 (туршилтын, үйлдвэрлэгчийн алгоритмгүй)</string>
+    <string name="sibionics_adaptive_v3_desc">Магадлалт мужтай нээлттэй физик загвар</string>
     <string name="glucose_likely_range">Магадлалт муж</string>
     <string name="glucose_likely_range_value">магадлалт муж %1$s–%2$s</string>
     <string name="glucose_estimated">Тооцоолсон глюкоз</string>

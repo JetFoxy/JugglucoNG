@@ -2885,6 +2885,8 @@
     <string name="quiet_window_select_end_time">Cisza do</string>
     <string name="sibionics_adaptive_v2">Adaptive V2 (eksperymentalny)</string>
     <string name="sibionics_adaptive_v2_desc">Niezależna ocena stanu czujnika z prawdopodobnym zakresem</string>
+    <string name="sibionics_adaptive_v3">Adaptive V3 (eksperymentalny, bez algorytmu producenta)</string>
+    <string name="sibionics_adaptive_v3_desc">Otwarty model fizyczny z prawdopodobnym zakresem</string>
     <string name="glucose_likely_range">Prawdopodobny zakres</string>
     <string name="glucose_likely_range_value">prawdopodobny zakres %1$s–%2$s</string>
     <string name="glucose_estimated">Szacowana glikemia</string>

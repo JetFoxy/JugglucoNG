@@ -94,6 +94,17 @@ internal object SibionicsAlgorithmRebuilder {
         referenceAnchors: List<SibionicsCalibrationAnchor> = emptyList(),
         calibrateDisplaySeries: (FloatArray, LongArray) -> FloatArray,
     ): SibionicsReplayResult {
+        if (selection.model.isVendorFree) {
+            return rebuildVendorFree(
+                sensorId = sensorId,
+                sourceSamples = sourceSamples,
+                selection = selection,
+                variant = variant,
+                shortCode = shortCode,
+                sensitivity = sensitivity,
+                referenceAnchors = referenceAnchors,
+            )
+        }
         val stock = replayStock(sensorId, sourceSamples, variant, shortCode, sensitivity)
         val stockContext = stock.context
         val validSources = stock.validSources
@@ -198,6 +209,52 @@ internal object SibionicsAlgorithmRebuilder {
                 index--
             }
         }
+    }
+
+    private fun rebuildVendorFree(
+        sensorId: String,
+        sourceSamples: List<SibionicsSourceSample>,
+        selection: SibionicsAlgorithmSelection,
+        variant: SibionicsConstants.Variant,
+        shortCode: String,
+        sensitivity: Float,
+        referenceAnchors: List<SibionicsCalibrationAnchor>,
+    ): SibionicsReplayResult {
+        val rebuiltContext = SibionicsAlgorithmContext(sensorId).also {
+            it.configure(shortCode, sensitivity, variant, selection)
+        }
+        val readings = ArrayList<SibionicsRebuiltReading>(sourceSamples.size)
+        val referenceShifts = ArrayList<Pair<Int, Float>>()
+        sourceSamples.forEach { sample ->
+            val displayMmol = rebuiltContext.process(
+                rawMmol = sample.rawMmol,
+                temperatureC = sample.temperatureC,
+                index = sample.index,
+                mode = SibionicsAlgorithmMode.REPLAY,
+                impedance = sample.impedance,
+                eventTimeMs = sample.timestampMs,
+                calibrationAnchors = referenceAnchors,
+            )
+            val displayMgdl = displayMmol * SibionicsConstants.MGDL_PER_MMOLL
+            if (displayMmol.isFinite() && displayMmol > 0f && SibionicsConstants.isValidAlgorithmGlucoseMgdl(displayMgdl)) {
+                val shiftMmol = rebuiltContext.latestReferenceShiftMmol()
+                if (shiftMmol != 0f && shiftMmol.isFinite()) {
+                    referenceShifts += readings.size to shiftMmol * SibionicsConstants.MGDL_PER_MMOLL
+                }
+                readings += SibionicsRebuiltReading(
+                    sampleMs = sample.timestampMs,
+                    glucoseMgdl = displayMgdl,
+                    rawMgdl = sample.rawMmol * SibionicsConstants.MGDL_PER_MMOLL,
+                    temperatureC = sample.temperatureC,
+                    impedance = sample.impedance,
+                    index = sample.index,
+                    uncertainty = rebuiltContext.latestUncertaintyMmol()
+                        ?.scaled(SibionicsConstants.MGDL_PER_MMOLL),
+                )
+            }
+        }
+        blendReferenceShiftsBackward(readings, referenceShifts)
+        return SibionicsReplayResult(rebuiltContext, readings, sourceSamples)
     }
 
     /** Matches the app calibration's own ramp before a first fingerstick. */

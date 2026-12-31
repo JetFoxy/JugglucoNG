@@ -2886,6 +2886,8 @@ Als je op OK drukt, wordt er een verbinding gemaakt op deze telefoon en wordt er
     <string name="quiet_window_select_end_time">Stil tot</string>
     <string name="sibionics_adaptive_v2">Adaptive V2 (experimenteel)</string>
     <string name="sibionics_adaptive_v2_desc">Onafhankelijke sensortoestandsschatting met waarschijnlijk bereik</string>
+    <string name="sibionics_adaptive_v3">Adaptive V3 (experimenteel, zonder fabrikantalgoritme)</string>
+    <string name="sibionics_adaptive_v3_desc">Open fysisch model met waarschijnlijk bereik</string>
     <string name="glucose_likely_range">Waarschijnlijk bereik</string>
     <string name="glucose_likely_range_value">waarschijnlijk bereik %1$s–%2$s</string>
     <string name="glucose_estimated">Geschatte glucose</string>

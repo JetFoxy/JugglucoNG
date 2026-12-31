@@ -143,6 +143,12 @@ object CalibrationAccess {
             .onFailure { Log.stack(TAG, "getActiveCalibrationAnchors failed", it) }
             .getOrNull() ?: DoubleArray(0)
 
+    @JvmStatic
+    fun activeCalibrationAnchorsAreMgdl(): Boolean =
+        runCatching { provider?.activeCalibrationAnchorsAreMgdl() }
+            .onFailure { Log.stack(TAG, "activeCalibrationAnchorsAreMgdl failed", it) }
+            .getOrNull() ?: false
+
     /**
      * The anchors a driver-integrated evaluation fits against, rebased onto
      * stock values. Empty where there is no calibration engine, which is also

@@ -2917,6 +2917,8 @@ Pressing OK will generate a connection on this phone and display a QR code that 
     <string name="quiet_window_select_end_time">Без гуку да</string>
     <string name="sibionics_adaptive_v2">Adaptive V2 (эксперыментальна)</string>
     <string name="sibionics_adaptive_v2_desc">Незалежная ацэнка стану датчыка з верагодным дыяпазонам</string>
+    <string name="sibionics_adaptive_v3">Adaptive V3 (эксперыментальна, без алгарытму вытворцы)</string>
+    <string name="sibionics_adaptive_v3_desc">Адкрытая фізічная мадэль з верагодным дыяпазонам</string>
     <string name="glucose_likely_range">Верагодны дыяпазон</string>
     <string name="glucose_likely_range_value">верагодны дыяпазон %1$s–%2$s</string>
     <string name="glucose_estimated">Ацэненая глюкоза</string>

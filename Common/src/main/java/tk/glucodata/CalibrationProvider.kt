@@ -34,6 +34,13 @@ interface CalibrationProvider {
     fun getActiveCalibrationAnchors(sensorId: String?, isRawMode: Boolean): DoubleArray =
         DoubleArray(0)
 
+    /**
+     * True when [getActiveCalibrationAnchors] returns canonical mg/dL regardless
+     * of [Applic.unit] (true for [SyncedWearCalibrationProvider] on Wear OS;
+     * false for phone [CalibrationManager], which returns display units).
+     */
+    fun activeCalibrationAnchorsAreMgdl(): Boolean = false
+
     fun shouldOverwriteSensorValues(): Boolean = false
 
     fun shouldFreezeDisplayedValues(): Boolean = false

@@ -2871,6 +2871,8 @@ Tamam\'a basmak bağlantı için QR kod görüntüleyecektir. QR kodu diğer tel
     <string name="quiet_window_select_end_time">Şu saate kadar sessiz</string>
     <string name="sibionics_adaptive_v2">Adaptive V2 (deneysel)</string>
     <string name="sibionics_adaptive_v2_desc">Olası aralık veren bağımsız sensör durumu tahmini</string>
+    <string name="sibionics_adaptive_v3">Adaptive V3 (deneysel, üretici algoritmasız)</string>
+    <string name="sibionics_adaptive_v3_desc">Olası aralıklı açık fiziksel model</string>
     <string name="glucose_likely_range">Olası aralık</string>
     <string name="glucose_likely_range_value">olası aralık %1$s–%2$s</string>
     <string name="glucose_estimated">Tahmini glukoz</string>

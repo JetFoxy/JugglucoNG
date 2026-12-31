@@ -673,6 +673,8 @@ object SyncedWearCalibrationProvider : CalibrationProvider {
         return mode(current, isRawMode).anchorsMgdl.copyOf()
     }
 
+    override fun activeCalibrationAnchorsAreMgdl(): Boolean = true
+
     override fun getRevision(): Long {
         restoreLocked()
         return revision

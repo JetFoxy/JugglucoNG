@@ -2858,6 +2858,8 @@
     <string name="quiet_window_select_end_time">静音至</string>
     <string name="sibionics_adaptive_v2">Adaptive V2（实验性）</string>
     <string name="sibionics_adaptive_v2_desc">独立的传感器状态估计，并给出可能范围</string>
+    <string name="sibionics_adaptive_v3">Adaptive V3（实验性，无厂商算法）</string>
+    <string name="sibionics_adaptive_v3_desc">带可能范围的开放物理模型</string>
     <string name="glucose_likely_range">可能范围</string>
     <string name="glucose_likely_range_value">可能范围 %1$s–%2$s</string>
     <string name="glucose_estimated">估计血糖</string>

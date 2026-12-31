@@ -1641,6 +1641,7 @@ fun SensorCard(
                     Triple(4, R.string.sibionics_balanced_algorithm, R.string.sibionics_balanced_algorithm_desc),
                     Triple(2, R.string.sibionics_state_algorithm, R.string.sibionics_state_algorithm_desc),
                     Triple(8, R.string.sibionics_adaptive_v2, R.string.sibionics_adaptive_v2_desc),
+                    Triple(10, R.string.sibionics_adaptive_v3, R.string.sibionics_adaptive_v3_desc),
                 )
                 Column(
                     modifier = Modifier.selectableGroup(),
@@ -1757,10 +1758,10 @@ fun SensorCard(
 
                 Spacer(modifier = Modifier.height(12.dp))
 
-                // Adaptive V2 is the only model that reports a credible
-                // interval, so the ribbon control only exists when it is
-                // selected. The two switches then form one visual group.
-                val showsUncertainty = algorithmFeatures and 14 == 8
+                // Adaptive V2 and Adaptive V3 report a credible interval, so
+                // the ribbon control only exists when one of them is selected.
+                // The two switches then form one visual group.
+                val showsUncertainty = (algorithmFeatures and 14).let { it == 8 || it == 10 }
                 SettingsSwitchItem(
                     title = stringResource(R.string.calibration),
                     subtitle = stringResource(R.string.sibionics_stock_algorithm_detail),
@@ -3116,6 +3117,7 @@ fun SensorCard(
                             4 -> R.string.sibionics_balanced_algorithm
                             6 -> R.string.sibionics_responsive_algorithm
                             8 -> R.string.sibionics_adaptive_v2
+                            10 -> R.string.sibionics_adaptive_v3
                             else -> R.string.sibionics_stock_algorithm_desc
                         }
                     )

@@ -3087,6 +3087,8 @@ Al tocar OK se generará una conexión en este teléfono y se mostrará un códi
      <string name="quiet_window_select_end_time">Silenciado hasta</string>
      <string name="sibionics_adaptive_v2">Adaptativo V2 (experimental)</string>
      <string name="sibionics_adaptive_v2_desc">Estimación independiente del estado del sensor con un rango probable</string>
+     <string name="sibionics_adaptive_v3">Adaptativo V3 (experimental, sin algoritmo del fabricante)</string>
+     <string name="sibionics_adaptive_v3_desc">Modelo físico abierto con rango probable</string>
      <string name="glucose_likely_range">Rango probable</string>
      <string name="glucose_likely_range_value">%1$s–%2$s rango probable</string>
      <string name="glucose_estimated">Glucosa estimada</string>

@@ -3077,6 +3077,8 @@ Stlačením OK sa v tomto telefóne vytvorí pripojenie a zobrazí sa QR kód, k
     <string name="quiet_window_select_end_time">Ticho do</string>
     <string name="sibionics_adaptive_v2">Adaptívne V2 (experimentálne)</string>
     <string name="sibionics_adaptive_v2_desc">Nezávislý odhad stavu senzora s pravdepodobným rozsahom</string>
+    <string name="sibionics_adaptive_v3">Adaptívne V3 (experimentálne, bez algoritmu výrobcu)</string>
+    <string name="sibionics_adaptive_v3_desc">Otvorený fyzikálny model s pravdepodobným rozsahom</string>
     <string name="glucose_likely_range">Pravdepodobný rozsah</string>
     <string name="glucose_likely_range_value">Pravdepodobný rozsah %1$s–%2$s</string>
     <string name="glucose_estimated">Odhadovaná glukóza</string>

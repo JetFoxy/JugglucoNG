@@ -2802,6 +2802,8 @@
     <string name="quiet_window_select_end_time">Silêncio até</string>
     <string name="sibionics_adaptive_v2">Adaptive V2 (experimental)</string>
     <string name="sibionics_adaptive_v2_desc">Estimativa independente do estado do sensor com faixa provável</string>
+    <string name="sibionics_adaptive_v3">Adaptive V3 (experimental, sem algoritmo do fabricante)</string>
+    <string name="sibionics_adaptive_v3_desc">Modelo físico aberto com faixa provável</string>
     <string name="glucose_likely_range">Faixa provável</string>
     <string name="glucose_likely_range_value">Faixa provável %1$s–%2$s</string>
     <string name="glucose_estimated">Glicose estimada</string>

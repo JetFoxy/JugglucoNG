@@ -3017,6 +3017,8 @@ Stlačením OK se v tomto telefonu vytvoří připojení a zobrazí se QR kód, 
     <string name="quiet_window_select_end_time">Ticho do</string>
     <string name="sibionics_adaptive_v2">Adaptivní V2 (experimentální)</string>
     <string name="sibionics_adaptive_v2_desc">Nezávislý odhad stavu senzoru s pravdepodobným rozsahem</string>
+    <string name="sibionics_adaptive_v3">Adaptivní V3 (experimentální, bez algoritmu výrobce)</string>
+    <string name="sibionics_adaptive_v3_desc">Otevřený fyzikální model s pravděpodobným rozsahem</string>
     <string name="glucose_likely_range">Pravděpodobný rozsah</string>
     <string name="glucose_likely_range_value">Pravděpodobný rozsah %1$s–%2$s</string>
     <string name="glucose_estimated">Odhadovaná glukóza</string>

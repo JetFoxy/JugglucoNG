@@ -31,9 +31,13 @@ class SibionicsAlgorithmExtraTests {
     }
 
     @Test
-    fun onlyAdaptiveV2ProvidesUncertainty() {
+    fun onlyProbabilisticModelsProvideUncertainty() {
         SibionicsCustomAlgorithmModel.entries.forEach { model ->
-            assertEquals(model == SibionicsCustomAlgorithmModel.ADAPTIVE_V2, model.providesUncertainty)
+            assertEquals(
+                model == SibionicsCustomAlgorithmModel.ADAPTIVE_V2 ||
+                    model == SibionicsCustomAlgorithmModel.ADAPTIVE_V3,
+                model.providesUncertainty,
+            )
         }
     }
 
@@ -41,7 +45,7 @@ class SibionicsAlgorithmExtraTests {
     fun unknownStorageSelectionFallsBackToStock() {
         assertEquals(SibionicsAlgorithmSelection.STOCK, SibionicsAlgorithmSelection.fromStorage(99))
         assertEquals(SibionicsAlgorithmSelection.STOCK, SibionicsAlgorithmSelection.fromStorage(-1))
-        assertEquals(SibionicsAlgorithmSelection.STOCK, SibionicsAlgorithmSelection.fromStorage(10))
+        assertEquals(SibionicsAlgorithmSelection.STOCK, SibionicsAlgorithmSelection.fromStorage(12))
         assertEquals(SibionicsAlgorithmSelection.STOCK, SibionicsAlgorithmSelection.fromStorage(0))
         assertEquals(SibionicsCustomAlgorithmModel.STOCK, SibionicsCustomAlgorithmModel.fromStorage(999))
     }
