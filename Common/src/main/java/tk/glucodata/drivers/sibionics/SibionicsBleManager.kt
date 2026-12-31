@@ -658,6 +658,11 @@ class SibionicsBleManager(
             SibionicsRegistry.saveAlgorithmSelection(context, SerialNumber, selection)
         }
         ManagedSensorRuntime.clearCaches()
+        if (Applic.isWearable) {
+            tk.glucodata.HistorySyncAccess.wakeWearCloneSourcesAfterReceipt()
+            runCatching { Natives.requestMirrorCalibrationSync(SerialNumber) }
+                .onFailure { Log.stack(SibionicsConstants.TAG, "wake Clone calibration sync", it) }
+        }
         UiRefreshBus.requestStatusRefresh()
         UiRefreshBus.requestDataRefresh()
         Log.i(SibionicsConstants.TAG, "applied phone algorithm selection ${selection.name} live on watch")

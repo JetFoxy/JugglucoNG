@@ -54,6 +54,7 @@ object CalibrationManager {
     private const val KEY_KEEP_DISABLED_HISTORY = "calibration_keep_disabled_history"
     private const val KEY_WEIGHT_MODE = "calibration_weight_mode"
     private const val KEY_PROFILE_REVISION_PREFIX = "calibration_profile_revision_"
+    private const val KEY_WATCH_CLONE_STRIPPED_PREFIX = "calibration_watch_clone_stripped_"
     private const val KEY_POINT_ADDED_AT_PREFIX = "calibration_point_added_at_"
     private const val KEY_HISTORICAL_COPY_ARRIVALS_PREFIX = "historical_calibration_copy_arrivals_"
     private const val KEY_POINT_SWITCHES_PREFIX = "calibration_point_switches_"
@@ -831,6 +832,27 @@ object CalibrationManager {
         prefs.edit().putLong(profileRevisionKey(sensorId), revision).apply()
     }
 
+    private fun watchCloneStrippedKey(sensorId: String) = KEY_WATCH_CLONE_STRIPPED_PREFIX + sensorId
+
+    private fun isWatchCloneStripped(sensorId: String): Boolean {
+        if (!::prefs.isInitialized || sensorId.isBlank()) return false
+        return prefs.all.any { (key, value) ->
+            value == true && key.startsWith(KEY_WATCH_CLONE_STRIPPED_PREFIX) &&
+                sensorMatches(key.removePrefix(KEY_WATCH_CLONE_STRIPPED_PREFIX), sensorId)
+        }
+    }
+
+    private fun setWatchCloneStripped(sensorId: String, stripped: Boolean) {
+        if (!::prefs.isInitialized || sensorId.isBlank()) return
+        val editor = prefs.edit()
+        prefs.all.keys.filter {
+            it.startsWith(KEY_WATCH_CLONE_STRIPPED_PREFIX) &&
+                sensorMatches(it.removePrefix(KEY_WATCH_CLONE_STRIPPED_PREFIX), sensorId)
+        }.forEach(editor::remove)
+        if (stripped) editor.putBoolean(watchCloneStrippedKey(sensorId), true)
+        editor.apply()
+    }
+
     /** How recent this device's calibration profile for [sensorId] is. */
     private fun localProfileRevision(
         sensorId: String,
@@ -849,6 +871,7 @@ object CalibrationManager {
     /** Marks the local profile as the newest one, so peers stop overwriting it. */
     private fun bumpProfileRevision(sensorId: String) {
         if (!::prefs.isInitialized || sensorId.isBlank()) return
+        setWatchCloneStripped(sensorId, false)
         setStoredProfileRevision(
             sensorId,
             MirrorCalibrationProfilePolicy.nextRevision(
@@ -1382,7 +1405,8 @@ object CalibrationManager {
         // offering that empty profile so an offline peer can catch up later.
         prefs.all.keys.filter { it.startsWith(KEY_PROFILE_REVISION_PREFIX) }
             .mapTo(sensorIds) { it.removePrefix(KEY_PROFILE_REVISION_PREFIX) }
-        return sensorIds.map(::normalizeSensorId).filter { it.isNotBlank() }
+        return sensorIds.map(::normalizeSensorId)
+            .filter { it.isNotBlank() && !isWatchCloneStripped(it) }
             .distinct().sorted().toTypedArray()
     }
 
@@ -1420,6 +1444,7 @@ object CalibrationManager {
         val normalizedSensorId = normalizeSensorId(sensorId)
         if (normalizedSensorId.isBlank()) return null
         ensureCalibrationStateLoaded()
+        if (forMirror && isWatchCloneStripped(normalizedSensorId)) return null
         return serializeProfile(normalizedSensorId, forMirror,
             if (Applic.unit == 1) 1 else 0, _calibrations.value, localProfileRevision(normalizedSensorId))
     }
@@ -2264,14 +2289,25 @@ object CalibrationManager {
             )
         }
 
+        val incomingWatchCloneStripped = root.optBoolean("watchCloneStripped", false)
+        val localStripped = isWatchCloneStripped(targetSensorId)
         val incomingRevision = MirrorCalibrationProfilePolicy.incomingRevision(root)
         val localRevision = localProfileRevision(targetSensorId)
-        if (!MirrorCalibrationProfilePolicy.shouldApply(incomingRevision, localRevision)) {
+        // A Watch-Clone-stripped follower profile is read-only and intentionally bumps
+        // revision above the source phone's R to replace an earlier unstripped copy.
+        // If this follower later switches to ordinary bidirectional Clone against the
+        // source phone, allow the source phone's full non-stripped profile at R to
+        // supersede the stripped copy, and never offer the stripped copy back.
+        val allowReplacement = (!incomingWatchCloneStripped && localStripped) ||
+            MirrorCalibrationProfilePolicy.shouldApply(incomingRevision, localRevision)
+        if (!allowReplacement) {
             Log.i(
                 TAG,
                 "Kept local calibration profile for $targetSensorId: mirror revision $incomingRevision <= local $localRevision"
             )
-            if (MirrorCalibrationProfilePolicy.shouldOfferLocalBack(incomingRevision, localRevision)) {
+            if (!localStripped &&
+                MirrorCalibrationProfilePolicy.shouldOfferLocalBack(incomingRevision, localRevision)
+            ) {
                 // Ours is the newer profile — offer it back so the peer converges on it.
                 pushMirrorCalibrationProfile(targetSensorId)
             }
@@ -2293,6 +2329,7 @@ object CalibrationManager {
             )
         }
         setStoredProfileRevision(targetSensorId, incomingRevision)
+        setWatchCloneStripped(targetSensorId, incomingWatchCloneStripped)
         return result
     }
 

@@ -38,6 +38,7 @@
 #include "datbackup.hpp"
 #include "aligner.hpp"
 #include "mirrorerror.h"
+#include "dexcom/ScanIdentity.hpp"
 
 #define lerrortag(...) lerror("getcommands: " __VA_ARGS__)
 #define LOGGERTAG(...) LOGGER("getcommands: " __VA_ARGS__)
@@ -93,7 +94,7 @@ getdata filedata;
 
  bool Connect::openfile(crypt_t *ctx,const char *name) {
     int fp=filedata.open(name);
-    LOGGERTAG("open(%s)=%d\n",name,fp);
+    LOGGERTAG("open(%s)=%d\n",dexcom::redactSensorPathForLog(name ? name : "").c_str(),fp);
     int16_t sfp=(int16_t)fp;
     int16_t sendfp[2]={sfp,static_cast<int16_t>(((uint16_t)0xFFFF)&(~sfp))};
     if(ctx) {
@@ -284,11 +285,12 @@ static void queueMirrorSyncSensorForPath(std::string_view path, bool forceFull) 
     std::string serial = extractMirrorSensorSerial(path);
     if (serial.empty()) {
         LOGGER("mirror: no serial in %.64s; nothing queued to mark as Clone\n",
-               std::string(path).c_str());
+               dexcom::redactSensorPathForLog(path).c_str());
         return;
     }
-    LOGGER("mirror: queue Clone mark %s (forceFull=%d) from %.64s\n", serial.c_str(),
-           forceFull, std::string(path).c_str());
+    LOGGER("mirror: queue Clone mark %s (forceFull=%d) from %.64s\n",
+           dexcom::redactSensorNameForLog(serial).c_str(),
+           forceFull, dexcom::redactSensorPathForLog(path).c_str());
     for (auto &entry : pendingMirrorSensorSyncs) {
         if (entry.first == serial) {
             entry.second = entry.second || forceFull;
@@ -305,7 +307,8 @@ static void flushPendingMirrorSensorSyncs(int cloneTransport,
     // vendor for. Say what actually got marked.
     LOGGER("mirror: flushing %zu queued Clone marks\n", pendingMirrorSensorSyncs.size());
     for (const auto &entry : pendingMirrorSensorSyncs) {
-        LOGGER("mirror: marking %s as Clone\n", entry.first.c_str());
+        LOGGER("mirror: marking %s as Clone\n",
+               dexcom::redactSensorNameForLog(entry.first).c_str());
         javaMirrorSyncSensor(entry.first.c_str(), entry.second, cloneTransport,
                              cloneConnectionIdentity);
     }
@@ -1547,7 +1550,9 @@ static bool savefileonce(const struct fileonce_t *gegs, int cloneTransport,
         return mergeWearCloneRoster(gegs, start + gegs->namelen, cloneTransport,
                                    cloneConnectionIdentity);
     int fp=filedata.open(name);
-    LOGGERTAG("savefileonce %s %d show=%d\n",name,nr, (gegs->dowith&startcalibratedupdate));
+    LOGGERTAG("savefileonce %s %d show=%d\n",
+              dexcom::redactSensorPathForLog(namesv).c_str(), nr,
+              (gegs->dowith&startcalibratedupdate));
     if(fp<0)
         return false;
     const uint8_t *payloadStart;
@@ -1559,7 +1564,8 @@ static bool savefileonce(const struct fileonce_t *gegs, int cloneTransport,
     for(int i=0;i<nr;i++) {
         const uint8_t *towrite=start;
         if(mergeMirrorPollHoles(namesv,fp,gegs->gegs[i].off,gegs->gegs[i].len,start,merged)) {
-            LOGGERTAG("%s: kept local readings where the mirror sent holes\n",name);
+            LOGGERTAG("%s: kept local readings where the mirror sent holes\n",
+                      dexcom::redactSensorPathForLog(namesv).c_str());
             towrite=merged.data();
             }
         if(!filedata.savedata(fp,gegs->gegs[i].off,gegs->gegs[i].len,towrite)) {
@@ -1611,7 +1617,7 @@ static bool savefileonce(const struct fileonce_t *gegs, int cloneTransport,
     if (isMirrorCalibrationProfilePath(namesv)) {
         std::string serial = extractMirrorCalibrationSerial(namesv);
         std::string json = collectFileOncePayload(gegs, payloadStart);
-        if (!json.empty()) {
+        if (!json.empty() && (wearCloneReceiver || !isWatchCloneStrippedCalibrationProfile(json))) {
             javaImportMirrorCalibrationProfile(
                 serial.empty() ? nullptr : serial.c_str(),
                 json.c_str());
@@ -1651,7 +1657,8 @@ static bool savefileonce(const struct fileonce_t *gegs, int cloneTransport,
 
 #include "receive.hpp"
 bool Connect::sendfile(crypt_t *pass,const char *filename,uint32_t off,uint32_t len) {
-    LOGGERTAG("sendfile %s %u %u ",filename,off,len);
+    LOGGERTAG("sendfile %s %u %u ",
+              dexcom::redactSensorPathForLog(filename ? filename : "").c_str(),off,len);
      int totlen=aligner<alignof(dataonly)>(sizeof(dataonly)+len);
     std::unique_ptr<senddata_t[],ardeleter<4,senddata_t>> destructptr(new(std::align_val_t(4),std::nothrow) senddata_t[totlen],ardeleter<4,senddata_t>());
     struct dataonly* data=reinterpret_cast<struct dataonly*>(destructptr.get());

@@ -306,21 +306,85 @@ class SyncedWearCalibrationReplacementTests {
     }
 
     @Test
-    fun integratedSettingWithoutAnAppliedCalibrationIsSafeButActualCorrectedRowsAreNot() {
+    fun integratedAutoLaneExportsStrippedProfileAndLatchesAgainstDoubleCalibration() {
         val emptyJson = profile(serial, 100, empty = true)
         updateExact(payload(serial, 500).copy(mirrorProfileJson = emptyJson, autoIntegratedByDriver = true))
+        // Enabled integration with no actual calibrations passes through unchanged without latching.
         assertEquals(emptyJson, exportExact(serial))
-        updateExact(payload(serial, 501, 100.0, 120.0, 1.0).copy(
-            mirrorProfileJson = profile(serial, 101), autoIntegratedByDriver = true,
+
+        // Build a profile with both Auto and Raw active rows.
+        val mixedJson = org.json.JSONObject().put("version", 2).put("units", "mmol/L")
+            .put("sensorId", serial).put("revision", 101L).put("createdAt", 101L)
+            .put("autoEnabled", true).put("rawEnabled", true)
+            .put("calibrations", org.json.JSONArray().apply {
+                put(org.json.JSONObject().put("timestamp", 10L).put("sensorId", serial)
+                    .put("sensorValue", 5.2).put("sensorValueRaw", 5.3).put("sensorValueStock", 5.1)
+                    .put("userValue", 5.5).put("isEnabled", true).put("isRawMode", false))
+                put(org.json.JSONObject().put("timestamp", 20L).put("sensorId", serial)
+                    .put("sensorValue", 5.0).put("sensorValueRaw", 5.4).put("sensorValueStock", 5.0)
+                    .put("userValue", 5.6).put("isEnabled", true).put("isRawMode", true))
+            }).toString(2)
+        // First accepted while unintegrated -> exported verbatim at revision 101.
+        assertTrue(updateExact(payload(serial, 501, 100.0, 120.0, 10.0).copy(
+            raw = WearCalibrationMode(doubleArrayOf(97.0, 101.0, 20.0)),
+            mirrorProfileJson = mixedJson,
+            autoIntegratedByDriver = false,
+        )))
+        assertEquals(mixedJson, exportExact(serial))
+
+        // Switching to a driver-integrated mode (e.g. Sibionics ADAPTIVE_V2_CALIBRATED) with the
+        // same phone profile JSON must notify (returns true), strip only the Auto lane, preserve
+        // Raw rows + rawEnabled, and strictly bump revision so existing followers replace revision 101.
+        assertTrue(updateExact(payload(serial, 502, 100.0, 120.0, 10.0).copy(
+            raw = WearCalibrationMode(doubleArrayOf(97.0, 101.0, 20.0)),
+            mirrorProfileJson = mixedJson,
+            autoIntegratedByDriver = true,
+        )))
+        val stripped = requireNotNull(exportExact(serial))
+        assertEquals(stripped, exportExact(serial)) // deterministic across repeated native checks
+        val strippedRoot = org.json.JSONObject(stripped)
+        assertFalse(strippedRoot.getBoolean("autoEnabled"))
+        assertTrue(strippedRoot.getBoolean("rawEnabled"))
+        assertEquals(102L, strippedRoot.getLong("revision"))
+        assertEquals(102L, strippedRoot.getLong("createdAt"))
+        assertTrue(strippedRoot.getBoolean("watchCloneStripped"))
+        val keptRows = strippedRoot.getJSONArray("calibrations")
+        assertEquals(1, keptRows.length())
+        assertTrue(keptRows.getJSONObject(0).getBoolean("isRawMode"))
+
+        // Switching back to unintegrated mode (even across a process restart and newer calibration
+        // revision) must keep Auto stripped for this sensor so retained pre-calibrated history is
+        // never double-calibrated on the follower, while still advancing Raw calibrations.
+        restart()
+        assertEquals(stripped, exportExact(serial))
+        val manualLater = org.json.JSONObject(mixedJson)
+            .put("revision", 102L).put("createdAt", 102L).toString(2)
+        assertTrue(updateExact(payload(serial, 503, 100.0, 120.0, 10.0).copy(
+            raw = WearCalibrationMode(doubleArrayOf(97.0, 101.0, 20.0)),
+            mirrorProfileJson = manualLater,
+            autoIntegratedByDriver = false,
+        )))
+        val stillStripped = org.json.JSONObject(requireNotNull(exportExact(serial)))
+        assertFalse(stillStripped.getBoolean("autoEnabled"))
+        assertTrue(stillStripped.getBoolean("rawEnabled"))
+        assertEquals(103L, stillStripped.getLong("revision"))
+        assertEquals(1, stillStripped.getJSONArray("calibrations").length())
+        assertTrue(stillStripped.getJSONArray("calibrations").getJSONObject(0).getBoolean("isRawMode"))
+
+        // A separate sensor is unaffected by serial's session latch.
+        val otherJson = profile(other, 200)
+        assertTrue(updateExact(payload(other, 504, 100.0, 120.0, 1.0).copy(mirrorProfileJson = otherJson)))
+        assertEquals(otherJson, exportExact(other))
+
+        // Legacy pre-calibrated / overwrite modes still fail closed.
+        updateExact(payload(other, 505, 100.0, 120.0, 1.0).copy(
+            mirrorProfileJson = otherJson, overwriteSensorValues = true,
         ))
-        assertNull(exportExact(serial))
-        val manualJson = profile(serial, 102)
-        updateExact(payload(serial, 502, 100.0, 120.0, 1.0).copy(mirrorProfileJson = manualJson))
-        assertEquals(manualJson, exportExact(serial))
-        updateExact(payload(serial, 503, 100.0, 120.0, 1.0).copy(
-            mirrorProfileJson = manualJson, overwriteSensorValues = true,
+        assertNull(exportExact(other))
+        updateExact(payload(other, 506, 100.0, 120.0, 1.0).copy(
+            mirrorProfileJson = otherJson, valuesPrecalibrated = true,
         ))
-        assertNull(exportExact(serial))
+        assertNull(exportExact(other))
     }
 
     @Test
@@ -375,16 +439,16 @@ class SyncedWearCalibrationReplacementTests {
     }
 
     @Test
-    fun onlyKnownNonDexcomSourceKindMayAttestReadOnlyProfile() {
+    fun onlyKnownSourceKindMayAttestReadOnlyProfile() {
         val unknown = SensorSourceResolver.SENSOR_KIND_UNKNOWN
         val libre = SensorSourceResolver.SENSOR_KIND_LIBRE2
         val dexcom = SensorSourceResolver.SENSOR_KIND_DEXCOM
         val ican = SensorSourceResolver.SENSOR_KIND_ICAN
         assertTrue(WearSync2.allowsReadOnlyCloneProfile(libre, ican))
         assertTrue(WearSync2.allowsReadOnlyCloneProfile(libre, libre))
-        assertFalse(WearSync2.allowsReadOnlyCloneProfile(dexcom, dexcom))
-        assertFalse(WearSync2.allowsReadOnlyCloneProfile(dexcom, libre))
-        assertFalse(WearSync2.allowsReadOnlyCloneProfile(libre, dexcom))
+        assertTrue(WearSync2.allowsReadOnlyCloneProfile(dexcom, dexcom))
+        assertTrue(WearSync2.allowsReadOnlyCloneProfile(dexcom, libre))
+        assertTrue(WearSync2.allowsReadOnlyCloneProfile(libre, dexcom))
         assertFalse(WearSync2.allowsReadOnlyCloneProfile(null, ican))
         assertFalse(WearSync2.allowsReadOnlyCloneProfile(unknown, ican))
         assertFalse(WearSync2.allowsReadOnlyCloneProfile(libre, unknown))

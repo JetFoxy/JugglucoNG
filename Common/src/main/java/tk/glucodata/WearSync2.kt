@@ -331,6 +331,10 @@ object WearSync2 {
                 }.getOrDefault(false)
                 if (sent) {
                     pendingAlgorithmSelectionSerials.remove(serial, generation)
+                    // Push updated driver-integration calibration flags right away even if
+                    // onCalibrationChanged()'s periodic deep serve is throttled.
+                    runCatching { sendCalibration(serial) }
+                        .onFailure { Log.stack(LOG_ID, "sendCalibration after algorithm selection", it) }
                 } else {
                     allDelivered = false
                     break
@@ -1063,13 +1067,11 @@ object WearSync2 {
             MessageSender.calibrationDataFor(nodeId, data, withProfile))
     }
 
-    // A Dexcom native directory name contains its BLE PIN. An untyped
-    // mirrored shell on Wear cannot tell this from its local native metadata.
-    // Attest only a known non-Dexcom phone source, and keep ordinary display
-    // calibration and sensor ownership transfer untouched.
+    // Attest any known sensor kind on the paired phone for read-only Watch Clone
+    // calibration relay (matching ordinary phone-to-phone Clone trust semantics;
+    // Dexcom pairing keys/BLE address remain excluded from wearCloneMetadataParts).
     internal fun allowsReadOnlyCloneProfile(nativeKind: Int?, sourceKind: Int): Boolean =
-        nativeKind != null && nativeKind > 0 && nativeKind != SensorSourceResolver.SENSOR_KIND_DEXCOM &&
-            sourceKind > 0 && sourceKind != SensorSourceResolver.SENSOR_KIND_DEXCOM
+        nativeKind != null && nativeKind > 0 && sourceKind > 0
 
     internal fun calibrationPayload(serial: String, revision: Long): WearCalibrationPayload =
         WearCalibrationPayload(

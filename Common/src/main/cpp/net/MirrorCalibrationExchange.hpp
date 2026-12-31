@@ -38,3 +38,22 @@ inline int32_t mirrorCalibrationResponseLength(size_t profileBytes,
     if (requested == 0 || profileBytes <= requested) return static_cast<int32_t>(profileBytes);
     return -1;
 }
+
+// Watch Clone strips driver-integrated lanes for read-only followers and tags
+// the JSON with "watchCloneStripped": true. Ordinary bidirectional Clone must
+// never pull or import such a profile back onto an editable source phone.
+inline bool isWatchCloneStrippedCalibrationProfile(std::string_view json) {
+    constexpr std::string_view key = "\"watchCloneStripped\"";
+    size_t pos = json.find(key);
+    while (pos != std::string_view::npos) {
+        size_t i = pos + key.size();
+        while (i < json.size() && (json[i] == ' ' || json[i] == '\t' || json[i] == '\r' || json[i] == '\n')) ++i;
+        if (i < json.size() && json[i] == ':') {
+            ++i;
+            while (i < json.size() && (json[i] == ' ' || json[i] == '\t' || json[i] == '\r' || json[i] == '\n')) ++i;
+            if (json.substr(i).starts_with("true")) return true;
+        }
+        pos = json.find(key, pos + key.size());
+    }
+    return false;
+}

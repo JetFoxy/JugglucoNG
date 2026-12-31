@@ -401,7 +401,8 @@ int Connect::pullMirrorCalibrationProfile(crypt_t *pass, std::string_view serial
             !isConnectedSender() || senderConnectionGeneration() != generation)
             return 2;
         extern void javaImportMirrorCalibrationProfile(const char *, const char *);
-        javaImportMirrorCalibrationProfile(sensorId.c_str(), json.c_str());
+        if (!isWatchCloneStrippedCalibrationProfile(json))
+            javaImportMirrorCalibrationProfile(sensorId.c_str(), json.c_str());
     }
     if (isICE())
         cloneCalibrationPulls.record(pullToken, serial, currentGeneration);

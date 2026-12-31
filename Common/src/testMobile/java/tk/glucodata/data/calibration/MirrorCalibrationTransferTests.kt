@@ -253,6 +253,39 @@ class MirrorCalibrationTransferTests {
     }
 
     @Test
+    fun watchCloneStrippedProfileIsNeverReExportedOverOrdinaryCloneAndYieldsToFullSourceProfile() = runBlocking {
+        // Source phone creates a full manual Auto calibration at revision R.
+        CalibrationManager.addCalibration(1_000L, 6f, 5f, 7f, sensorId = sensor)
+        val fullSourceProfile = requireNotNull(CalibrationProfileAccess.exportProfileForSensorAsJson(sensor))
+        val sourceRevision = JSONObject(fullSourceProfile).getLong("revision")
+
+        // Simulate follower receiving Watch Clone's stripped profile at R + 1.
+        val strippedProfile = JSONObject(fullSourceProfile).apply {
+            put("autoEnabled", false)
+            put("calibrations", org.json.JSONArray())
+            put("revision", sourceRevision + 1L)
+            put("createdAt", sourceRevision + 1L)
+            put("watchCloneStripped", true)
+        }.toString(2)
+        CalibrationProfileAccess.importMirrorProfileFromJson(strippedProfile, sensor)
+
+        assertFalse(CalibrationManager.isEnabledForMode(isRawMode = false, sensorIdOverride = sensor))
+        assertTrue(CalibrationManager.calibrations.value.isEmpty())
+        // Follower must NEVER advertise or export the stripped profile back over ordinary Clone.
+        assertNull(CalibrationProfileAccess.exportProfileForSensorAsJson(sensor))
+        assertFalse(CalibrationProfileAccess.mirrorProfileSensorIds().any { it.equals(sensor, ignoreCase = true) })
+
+        // Switching to ordinary Clone against the original source phone (revision R < R + 1)
+        // must cleanly restore the source phone's full profile and re-enable mirror export.
+        CalibrationProfileAccess.importMirrorProfileFromJson(fullSourceProfile, sensor)
+        assertTrue(CalibrationManager.isEnabledForMode(isRawMode = false, sensorIdOverride = sensor))
+        assertEquals(1, CalibrationManager.calibrations.value.size)
+        assertEquals(7f, CalibrationManager.calibrations.value.single().userValue, 0f)
+        assertNotNull(CalibrationProfileAccess.exportProfileForSensorAsJson(sensor))
+        assertTrue(CalibrationProfileAccess.mirrorProfileSensorIds().any { it.equals(sensor, ignoreCase = true) })
+    }
+
+    @Test
     fun staleAndDuplicateTransfersCannotOverwriteANewerLocalManualEdit() = runBlocking {
         CalibrationManager.addCalibration(1_000L, 6f, 5f, 7f, sensorId = sensor)
         val profile = requireNotNull(CalibrationProfileAccess.exportProfileForSensorAsJson(sensor))

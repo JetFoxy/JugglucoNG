@@ -154,12 +154,36 @@ int main(int, char **argv) {
     for (const auto &part : sibi)
       CHECK(part.offset + part.datalen <= offsetof(Info, siDeviceNamelen) ||
             part.offset >= offsetof(Info, pollcount));
-    // Dexcom's full native identity includes its setup PIN: exclude the
-    // whole lane, not just its setup bytes.
+    // Dexcom is allowed on Watch Clone using the same authenticated pairing
+    // trust model as ordinary Clone, while still omitting pairing keys, BLE
+    // device name/address, and QR setup strings.
     source.sibionics = false;
     source.dexcom = true;
-    CHECK(!shell.hist->canShareWearCloneReadOnly());
-    CHECK(shell.hist->wearCloneMetadataParts(safe).empty());
+    source.warmup = 30;
+    source.wearduration = 10 * 24 * 60;
+    CHECK(shell.hist->canShareWearCloneReadOnly());
+    const auto dex = shell.hist->wearCloneMetadataParts(safe);
+    CHECK(!dex.empty() && safe.dexcom && safe.warmup == 30 && safe.wearduration == 10 * 24 * 60);
+    for (const auto &part : dex) {
+      CHECK(part.offset + part.datalen <= offsetof(SensorGlucoseData::Info, sharedKey) ||
+            part.offset >= offsetof(SensorGlucoseData::Info, pollcount));
+      CHECK(part.offset + part.datalen <= offsetof(SensorGlucoseData::Info, deviceaddress) ||
+            part.offset >= offsetof(SensorGlucoseData::Info, deviceaddress) + SensorGlucoseData::deviceaddresslen);
+      CHECK(part.offset + part.datalen <= offsetof(SensorGlucoseData::Info, siIdlen) ||
+            part.offset >= offsetof(SensorGlucoseData::Info, siId) + sizeof(source.siId));
+    }
+    // Redact embedded 4-digit Dexcom pairing PINs from diagnostic log paths/names.
+    CHECK(dexcom::redactSensorNameForLog("M123456789014567") == "M12345678901****");
+    CHECK(dexcom::redactSensorNameForLog("SIBI:U99T345GHS4") == "SIBI:U99T345GHS4");
+    CHECK(dexcom::redactSensorPathForLog("sensors/M123456789014567/info.dat") ==
+          "sensors/M12345678901****/info.dat");
+    CHECK(dexcom::redactSensorPathForLog("/data/user/0/app/files/sensors/M123456789014567/polls.dat") ==
+          "/data/user/0/app/files/sensors/M12345678901****/polls.dat");
+    CHECK(dexcom::redactSensorPathForLog("mirror/calibration/56789014567.json") ==
+          "mirror/calibration/5678901****.json");
+    CHECK(dexcom::redactSensorPathForLog("sensors/SIBI:U99T345GHS4/polls.dat") ==
+          "sensors/SIBI:U99T345GHS4/polls.dat");
+    CHECK(dexcom::redactSensorPathForLog("sensors/sensors.dat") == "sensors/sensors.dat");
   }
   for (int wear : {14, 15}) {
     for (uint32_t edge : {14 * day, 14 * day + day / 2, 15 * day}) {

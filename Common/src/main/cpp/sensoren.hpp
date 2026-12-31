@@ -964,14 +964,16 @@ private:
     char aside[PATH_MAX];
     snprintf(aside, sizeof(aside), "%s.mirror%u", sensordir.data(), now);
     if (rename(sensordir.data(), aside) != 0) {
-      LOGGER("convertMirrorToDexcom rename %s failed\n", sensordir.data());
+      LOGGER("convertMirrorToDexcom rename %s failed\n",
+             dexcom::redactSensorPathForLog(sensordir).c_str());
       return {-1, nullptr};
     }
     // The mirror's start was guessed from the first reading it was sent, and
     // later readings moved it; the slots are counted from the real one.
     if (!SensorGlucoseData::mkdatabaseDex(sensordir, scan.payload, now, scan.days,
                                           sensorStart)) {
-      LOGGER("convertMirrorToDexcom mkdatabaseDex %s failed\n", sensordir.data());
+      LOGGER("convertMirrorToDexcom mkdatabaseDex %s failed\n",
+             dexcom::redactSensorPathForLog(sensordir).c_str());
       // The directory mkdatabaseDex made would stop the mirror moving back.
       rmdir(sensordir.data());
       if (rename(aside, sensordir.data()) != 0)
@@ -984,7 +986,8 @@ private:
     sen->finished = 0;
     sen->halfdays = (scan.days + 2) * 2;
     setSensorStarttime(ind, sensorStart ? sensorStart : now);
-    LOGGER("converted mirrored record %s to Dexcom\n", sensordir.data());
+    LOGGER("converted mirrored record %s to Dexcom\n",
+           dexcom::redactSensorPathForLog(sensordir).c_str());
     return {ind, getSensorData(ind)};
   }
 #endif
@@ -1379,7 +1382,8 @@ public:
           LOGGER("getSensorData sensorlist()[%d].name[0]==0\n", ind);
           return nullptr;
         }
-        LOGGER("getSensorData(%d) %s\n", ind, name);
+        LOGGER("getSensorData(%d) %s\n", ind,
+               dexcom::redactSensorNameForLog(sensorlist()[ind].fullname()).c_str());
         hist[ind] =
             new SensorGlucoseData(pathconcat(inbasedir, sensorlist()[ind].fullname()), ind);
         LOGGER("hist[%d]=%p\n", ind, hist[ind]);

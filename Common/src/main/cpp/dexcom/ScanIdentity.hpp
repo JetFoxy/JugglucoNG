@@ -124,4 +124,53 @@ inline std::optional<ScanIdentity> parseScan(std::string_view raw) {
                    "\x1d" "240" + std::string(pin);
     return scan;
 }
+
+inline bool isDexcomNativeIdentity(std::string_view name) {
+    return name.size() == 16 && serialCharacters(name.substr(0, 12)) && digits(name.substr(12, 4));
+}
+
+inline std::string redactSensorNameForLog(std::string_view name) {
+    if (isDexcomNativeIdentity(name)) {
+        std::string out(name.substr(0, 12));
+        out += "****";
+        return out;
+    }
+    return std::string(name);
+}
+
+// Redact any embedded Dexcom 4-digit pairing PIN from sensor directory or
+// mirror calibration file paths before writing them to diagnostic logs.
+inline std::string redactSensorPathForLog(std::string_view path) {
+    constexpr std::string_view sensorsPrefix = "sensors/";
+    if (const size_t pos = path.find(sensorsPrefix); pos != std::string_view::npos) {
+        const size_t segStart = pos + sensorsPrefix.size();
+        const size_t segEnd = path.find('/', segStart);
+        const std::string_view seg = segEnd == std::string_view::npos
+            ? path.substr(segStart)
+            : path.substr(segStart, segEnd - segStart);
+        if (isDexcomNativeIdentity(seg)) {
+            std::string out(path);
+            out.replace(segStart + 12, 4, "****");
+            return out;
+        }
+    }
+    constexpr std::string_view calPrefix = "mirror/calibration/";
+    constexpr std::string_view calSuffix = ".json";
+    if (path.starts_with(calPrefix) && path.ends_with(calSuffix) &&
+        path.size() > calPrefix.size() + calSuffix.size()) {
+        const size_t segStart = calPrefix.size();
+        const size_t segLen = path.size() - calPrefix.size() - calSuffix.size();
+        const std::string_view seg = path.substr(segStart, segLen);
+        // Dexcom mirror calibration filenames use either the 16-char native
+        // name or 11/12-char short name, all ending with the 4-digit PIN.
+        if (seg.size() >= 11 && seg.size() <= 16 &&
+            serialCharacters(seg.substr(0, seg.size() - 4)) &&
+            digits(seg.substr(seg.size() - 4))) {
+            std::string out(path);
+            out.replace(segStart + seg.size() - 4, 4, "****");
+            return out;
+        }
+    }
+    return std::string(path);
+}
 } // namespace dexcom

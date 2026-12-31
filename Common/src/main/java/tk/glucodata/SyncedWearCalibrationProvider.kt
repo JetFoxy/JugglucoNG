@@ -12,7 +12,10 @@ object SyncedWearCalibrationProvider : CalibrationProvider {
     // have exported sensor names containing pairing credentials.
     private const val PROFILE_READONLY_POLICY_KEY = "wear_synced_clone_profile_readonly_v2."
     private const val PROFILE_WATERMARK_KEY = "wear_synced_clone_profile_watermark_v1."
+    private const val PROFILE_STRIPPED_LANES_KEY = "wear_synced_clone_profile_stripped_v1."
     private const val LAST_VERIFIED_SOURCE_NODE_KEY = "wear_synced_clone_profile_last_verified_node_v1"
+    private const val STRIPPED_LANE_AUTO = 1
+    private const val STRIPPED_LANE_RAW = 2
 
     // Keyed by canonical sensor id. A single slot meant a second sensor's serve
     // overwrote the first one's anchors, so whichever sensor reported last was
@@ -31,6 +34,11 @@ object SyncedWearCalibrationProvider : CalibrationProvider {
     // Only a verified old bound sidecar may serve as a comparison reference
     // during the transition to the safe producer. Never expose it as a profile.
     private val draftMigrationProfiles = mutableMapOf<String, String>()
+    // Latched per-sensor bitmask of lanes whose readings already carry driver-integrated
+    // calibration in native polls.dat. Kept for the sensor's lifetime so switching from
+    // integrated -> unintegrated never turns follower-side calibration back on over retained
+    // pre-calibrated history (prevents double-calibration without per-reading DB migration).
+    private val strippedLanes = java.util.concurrent.ConcurrentHashMap<String, Int>()
 
     private val pointValues = listOf("sensorValue", "sensorValueRaw", "sensorValueStock", "userValue")
 
@@ -127,6 +135,7 @@ object SyncedWearCalibrationProvider : CalibrationProvider {
             profileSources.clear()
             profileWatermarks.clear()
             draftMigrationProfiles.clear()
+            strippedLanes.clear()
             stored(prefs).forEach { (prefKey, base) ->
                 // Older v5 development builds saved an unbound profile. An
                 // unknown origin cannot be assumed to be the selected phone.
@@ -163,6 +172,9 @@ object SyncedWearCalibrationProvider : CalibrationProvider {
                     draftMigrationProfiles[key] = bound
                 }
                 payloads[key] = payload
+                val stripped = prefs.getInt(PROFILE_STRIPPED_LANES_KEY + prefKey, 0) and
+                    (STRIPPED_LANE_AUTO or STRIPPED_LANE_RAW)
+                if (stripped != 0) strippedLanes[key] = stripped
                 if (exact != null && node != null) profileSources[key] = ProfileSource(payload, node)
                 else profileSources.remove(key)
             }
@@ -261,16 +273,34 @@ object SyncedWearCalibrationProvider : CalibrationProvider {
         // come from the phone's clock, so after a correction they cannot tell which of the two is newer.
         val replaced = replacedEntries.isNotEmpty()
         val replacedProfile = replacedEntries.any { it.value.mirrorProfileJson != null }
+        val previousStripped = strippedLanes[key] ?: 0
+        var inheritedStripped = previousStripped
         replacedEntries.forEach {
             profileSources.remove(it.key)
             profileWatermarks.remove(it.key)
             draftMigrationProfiles.remove(it.key)
+            inheritedStripped = inheritedStripped or (strippedLanes.remove(it.key) ?: 0)
         }
+        val parsedProfile = profile?.let { runCatching { org.json.JSONObject(it) }.getOrNull() }
+        val parsedRows = parsedProfile?.optJSONArray("calibrations")
+        for (raw in listOf(false, true)) {
+            if (integratedByDriver(accepted, raw) &&
+                hasCalibrationInLane(accepted, parsedProfile, parsedRows, raw)) {
+                inheritedStripped = inheritedStripped or laneBit(raw)
+            }
+        }
+        val strippedChanged = inheritedStripped != previousStripped
+        val integrationChanged = profile != null &&
+            (current?.autoIntegratedByDriver != accepted.autoIntegratedByDriver ||
+                current?.rawIntegratedByDriver != accepted.rawIntegratedByDriver)
         if (profile != null) draftMigrationProfiles.remove(key)
         payloads.entries.removeAll { it.key != key && replaces(accepted, it.value) }
         val displayChanged = replaced || current?.copy(revision = next.revision, mirrorProfileJson = null) != base
-        val profileChanged = current?.mirrorProfileJson != profile || previousNode != acceptedNode || replacedProfile
+        val profileChanged = current?.mirrorProfileJson != profile || previousNode != acceptedNode ||
+            replacedProfile || strippedChanged || integrationChanged
         payloads[key] = accepted
+        if (inheritedStripped != 0) strippedLanes[key] = inheritedStripped
+        else strippedLanes.remove(key)
         if (acceptedNode != null) profileSources[key] = ProfileSource(accepted, acceptedNode)
         else profileSources.remove(key)
         if (watermark != null) profileWatermarks[key] = watermark
@@ -282,9 +312,13 @@ object SyncedWearCalibrationProvider : CalibrationProvider {
                 if (replaces(accepted, old)) edit.remove(prefKey).remove(PROFILE_KEY + prefKey)
                     .remove(PROFILE_NODE_KEY + prefKey).remove(PROFILE_WATERMARK_KEY + prefKey)
                     .remove(PROFILE_READONLY_POLICY_KEY + prefKey)
+                    .remove(PROFILE_STRIPPED_LANES_KEY + prefKey)
             }
             val prefKey = "$KEY.$key"
             edit.putString(prefKey, encodeStored(base))
+            if (inheritedStripped != 0) {
+                edit.putInt(PROFILE_STRIPPED_LANES_KEY + prefKey, inheritedStripped)
+            } else edit.remove(PROFILE_STRIPPED_LANES_KEY + prefKey)
             if (watermark != null) {
                 edit.putString(PROFILE_WATERMARK_KEY + prefKey, "${watermark.revision}:${watermark.digest}:${watermark.node}")
             } else edit.remove(PROFILE_WATERMARK_KEY + prefKey)
@@ -339,6 +373,38 @@ object SyncedWearCalibrationProvider : CalibrationProvider {
             .map { it.sensorId }.distinct().toTypedArray()
     }
 
+    private fun laneBit(raw: Boolean): Int = if (raw) STRIPPED_LANE_RAW else STRIPPED_LANE_AUTO
+
+    private fun hasCalibrationInLane(
+        payload: WearCalibrationPayload,
+        root: org.json.JSONObject?,
+        rows: org.json.JSONArray?,
+        raw: Boolean,
+    ): Boolean {
+        val anchors = if (raw) payload.raw.anchorsMgdl else payload.auto.anchorsMgdl
+        val integrated = if (raw) payload.rawIntegration.anchorsMgdl else payload.autoIntegration.anchorsMgdl
+        if (anchors.isNotEmpty() || integrated.isNotEmpty()) return true
+        if (root == null || rows == null) return false
+        return root.optBoolean(if (raw) "rawEnabled" else "autoEnabled", true) &&
+            (0 until rows.length()).any { i ->
+                rows.optJSONObject(i)?.let {
+                    it.optBoolean("isEnabled", true) && it.optBoolean("isRawMode") == raw
+                } == true
+            }
+    }
+
+    @Synchronized
+    private fun latchStrippedLanes(key: String, mask: Int) {
+        val current = strippedLanes[key] ?: 0
+        val merged = current or mask
+        if (merged == current) return
+        strippedLanes[key] = merged
+        runCatching {
+            val prefs = Applic.app?.getSharedPreferences(PREFS, android.content.Context.MODE_PRIVATE) ?: return@runCatching
+            prefs.edit().putInt(PROFILE_STRIPPED_LANES_KEY + "$KEY.$key", merged).commit()
+        }.onFailure { Log.stack("SyncedWearCalibration", "persist stripped lanes", it) }
+    }
+
     internal fun exportMirrorProfile(sensorId: String, selectedCompanion: String? = HistorySyncAccess.wearCloneCompanion()): String? {
         if (!SensorIdentity.isUsableSensorId(sensorId) || selectedCompanion == null) return null
         restoreLocked()
@@ -350,26 +416,55 @@ object SyncedWearCalibrationProvider : CalibrationProvider {
         val profile = payload.mirrorProfileJson ?: return null
         val root = org.json.JSONObject(profile)
         val rows = root.getJSONArray("calibrations")
-        fun hasCalibration(raw: Boolean): Boolean {
-            val anchors = if (raw) payload.raw.anchorsMgdl else payload.auto.anchorsMgdl
-            val integrated = if (raw) payload.rawIntegration.anchorsMgdl else payload.autoIntegration.anchorsMgdl
-            return anchors.isNotEmpty() || integrated.isNotEmpty() ||
-                (root.optBoolean(if (raw) "rawEnabled" else "autoEnabled", true) &&
-                    (0 until rows.length()).any { i ->
-                        rows.optJSONObject(i)?.let { it.optBoolean("isEnabled", true) && it.optBoolean("isRawMode") == raw } == true
-                    })
-        }
-        // A Clone follower may have no managed BLE driver. Integrated or already
-        // corrected data cannot be identified as stock there from the manual
-        // profile, so refuse that source lane rather than applying a fit twice.
-        // An enabled integration option with no actual calibration is harmless.
+        // Legacy pre-calibrated / overwrite modes can bake calibration into
+        // both lanes without provenance; keep failing closed on those.
         for (raw in listOf(false, true)) {
-            if (!hasCalibration(raw)) continue
-            if (payload.valuesPrecalibrated || payload.overwriteSensorValues ||
-                integratedByDriver(payload, raw) ||
-                tk.glucodata.drivers.ManagedSensorRuntime.integratesUserCalibration(sensorId, raw)) return null
+            if (hasCalibrationInLane(payload, root, rows, raw) &&
+                (payload.valuesPrecalibrated || payload.overwriteSensorValues)) return null
         }
-        return profile
+        // Driver-integrated lanes (e.g. Sibionics STOCK_CALIBRATED / ADAPTIVE_V2_CALIBRATED,
+        // AiDEX calibrated, Anytime CT3) already store calibrated values in polls.dat.
+        // Strip and disable only the integrated lane in the exported follower profile so
+        // the follower displays the pre-calibrated readings directly without double-fitting,
+        // while keeping unintegrated lanes (e.g. Raw) intact. Latch the strip for this
+        // sensor's lifetime so toggling integration off later cannot double-calibrate
+        // retained pre-calibrated history.
+        val key = keyOf(payload.sensorId)
+        val persistedStripped = strippedLanes[key] ?: 0
+        var stripMask = persistedStripped
+        for (raw in listOf(false, true)) {
+            if (!hasCalibrationInLane(payload, root, rows, raw)) continue
+            if (integratedByDriver(payload, raw) ||
+                tk.glucodata.drivers.ManagedSensorRuntime.integratesUserCalibration(sensorId, raw)) {
+                stripMask = stripMask or laneBit(raw)
+            }
+        }
+        if (stripMask == 0) return profile
+        if (stripMask != persistedStripped) latchStrippedLanes(key, stripMask)
+        val stripAuto = (stripMask and STRIPPED_LANE_AUTO) != 0
+        val stripRaw = (stripMask and STRIPPED_LANE_RAW) != 0
+        var revisionFloor = root.optLong("revision", 0L)
+        val kept = org.json.JSONArray()
+        for (i in 0 until rows.length()) {
+            val row = rows.optJSONObject(i) ?: continue
+            val ts = row.optLong("timestamp", 0L)
+            if (ts > revisionFloor) revisionFloor = ts
+            val isRaw = row.optBoolean("isRawMode", false)
+            if ((isRaw && stripRaw) || (!isRaw && stripAuto)) continue
+            kept.put(row)
+        }
+        if (stripAuto) root.put("autoEnabled", false)
+        if (stripRaw) root.put("rawEnabled", false)
+        root.put("calibrations", kept)
+        // Strictly advance above any previously forwarded unstripped revision so an
+        // existing Clone follower replaces its cached profile rather than keeping it.
+        // Mark as Watch-Clone-stripped so the follower never pushes it back over
+        // ordinary bidirectional Clone to overwrite the source phone's calibrations.
+        val strippedRevision = revisionFloor + 1L
+        root.put("revision", strippedRevision)
+        root.put("createdAt", strippedRevision)
+        root.put("watchCloneStripped", true)
+        return root.toString(2)
     }
 
     private fun replaces(next: WearCalibrationPayload, old: WearCalibrationPayload): Boolean =
