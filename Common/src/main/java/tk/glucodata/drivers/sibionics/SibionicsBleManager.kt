@@ -3657,12 +3657,14 @@ class SibionicsBleManager(
         )
     }
 
+    @Synchronized
     private fun scheduleServiceDiscovery(gatt: BluetoothGatt) {
         cancelPendingDiscovery()
         pendingDiscoveryGatt = gatt
         handler.postDelayed(discoverServicesRunnable, DISCOVERY_DELAY_MS)
     }
 
+    @Synchronized
     private fun cancelPendingDiscovery() {
         handler.removeCallbacks(discoverServicesRunnable)
         pendingDiscoveryGatt = null
@@ -3670,9 +3672,12 @@ class SibionicsBleManager(
     }
 
     private val discoverServicesRunnable: Runnable = Runnable {
-        val gatt = pendingDiscoveryGatt ?: return@Runnable
-        pendingDiscoveryGatt = null
-        if (stop || uiPaused || phase != Phase.DISCOVERING || !isCurrentGatt(gatt)) return@Runnable
+        val gatt = synchronized(this@SibionicsBleManager) {
+            val candidate = pendingDiscoveryGatt ?: return@Runnable
+            pendingDiscoveryGatt = null
+            if (stop || uiPaused || phase != Phase.DISCOVERING || !isCurrentGatt(candidate)) return@Runnable
+            candidate
+        }
         var failure: Throwable? = null
         val started = runCatching { gatt.discoverServices() }
             .onFailure {
@@ -3681,21 +3686,23 @@ class SibionicsBleManager(
             }
             .getOrDefault(false)
         if (started) return@Runnable
-        if (stop || uiPaused || phase != Phase.DISCOVERING || !isCurrentGatt(gatt)) return@Runnable
         val cause = failure?.let { "threw ${it.javaClass.simpleName}: ${it.message}" } ?: "refused"
-        if (discoveryRetries < DISCOVERY_MAX_RETRIES) {
-            discoveryRetries++
-            pendingDiscoveryGatt = gatt
-            Log.w(
-                SibionicsConstants.TAG,
-                "discoverServices $cause; retrying ($discoveryRetries/$DISCOVERY_MAX_RETRIES) serial=$SerialNumber",
-            )
-            handler.postDelayed(discoverServicesRunnable, DISCOVERY_RETRY_DELAY_MS)
-        } else {
-            Log.w(SibionicsConstants.TAG, "discoverServices $cause; reconnecting serial=$SerialNumber")
-            noteLink(SibionicsLinkNotice.SERVICE_MISSING)
-            prepareForReconnect()
-            scheduleReconnect("discoverServices $cause", delayMs = 500L)
+        synchronized(this@SibionicsBleManager) {
+            if (stop || uiPaused || phase != Phase.DISCOVERING || !isCurrentGatt(gatt)) return@Runnable
+            if (discoveryRetries < DISCOVERY_MAX_RETRIES) {
+                discoveryRetries++
+                pendingDiscoveryGatt = gatt
+                Log.w(
+                    SibionicsConstants.TAG,
+                    "discoverServices $cause; retrying ($discoveryRetries/$DISCOVERY_MAX_RETRIES) serial=$SerialNumber",
+                )
+                handler.postDelayed(discoverServicesRunnable, DISCOVERY_RETRY_DELAY_MS)
+            } else {
+                Log.w(SibionicsConstants.TAG, "discoverServices $cause; reconnecting serial=$SerialNumber")
+                noteLink(SibionicsLinkNotice.SERVICE_MISSING)
+                prepareForReconnect()
+                scheduleReconnect("discoverServices $cause", delayMs = 500L)
+            }
         }
     }
 

@@ -81,12 +81,14 @@ class SibionicsPausedDisconnectTest {
         var rssiReads = 0
         val discoverResults = ArrayDeque<Boolean>()
         var discoverFailure: RuntimeException? = null
+        var onDiscoverServices: (() -> Unit)? = null
         val priorities = mutableListOf<Int>()
         @Implementation fun getDevice(): BluetoothDevice = peer
         @Implementation fun getService(uuid: UUID): BluetoothGattService? =
             service.takeIf { uuid == it.uuid }
         @Implementation fun discoverServices(): Boolean {
             discoverCalls++
+            onDiscoverServices?.invoke()
             discoverFailure?.let { throw it }
             return discoverResults.removeFirstOrNull() ?: true
         }
@@ -335,6 +337,37 @@ class SibionicsPausedDisconnectTest {
         assertEquals(SibionicsLinkPhase.IDLE, phase())
         assertTrue(radio.closes > 0)
         assertTrue(field("reconnectDueAtMs").getLong(driver) > 0L)
+    }
+
+    @Test fun refusalOnSupersededGattDoesNotTearDownReplacementConnection() {
+        assertTrue(driver.connectDevice(0))
+        val a = awaitAttempt()
+        val radioA = Shadow.extract<GattStub>(a)
+        radioA.discoverResults.addLast(false)
+        radioA.discoverResults.addLast(false)
+
+        driver.onConnectionStateChange(a, BluetoothGatt.GATT_SUCCESS, BluetoothProfile.STATE_CONNECTED)
+        drain()
+        advance(250L)
+        assertEquals(1, radioA.discoverCalls)
+
+        // Simulate disconnect + resume replacing `a` with `b` while the second
+        // discoverServices() call on `a` is returning false.
+        var replacement: BluetoothGatt? = null
+        radioA.onDiscoverServices = {
+            pausedRelease(a)
+            driver.setPause(false)
+            assertTrue(driver.connectDevice(0))
+            replacement = awaitAttempt()
+        }
+
+        advance(500L)
+        val b = requireNotNull(replacement)
+        assertEquals(2, radioA.discoverCalls)
+        assertSame(b, gatt())
+        assertEquals(SibionicsLinkPhase.CONNECTING, phase())
+        assertEquals(0, Shadow.extract<GattStub>(b).closes)
+        assertEquals(0L, field("reconnectDueAtMs").getLong(driver))
     }
 
     @Test fun rssiPollingIsSuppressedDuringSetupAndAllowedWhileStreaming() {
