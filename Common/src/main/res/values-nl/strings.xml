@@ -449,7 +449,6 @@ Als je op OK drukt, wordt er een verbinding gemaakt op deze telefoon en wordt er
     <string name="sensor_reading_age_minutes">%1$dm</string>
     <string name="select_unit">Selecteer eenheid</string>
     <string name="select_theme">Selecteer thema</string>
-    <string name="select_language">Selecteer taal</string>
     <string name="system_default">Systeemstandaard</string>
 
     <!-- Debug Settings Strings -->
@@ -1213,8 +1212,6 @@ Als je op OK drukt, wordt er een verbinding gemaakt op deze telefoon en wordt er
     <string name="size_label">Maat</string>
     <string name="sp_value">%1$d sp</string>
     <string name="font_weight_label">Lettertype gewicht</string>
-    <string name="regular">Regelmatig</string>
-    <string name="medium">Middelmatig</string>
     <string name="DeviceList">Apparaatlijst</string>
     <string name="GlucoseMeter">Glucosemeter</string>
     <string name="GlucoseMeterList">Glucosemeterlijst</string>
@@ -3472,7 +3469,6 @@ Als je op OK drukt, wordt er een verbinding gemaakt op deze telefoon en wordt er
     <string name="food_move_up">Omhoog verplaatsen</string>
     <string name="food_move_down">Omlaag verplaatsen</string>
     <string name="scan_sensor_qr">QR-code van de sensor scannen</string>
-    <string name="spanish">Spaans</string>
     <string name="portuguese_portugal">Portugees (Portugal)</string>
     <string name="portuguese_brazil">Portugees (Brazilië)</string>
     <string name="floating_layout_reading">Meting</string>

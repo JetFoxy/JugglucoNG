@@ -525,7 +525,6 @@ Stlačením OK sa v tomto telefóne vytvorí pripojenie a zobrazí sa QR kód, k
     <string name="sensor_reading_age_minutes">%1$dm</string>
     <string name="select_unit">Vybrať jednotku</string>
     <string name="select_theme">Vybrať tému</string>
-    <string name="select_language">Vybrať jazyk</string>
     <string name="system_default">Predvolené podľa systému</string>
     <string name="scanner_label">Skener</string>
     <string name="debug_logs_title">Ladiace záznamy</string>
@@ -1422,8 +1421,6 @@ Stlačením OK sa v tomto telefóne vytvorí pripojenie a zobrazí sa QR kód, k
     <string name="size_label">Veľkosť</string>
     <string name="sp_value">%1$d sp</string>
     <string name="font_weight_label">Hrúbka písma</string>
-    <string name="regular">Normálne</string>
-    <string name="medium">Stredné</string>
     <string name="DeviceList">Zoznam zariadení</string>
     <string name="GlucoseMeter">Glukomer</string>
     <string name="GlucoseMeterList">Zoznam glukomerov</string>
@@ -3731,7 +3728,6 @@ Stlačením OK sa v tomto telefóne vytvorí pripojenie a zobrazí sa QR kód, k
     <string name="food_reorder">Zmeniť poradie potravín</string>
     <string name="food_move_up">Posunúť nahor</string>
     <string name="food_move_down">Posunúť nadol</string>
-    <string name="spanish">Španielčina</string>
     <string name="portuguese_portugal">Portugalčina (Portugalsko)</string>
     <string name="portuguese_brazil">Portugalčina (Brazília)</string>
     <string name="floating_layout_reading">Hodnota</string>

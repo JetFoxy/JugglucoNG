@@ -412,7 +412,6 @@ Tamam\'a basmak bağlantı için QR kod görüntüleyecektir. QR kodu diğer tel
     <string name="sensor_reading_age_minutes">%1$dm</string>
     <string name="select_unit">Birim Seç</string>
     <string name="select_theme">Tema Seç</string>
-    <string name="select_language">Dil Seç</string>
     <string name="system_default">Sistem Varsayılanı</string>
 
     <!-- Debug Settings Strings -->
@@ -1198,8 +1197,6 @@ Tamam\'a basmak bağlantı için QR kod görüntüleyecektir. QR kodu diğer tel
     <string name="size_label">Boyut</string>
     <string name="sp_value">%1$d sp</string>
     <string name="font_weight_label">Yazı tipi ağırlığı</string>
-    <string name="regular">Düzenli</string>
-    <string name="medium">Orta</string>
     <string name="DeviceList">Cihaz Listesi</string>
     <string name="GlucoseMeter">Glikoz Ölçer</string>
     <string name="GlucoseMeterList">Glikoz Ölçer Listesi</string>
@@ -3457,7 +3454,6 @@ Tamam\'a basmak bağlantı için QR kod görüntüleyecektir. QR kodu diğer tel
     <string name="food_move_up">Yukarı taşı</string>
     <string name="food_move_down">Aşağı taşı</string>
     <string name="scan_sensor_qr">Sensör QR kodunu tara</string>
-    <string name="spanish">İspanyolca</string>
     <string name="portuguese_portugal">Portekizce (Portekiz)</string>
     <string name="portuguese_brazil">Portekizce (Brezilya)</string>
     <string name="floating_layout_reading">Okuma</string>

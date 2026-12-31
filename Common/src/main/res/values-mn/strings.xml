@@ -520,7 +520,6 @@ OK дарснаар энэ утсан дээр холболт үүсч, өөр A
     <string name="sensor_reading_age_minutes">%1$dm</string>
     <string name="select_unit">Нэгж сонгох</string>
     <string name="select_theme">Загвар сонгох</string>
-    <string name="select_language">Хэл сонгох</string>
     <string name="system_default">Системийн үндсэн</string>
     <string name="scanner_label">Сканнер</string>
     <!-- Debug Settings Strings -->
@@ -1173,8 +1172,6 @@ OK дарснаар энэ утсан дээр холболт үүсч, өөр A
     <string name="size_label">Хэмжээ</string>
     <string name="sp_value">%1$d sp</string>
     <string name="font_weight_label">Фонтын жин</string>
-    <string name="regular">Ердийн</string>
-    <string name="medium">Дунд</string>
     <string name="DeviceList">Төхөөрөмжийн жагсаалт</string>
     <string name="GlucoseMeter">Глюкоз хэмжигч</string>
     <string name="GlucoseMeterList">Глюкоз хэмжигчийн жагсаалт</string>
@@ -3531,7 +3528,6 @@ OK дарснаар энэ утсан дээр холболт үүсч, өөр A
     <string name="food_reorder">Хүнсний дарааллыг өөрчлөх</string>
     <string name="food_move_up">Дээш зөөх</string>
     <string name="food_move_down">Доош зөөх</string>
-    <string name="spanish">Испани</string>
     <string name="portuguese_portugal">Португал (Португал)</string>
     <string name="portuguese_brazil">Португал (Бразил)</string>
     <string name="floating_layout_reading">Үзүүлэлт</string>

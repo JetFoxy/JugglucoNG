@@ -257,7 +257,6 @@
     <string name="sensor_reading_age_minutes">%1$dm</string>
     <string name="select_unit">Selecionar unidade</string>
     <string name="select_theme">Selecionar tema</string>
-    <string name="select_language">Selecionar idioma</string>
     <string name="system_default">Padrão do sistema</string>
 
     <!-- Debug Settings Strings -->
@@ -1169,8 +1168,6 @@
     <string name="size_label">Tamanho</string>
     <string name="sp_value">%1$d sp</string>
     <string name="font_weight_label">Peso da fonte</string>
-    <string name="regular">Normal</string>
-    <string name="medium">Médio</string>
     <string name="IOB">IOB</string>
     <string name="about">Sobre</string>
     <string name="active_positions_randomized">Posições ativas (randomizadas)</string>
@@ -3384,7 +3381,6 @@
     <string name="food_move_up">Mover para cima</string>
     <string name="food_move_down">Mover para baixo</string>
     <string name="scan_sensor_qr">Escanear o código QR do sensor</string>
-    <string name="spanish">Espanhol</string>
     <string name="portuguese_portugal">Português (Portugal)</string>
     <string name="portuguese_brazil">Português (Brasil)</string>
     <!-- Strings adicionadas na revisão PT-BR (ausentes na tradução original) -->

@@ -365,7 +365,6 @@
     <string name="sensor_reading_age_minutes">%1$d分</string>
     <string name="select_unit">选择单位</string>
     <string name="select_theme">选择主题</string>
-    <string name="select_language">选择语言</string>
     <string name="system_default">系统默认</string>
 
     <!-- Debug Settings Strings -->
@@ -1186,8 +1185,6 @@
     <string name="size_label">尺寸</string>
     <string name="sp_value">%1$d sp</string>
     <string name="font_weight_label">字体粗细</string>
-    <string name="regular">常规</string>
-    <string name="medium">中等</string>
     <string name="DeviceList">设备列表</string>
     <string name="GlucoseMeter">血糖仪</string>
     <string name="GlucoseMeterList">血糖仪清单</string>
@@ -3435,7 +3432,6 @@
     <string name="food_move_up">上移</string>
     <string name="food_move_down">下移</string>
     <string name="scan_sensor_qr">扫描传感器二维码</string>
-    <string name="spanish">西班牙语</string>
     <string name="portuguese_portugal">葡萄牙语（葡萄牙）</string>
     <string name="portuguese_brazil">葡萄牙语（巴西）</string>
     <string name="floating_layout_reading">读数</string>

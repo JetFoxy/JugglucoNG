@@ -435,7 +435,6 @@
     <string name="sensor_reading_age_minutes">%1$dm</string>
     <string name="select_unit">Wybierz jednostkę</string>
     <string name="select_theme">Wybierz motyw</string>
-    <string name="select_language">Wybierz język</string>
     <string name="system_default">Domyślne systemowe</string>
 
     <!-- Debug Settings Strings -->
@@ -1205,8 +1204,6 @@
     <string name="size_label">Rozmiar</string>
     <string name="sp_value">%1$d sp</string>
     <string name="font_weight_label">Waga czcionki</string>
-    <string name="regular">Regularne</string>
-    <string name="medium">Średni</string>
     <string name="DeviceList">Lista urządzeń</string>
     <string name="GlucoseMeter">Miernik glukozy</string>
     <string name="GlucoseMeterList">Lista glukometrów</string>
@@ -3491,7 +3488,6 @@
     <string name="food_move_up">Przenieś w górę</string>
     <string name="food_move_down">Przenieś w dół</string>
     <string name="scan_sensor_qr">Zeskanuj kod QR sensora</string>
-    <string name="spanish">Hiszpański</string>
     <string name="portuguese_portugal">Portugalski (Portugalia)</string>
     <string name="portuguese_brazil">Portugalski (Brazylia)</string>
     <string name="floating_layout_reading">Odczyt</string>

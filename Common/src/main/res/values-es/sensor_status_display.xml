@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="aidex_status_connected_broadcast_fallback">Conectado (respaldo por transmisión)</string>
+    <string name="aidex_status_scanning_broadcasts">Buscando transmisiones…</string>
+    <string name="aidex_status_broadcast_mode_receiving">Modo transmisión — Recibiendo</string>
+    <string name="aidex_status_broadcast_mode">Modo transmisión</string>
+    <string name="aidex_status_broadcast_only">Solo transmisión</string>
+    <string name="aidex_status_unpaired_reconnect">Sin emparejar — toca Emparejar para reconectar</string>
+    <string name="aidex_status_bonding">Vinculando…</string>
+    <string name="aidex_status_pairing">Emparejando…</string>
+    <string name="aidex_status_configuring_notifications">Configurando notificaciones…</string>
+    <string name="aidex_status_key_exchange">Intercambio de claves…</string>
+    <string name="aidex_status_fetching_history">Descargando historial…</string>
+    <string name="aidex_status_fetching_history_progress">Descargando historial… %1$d/%2$d</string>
+    <string name="aidex_status_storing_history">Guardando historial…</string>
+    <string name="aidex_status_storing_history_progress">Guardando historial… %1$d/%2$d</string>
+    <string name="aidex_status_waiting_first_reading">Esperando la primera lectura válida</string>
+    <string name="aidex_status_warmup">%1$s — Calentamiento: %2$d min</string>
+    <string name="aidex_status_warmup_extended">%1$s — Calentamiento ampliado: %2$d min</string>
+    <string name="aidex_status_no_valid_data">%1$s — Aún no hay datos válidos</string>
+    <string name="aidex_status_receiving">Recibiendo</string>
+    <string name="aidex_status_pairing_cancelled_retry">Emparejamiento cancelado — toca para reintentar</string>
+    <string name="aidex_status_pair_rejected_broadcast">Emparejamiento rechazado — Solo transmisión</string>
+    <string name="aidex_status_broadcast_fallback">Respaldo por transmisión</string>
+    <string name="aidex_status_unpair_not_confirmed">Desemparejamiento no confirmado — clave conservada</string>
+    <string name="aidex_status_pairing_key_unavailable_broadcast">Clave de emparejamiento no disponible — Solo transmisión</string>
+    <string name="aidex_status_unpaired_broadcast_only">Sin emparejar — Solo transmisión</string>
+    <string name="aidex_status_unpair_failed_key_retained">Error al desemparejar — clave conservada</string>
+    <string name="aidex_status_connect_before_unpair">Conecta antes de desemparejar — clave conservada</string>
+    <string name="aidex_status_unpairing">Desemparejando…</string>
+    <string name="aidex_status_repairing">Volviendo a emparejar…</string>
+</resources>

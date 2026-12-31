@@ -547,7 +547,6 @@ Marka la cadaadiyo OK waxay dhalin doontaa xidhiidh teleefankan oo waxa ay soo b
     <string name="sensor_reading_age_minutes">%1$dm</string>
     <string name="select_unit">Xulo Unug</string>
     <string name="select_theme">Dooro Mawduuca</string>
-    <string name="select_language">Dooro Luuqad</string>
     <string name="system_default">Nidaamka Default</string>
     <string name="scanner_label">Sawir qaade</string>
 
@@ -1367,8 +1366,6 @@ Marka la cadaadiyo OK waxay dhalin doontaa xidhiidh teleefankan oo waxa ay soo b
     <string name="size_label">Cabbirka</string>
     <string name="sp_value">%1$d sp</string>
     <string name="font_weight_label">Miisaanka farta</string>
-    <string name="regular">Joogto ah</string>
-    <string name="medium">Dhexdhexaad</string>
     <string name="DeviceList">Liiska Qalabka</string>
     <string name="GlucoseMeter">Mitirka gulukoosta</string>
     <string name="GlucoseMeterList">Liiska mitirka gulukoosta</string>
@@ -3613,7 +3610,6 @@ Marka la cadaadiyo OK waxay dhalin doontaa xidhiidh teleefankan oo waxa ay soo b
     <string name="food_reorder">Dib u kala hagaaji cuntada</string>
     <string name="food_move_up">Kor u dhaqaaji</string>
     <string name="food_move_down">Hoos u dhaqaaji</string>
-    <string name="spanish">Isbaanish</string>
     <string name="portuguese_portugal">Bortuqiis (Bortuqaal)</string>
     <string name="portuguese_brazil">Bortuqiis (Baraasiil)</string>
     <string name="floating_layout_reading">Akhris</string>

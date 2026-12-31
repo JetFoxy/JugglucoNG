@@ -17,6 +17,7 @@ import tk.glucodata.drivers.ManagedSensorRuntime
 import tk.glucodata.drivers.ManagedSensorUiFamily
 import tk.glucodata.drivers.ManagedSensorUiSnapshot
 import tk.glucodata.drivers.ManagedSensorStatusPolicy
+import tk.glucodata.drivers.SensorStatusDisplay
 
 internal data class WearSensorPresentation(
     val displayName: String,
@@ -163,12 +164,13 @@ internal fun loadWearSensorPresentation(sensorId: String, nowMs: Long): WearSens
     )
     val connection = if (reading.viaPhone)
         Applic.app?.getString(R.string.wear_route_via_phone).orEmpty()
-    else managed?.connectionStatus?.trim().orEmpty()
-    val detail = when {
+    else SensorStatusDisplay.localize(Applic.app, managed?.connectionStatus?.trim().orEmpty())
+    val rawDetail = when {
         reading.missingPeerData -> Applic.app?.getString(R.string.lossofsignal).orEmpty()
         reading.viaPhone -> ""
         else -> managed?.recoveryHint?.takeIf { it.isNotBlank() } ?: managed?.detailedStatus?.trim().orEmpty()
     }
+    val detail = SensorStatusDisplay.localize(Applic.app, rawDetail)
 
     return WearSensorPresentation(
         displayName = SensorDisplayName.resolve(sensorId, managedSnapshot = managed),

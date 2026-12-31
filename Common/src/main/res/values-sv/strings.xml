@@ -358,7 +358,6 @@
     <string name="sensor_reading_age_minutes">%1$dm</string>
     <string name="select_unit">Välj enhet</string>
     <string name="select_theme">Välj tema</string>
-    <string name="select_language">Välj språk</string>
     <string name="system_default">Systemstandard</string>
 
     <!-- Debug Settings Strings -->
@@ -1171,8 +1170,6 @@ Pressing OK will generate a connection on this phone and display a QR code that 
     <string name="size_label">Storlek</string>
     <string name="sp_value">%1$d sp</string>
     <string name="font_weight_label">Teckensnittsvikt</string>
-    <string name="regular">Vanligt</string>
-    <string name="medium">Medium</string>
     <string name="DeviceList">Enhetslista</string>
     <string name="GlucoseMeter">Glukosmätare</string>
     <string name="GlucoseMeterList">Lista över glukosmätare</string>
@@ -3430,7 +3427,6 @@ Pressing OK will generate a connection on this phone and display a QR code that 
     <string name="food_move_up">Flytta upp</string>
     <string name="food_move_down">Flytta ner</string>
     <string name="scan_sensor_qr">Skanna sensorns QR-kod</string>
-    <string name="spanish">Spanska</string>
     <string name="portuguese_portugal">Portugisiska (Portugal)</string>
     <string name="portuguese_brazil">Portugisiska (Brasilien)</string>
     <string name="floating_layout_reading">Mätvärde</string>

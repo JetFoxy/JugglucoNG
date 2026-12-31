@@ -550,7 +550,6 @@ Al tocar OK se generará una conexión en este teléfono y se mostrará un códi
      <string name="sensor_reading_age_minutes">%1$dm</string>
      <string name="select_unit">Seleccionar unidad</string>
      <string name="select_theme">Seleccionar tema</string>
-     <string name="select_language">Seleccionar idioma</string>
      <string name="system_default">Predeterminado del sistema</string>
      <string name="scanner_label">Escáner</string>
 
@@ -1523,8 +1522,6 @@ Al tocar OK se generará una conexión en este teléfono y se mostrará un códi
      <string name="size_label">Tamaño</string>
      <string name="sp_value">%1$d sp</string>
      <string name="font_weight_label">Peso de fuente</string>
-     <string name="regular">Regular</string>
-     <string name="medium">Medio</string>
      <string name="IOB">IOB</string>
      <string name="active_positions_randomized">Posiciones activas (aleatorizadas)</string>
      <string name="add_custom_sound">Añadir sonido personalizado</string>
@@ -2463,18 +2460,18 @@ Al tocar OK se generará una conexión en este teléfono y se mostrará un códi
      <string name="cgm_readiness_enable_bluetooth_action">Activar Bluetooth</string>
      <string name="cgm_readiness_open_location_action">Abrir ubicación</string>
      <string name="cgm_readiness_open_notifications_action">Abrir notificaciones</string>
-     <string name="cgm_readiness_open_alarm_action">Abrir acceso a alarmas</string>
+     <string name="cgm_readiness_open_alarm_action">Abrir los ajustes de alarmas</string>
      <string name="cgm_readiness_open_full_screen_action">Permitir alarmas a pantalla completa</string>
      <string name="cgm_readiness_open_battery_action">Abrir ajustes de batería</string>
-     <string name="cgm_readiness_open_dnd_action">Abrir acceso a No molestar</string>
-     <string name="cgm_readiness_open_overlay_action">Abrir acceso de superposición</string>
+     <string name="cgm_readiness_open_dnd_action">Abrir los ajustes de No molestar</string>
+     <string name="cgm_readiness_open_overlay_action">Abrir ajustes de superposición</string>
      <string name="cgm_readiness_open_data_saver_action">Abrir ahorro de datos</string>
      <string name="cgm_readiness_open_nfc_action">Abrir ajustes NFC</string>
      <string name="cgm_readiness_settings_unavailable">La pantalla de ajustes de Android no está disponible en este dispositivo.</string>
      <string name="cgm_readiness_bluetooth_off">Bluetooth desactivado</string>
      <string name="cgm_readiness_bluetooth_detail">Los sensores Bluetooth no se pueden conectar si el Bluetooth está desactivado</string>
-     <string name="cgm_readiness_nearby_title">Permiso de dispositivos cercanos</string>
-     <string name="cgm_readiness_nearby_detail">Permite el acceso para conectar el sensor</string>
+     <string name="cgm_readiness_nearby_title">Dispositivos cercanos</string>
+     <string name="cgm_readiness_nearby_detail">Permite el acceso para conectarte al sensor</string>
      <string name="cgm_readiness_location_permission_title">Permiso de ubicación para BLE</string>
      <string name="cgm_readiness_location_permission_detail">Android 6-11 requiere permiso de ubicación antes de que las apps puedan escanear sensores BLE</string>
      <string name="cgm_readiness_location_services_title">Servicios de ubicación</string>
@@ -2487,7 +2484,7 @@ Al tocar OK se generará una conexión en este teléfono y se mostrará un códi
     <string name="cgm_readiness_alarm_over_apps_title">Mostrar sobre otras apps</string>
     <string name="cgm_readiness_alarm_over_apps_detail">Sin este permiso, una alarma solo aparece como notificación mientras usas otra app</string>
      <string name="cgm_readiness_full_screen_title">Alarmas a pantalla completa</string>
-     <string name="cgm_readiness_full_screen_detail">Sin este permiso las alarmas ya no despiertan una pantalla bloqueada y solo se muestran como notificación. Android puede quitarlo de nuevo con cada actualización de la app, así que compruébalo tras actualizar</string>
+     <string name="cgm_readiness_full_screen_detail">Las alarmas solo pueden aparecer como notificaciones en la pantalla de bloqueo. Comprueba este permiso después de actualizar la app.</string>
      <string name="cgm_readiness_battery_restricted">Uso de batería restringido</string>
      <string name="cgm_readiness_battery_unrestricted">Uso de batería sin restricciones</string>
      <string name="cgm_readiness_battery_detail">Android puede pausar las lecturas y alarmas</string>
@@ -2721,7 +2718,7 @@ Al tocar OK se generará una conexión en este teléfono y se mostrará un códi
      <string name="outbound_api_preset_telegram_desc">Enviar texto con la API del bot de Telegram. La URL puede apuntar a un relé</string>
      <string name="outbound_api_preset_gluco_watch_vk_desc">Enviar texto GV compacto mediante mensajes de comunidad VK</string>
      <string name="outbound_api_preset_vk_desc">Enviar texto de glucosa legible mediante mensajes de comunidad VK</string>
-     <string name="outbound_api_telegram_recipient_help">Usa un ID de chat numérico o un @nombre de canal. Una persona debe iniciar el bot primero</string>
+     <string name="outbound_api_telegram_recipient_help">Usa un ID de chat numérico o un @nombre de canal. Los destinatarios deben iniciar el bot primero</string>
      <string name="outbound_api_vk_recipient_help">Usa IDs numéricos de usuario o peer de VK. Cada destinatario debe enviar un mensaje a la comunidad primero</string>
      <string name="outbound_api_url_template_help">Admite {token}; usa una URL de relé si api.telegram.org no es accesible</string>
      <string name="api_source_import_readings">Importar lecturas</string>
@@ -3313,7 +3310,7 @@ Al tocar OK se generará una conexión en este teléfono y se mostrará un códi
      <string name="alert_sound_volume">Volumen del sonido de alerta</string>
      <string name="stream_history_mode">Transmisión+Historial</string>
      <string name="history_stream_mode">Historial+Transmisión</string>
-     <string name="libre_history_mode_caption">La transmisión muestra lecturas en directo. El sensor registra el historial cada 15 minutos y llega unos 16 minutos después. En los modos combinados, la primera fuente es la principal. Hasta que llegue el historial, se usa la transmisión.</string>
+     <string name="libre_history_mode_caption">La transmisión muestra lecturas en directo. El historial del sensor se registra cada 15 minutos y llega unos 16 minutos después. En los modos combinados, la primera fuente es la principal. Hasta que llegue el historial, se usa la transmisión.</string>
      <string name="watch_forwarding_section">A través de las notificaciones del teléfono</string>
      <string name="watch_forwarding_title">Reenvío de notificaciones</string>
      <string name="watch_forwarding_standard">Android estándar</string>
@@ -3699,7 +3696,6 @@ Al tocar OK se generará una conexión en este teléfono y se mostrará un códi
      <string name="food_reorder">Reordenar alimento</string>
      <string name="food_move_up">Mover arriba</string>
      <string name="food_move_down">Mover abajo</string>
-    <string name="spanish">Español</string>
     <string name="portuguese_portugal">Portugués (Portugal)</string>
     <string name="portuguese_brazil">Portugués (Brasil)</string>
     <string name="floating_layout_reading">Lectura</string>
@@ -3952,8 +3948,8 @@ Al tocar OK se generará una conexión en este teléfono y se mostrará un códi
     <string name="anytime_setup_qr_missing_continue">Continuar sin código QR</string>
     <string name="anytime_setup_qr_use_with">Usar con %1$s</string>
     <string name="anytime_setup_qr_waiting">Este código aún no se está usando. El sensor aparecerá aquí cuando se encuentre. Si otra aplicación está conectada al sensor, ciérrala primero.</string>
-    <string name="anytime_setup_running_title">¿Ya lleva puesto este sensor?</string>
-    <string name="anytime_setup_running_message">Si ya está en marcha, manténgalo así: iniciarlo de nuevo repite el calentamiento. Elija «Sensor nuevo» solo si acaba de ponérselo.</string>
+    <string name="anytime_setup_running_title">¿Ya llevas puesto este sensor?</string>
+    <string name="anytime_setup_running_message">Si ya está en marcha, mantenlo así: iniciarlo de nuevo repite el calentamiento. Elige «Sensor nuevo» solo si acabas de ponértelo.</string>
     <string name="anytime_setup_running_keep">Mantener en marcha</string>
     <string name="anytime_setup_running_new">Sensor nuevo</string>
     <string name="calibration_signal_too_low">Sin calibrar: la señal del sensor es demasiado baja para calibrar.</string>
@@ -4085,9 +4081,9 @@ Al tocar OK se generará una conexión en este teléfono y se mostrará un códi
     <string name="health_connect_import_blood_pressure_desc">Añadir mediciones de presión arterial al diario</string>
     <string name="health_connect_blood_pressure_permission_needed">Permite el acceso a presión arterial en Health Connect</string>
 
-    <string name="health_connect_import_resting_heart_rate_title">Frecuencia en reposo</string>
-    <string name="health_connect_import_resting_heart_rate_desc">Mostrar marcadores de pulso en reposo y pulso de presión arterial</string>
-    <string name="health_connect_resting_heart_rate_permission_needed">Permite el acceso a frecuencia en reposo en Health Connect</string>
+    <string name="health_connect_import_resting_heart_rate_title">Frecuencia cardíaca en reposo</string>
+    <string name="health_connect_import_resting_heart_rate_desc">Mostrar marcadores de frecuencia cardíaca en reposo y de pulso de presión arterial</string>
+    <string name="health_connect_resting_heart_rate_permission_needed">Permite el acceso a la frecuencia cardíaca en reposo en Health Connect</string>
     <string name="resting_heart_rate_tooltip_value">En reposo %1$d lpm</string>
 
     <string name="wear_alarms_independent_title">Sonido y vibración independientes</string>

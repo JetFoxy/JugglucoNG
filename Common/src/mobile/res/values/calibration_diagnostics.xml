@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="calibration_diag_waiting_next_reading">Waiting for the next calibrated reading</string>
+    <string name="calibration_diag_disabled">Calibration disabled</string>
+    <string name="calibration_diag_add_points">Add calibration points to see diagnostics</string>
+    <string name="calibration_diag_single_point">Single-point offset calibration</string>
+    <string name="calibration_diag_recency_anchor">Recency-weighted OLS with local anchor snap</string>
+    <string name="calibration_diag_recency_ols">Recency-weighted OLS</string>
+    <string name="calibration_diag_median_fallback">Median slope fallback to weighted offset</string>
+    <string name="calibration_diag_theil_sen">Theil-Sen style median slope</string>
+    <string name="calibration_diag_median_invalid">Median slope invalid, using weighted offset</string>
+    <string name="calibration_diag_robust_unavailable">Robust model unavailable, using weighted offset</string>
+    <string name="calibration_diag_huber">Huber-style robust regression</string>
+    <string name="calibration_diag_robust_fallback">Robust regression fallback to weighted offset</string>
+    <string name="calibration_diag_elastic">Elastic local interpolation blended with robust global trend</string>
+    <string name="calibration_diag_adaptive">Adaptive ensemble blend of sane/xDrip/robust/elastic</string>
+</resources>

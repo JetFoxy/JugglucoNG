@@ -552,7 +552,6 @@
     <string name="sensor_reading_age_minutes">%1$dм</string>
     <string name="select_unit">Выберыце адзінку</string>
     <string name="select_theme">Выберыце тэму</string>
-    <string name="select_language">Выберыце мову</string>
     <string name="system_default">Як у сістэме</string>
     <string name="debug_logs_title">Журналы адладкі</string>
     <string name="trace_log">Trace.log</string>
@@ -1169,8 +1168,6 @@ Pressing OK will generate a connection on this phone and display a QR code that 
     <string name="size_label">Памер</string>
     <string name="sp_value">%1$d sp</string>
     <string name="font_weight_label">Вага шрыфта</string>
-    <string name="regular">Рэгулярны</string>
-    <string name="medium">Сярэдні</string>
     <string name="DeviceList">Спіс прылад</string>
     <string name="GlucoseMeter">Глюкометр</string>
     <string name="GlucoseMeterList">Спіс глюкометра</string>
@@ -3522,7 +3519,6 @@ Pressing OK will generate a connection on this phone and display a QR code that 
     <string name="food_reorder">Змяніць парадак</string>
     <string name="food_move_up">Перамясціць вышэй</string>
     <string name="food_move_down">Перамясціць ніжэй</string>
-    <string name="spanish">Іспанская</string>
     <string name="portuguese_portugal">Партугальская (Партугалія)</string>
     <string name="portuguese_brazil">Партугальская (Бразілія)</string>
     <string name="floating_layout_reading">Паказанне</string>

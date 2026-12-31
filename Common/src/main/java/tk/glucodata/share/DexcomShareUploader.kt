@@ -10,6 +10,7 @@ import java.util.concurrent.ScheduledFuture
 import java.util.concurrent.TimeUnit
 import tk.glucodata.Applic
 import tk.glucodata.Log
+import tk.glucodata.R
 import tk.glucodata.SensorIdentity
 
 /** Where a flush reports what happened; the Android side persists it. */
@@ -371,7 +372,8 @@ object DexcomShareUploader {
             val result = try {
                 val client = DexcomShareClient(startedFor.region, DexcomShareClient.HttpTransport)
                 when (val login = client.login(startedFor.account, startedFor.password, serial)) {
-                    is DexcomShareClient.LoginResult.Ok -> Result(true, "Connected")
+                    is DexcomShareClient.LoginResult.Ok ->
+                        Result(true, context.getString(R.string.status_connected))
                     is DexcomShareClient.LoginResult.Failed -> {
                         rejected = login.kind == DexcomShareError.Kind.BAD_CREDENTIALS ||
                             login.kind == DexcomShareError.Kind.LOCKED

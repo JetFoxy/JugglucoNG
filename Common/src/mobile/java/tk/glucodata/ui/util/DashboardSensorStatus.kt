@@ -5,6 +5,7 @@ import tk.glucodata.Natives
 import tk.glucodata.R
 import tk.glucodata.drivers.ManagedSensorRuntime
 import tk.glucodata.drivers.ManagedSensorStatusPolicy
+import tk.glucodata.drivers.SensorStatusDisplay
 import tk.glucodata.ui.LegacySensorStatusText
 import tk.glucodata.ui.classifyLegacySensorStatus
 
@@ -22,8 +23,9 @@ private fun localizeNativeStatus(status: String): String {
 
 private fun managedDashboardStatus(serial: String): String {
     val snapshot = ManagedSensorRuntime.resolveUiSnapshot(serial, serial) ?: return ""
-    return ManagedSensorStatusPolicy.collapseSummaryStatus(snapshot.detailedStatus)
+    val status = ManagedSensorStatusPolicy.collapseSummaryStatus(snapshot.detailedStatus)
         .ifBlank { ManagedSensorStatusPolicy.collapseSummaryStatus(snapshot.subtitleStatus) }
+    return SensorStatusDisplay.localize(Applic.app, status)
 }
 
 fun resolveDashboardSensorStatus(

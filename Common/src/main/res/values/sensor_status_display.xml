@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="aidex_status_connected_broadcast_fallback">Connected (broadcast fallback)</string>
+    <string name="aidex_status_scanning_broadcasts">Scanning for broadcasts...</string>
+    <string name="aidex_status_broadcast_mode_receiving">Broadcast Mode — Receiving</string>
+    <string name="aidex_status_broadcast_mode">Broadcast Mode</string>
+    <string name="aidex_status_broadcast_only">Broadcast Only</string>
+    <string name="aidex_status_unpaired_reconnect">Unpaired — tap Pair to reconnect</string>
+    <string name="aidex_status_bonding">Bonding...</string>
+    <string name="aidex_status_pairing">Pairing...</string>
+    <string name="aidex_status_configuring_notifications">Configuring notifications...</string>
+    <string name="aidex_status_key_exchange">Key exchange...</string>
+    <string name="aidex_status_fetching_history">Fetching history...</string>
+    <string name="aidex_status_fetching_history_progress">Fetching history... %1$d/%2$d</string>
+    <string name="aidex_status_storing_history">Storing history...</string>
+    <string name="aidex_status_storing_history_progress">Storing history... %1$d/%2$d</string>
+    <string name="aidex_status_waiting_first_reading">Waiting for first valid reading</string>
+    <string name="aidex_status_warmup">%1$s — Warmup %2$dm</string>
+    <string name="aidex_status_warmup_extended">%1$s — Warmup extended %2$dm</string>
+    <string name="aidex_status_no_valid_data">%1$s — No valid data yet</string>
+    <string name="aidex_status_receiving">Receiving</string>
+    <string name="aidex_status_pairing_cancelled_retry">Pairing cancelled — tap to retry</string>
+    <string name="aidex_status_pair_rejected_broadcast">Pair rejected — Broadcast Only</string>
+    <string name="aidex_status_broadcast_fallback">Broadcast fallback</string>
+    <string name="aidex_status_unpair_not_confirmed">Unpair not confirmed — key retained</string>
+    <string name="aidex_status_pairing_key_unavailable_broadcast">Pairing key unavailable — Broadcast Only</string>
+    <string name="aidex_status_unpaired_broadcast_only">Unpaired — Broadcast Only</string>
+    <string name="aidex_status_unpair_failed_key_retained">Unpair failed — key retained</string>
+    <string name="aidex_status_connect_before_unpair">Connect before unpairing — key retained</string>
+    <string name="aidex_status_unpairing">Unpairing...</string>
+    <string name="aidex_status_repairing">Re-pairing...</string>
+</resources>

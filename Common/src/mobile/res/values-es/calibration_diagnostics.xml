@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="calibration_diag_waiting_next_reading">Esperando la próxima lectura calibrada</string>
+    <string name="calibration_diag_disabled">Calibración desactivada</string>
+    <string name="calibration_diag_add_points">Añade puntos de calibración para ver los diagnósticos</string>
+    <string name="calibration_diag_single_point">Calibración de desplazamiento de un solo punto</string>
+    <string name="calibration_diag_recency_anchor">OLS ponderado por recencia con ajuste de ancla local</string>
+    <string name="calibration_diag_recency_ols">OLS ponderado por recencia</string>
+    <string name="calibration_diag_median_fallback">Pendiente mediana con respaldo a desplazamiento ponderado</string>
+    <string name="calibration_diag_theil_sen">Pendiente mediana de estilo Theil-Sen</string>
+    <string name="calibration_diag_median_invalid">Pendiente mediana no válida; se usa el desplazamiento ponderado</string>
+    <string name="calibration_diag_robust_unavailable">Modelo robusto no disponible; se usa el desplazamiento ponderado</string>
+    <string name="calibration_diag_huber">Regresión robusta de estilo Huber</string>
+    <string name="calibration_diag_robust_fallback">Regresión robusta con respaldo a desplazamiento ponderado</string>
+    <string name="calibration_diag_elastic">Interpolación local elástica combinada con tendencia global robusta</string>
+    <string name="calibration_diag_adaptive">Combinación adaptativa de modelos sane/xDrip/robusto/elástico</string>
+</resources>

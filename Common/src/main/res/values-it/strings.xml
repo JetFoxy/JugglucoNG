@@ -232,7 +232,6 @@
     <string name="sensor_reading_age_minutes">%1$dm</string>
     <string name="select_unit">Seleziona unità</string>
     <string name="select_theme">Seleziona tema</string>
-    <string name="select_language">Seleziona lingua</string>
     <string name="system_default">Predefinito di sistema</string>
 
     <!-- Debug Settings Strings -->
@@ -1161,8 +1160,6 @@ Pressing OK will generate a connection on this phone and display a QR code that 
     <string name="size_label">Dimensioni</string>
     <string name="sp_value">%1$d sp</string>
     <string name="font_weight_label">Peso del carattere</string>
-    <string name="regular">Regolare</string>
-    <string name="medium">Medio</string>
     <string name="DeviceList">Elenco dispositivi</string>
     <string name="GlucoseMeter">Misuratore di glucosio</string>
     <string name="GlucoseMeterList">Elenco dei misuratori di glucosio</string>
@@ -3421,7 +3418,6 @@ Pressing OK will generate a connection on this phone and display a QR code that 
     <string name="food_move_up">Sposta in alto</string>
     <string name="food_move_down">Sposta in basso</string>
     <string name="scan_sensor_qr">Scansiona il codice QR del sensore</string>
-    <string name="spanish">Spagnolo</string>
     <string name="portuguese_portugal">Portoghese (Portogallo)</string>
     <string name="portuguese_brazil">Portoghese (Brasile)</string>
     <string name="floating_layout_reading">Lettura</string>

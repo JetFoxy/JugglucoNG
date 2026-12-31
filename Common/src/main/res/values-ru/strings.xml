@@ -353,7 +353,6 @@
     <string name="sensor_reading_age_minutes">%1$dм</string>
     <string name="select_unit">Выберите единицу</string>
     <string name="select_theme">Выберите тему</string>
-    <string name="select_language">Выберите язык</string>
     <string name="system_default">Как в системе</string>
 
     <!-- Debug Settings Strings -->
@@ -1211,8 +1210,6 @@ Pressing OK will generate a connection on this phone and display a QR code that 
     <string name="size_label">Размер</string>
     <string name="sp_value">%1$d сп</string>
     <string name="font_weight_label">Вес шрифта</string>
-    <string name="regular">Обычный</string>
-    <string name="medium">Средний</string>
     <string name="DeviceList">Список устройств</string>
     <string name="GlucoseMeter">Глюкометр</string>
     <string name="GlucoseMeterList">Список глюкометров</string>
@@ -3561,7 +3558,6 @@ Pressing OK will generate a connection on this phone and display a QR code that 
     <string name="food_move_up">Переместить выше</string>
     <string name="food_move_down">Переместить ниже</string>
     <string name="scan_sensor_qr">Отсканируйте QR-код датчика</string>
-    <string name="spanish">Испанский</string>
     <string name="portuguese_portugal">Португальский (Португалия)</string>
     <string name="portuguese_brazil">Португальский (Бразилия)</string>
     <string name="floating_layout_reading">Показание</string>

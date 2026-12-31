@@ -1174,11 +1174,11 @@ public class Notify {
             if (managedSnapshot != null) {
                 final String detailed = ManagedSensorStatusPolicy.collapseSummaryStatus(managedSnapshot.getDetailedStatus());
                 if (!detailed.isEmpty()) {
-                    return detailed;
+                    return tk.glucodata.drivers.SensorStatusDisplay.localize(app, detailed);
                 }
                 final String subtitle = ManagedSensorStatusPolicy.collapseSummaryStatus(managedSnapshot.getSubtitleStatus());
                 if (!subtitle.isEmpty()) {
-                    return subtitle;
+                    return tk.glucodata.drivers.SensorStatusDisplay.localize(app, subtitle);
                 }
                 return "";
             }
@@ -1189,7 +1189,7 @@ public class Notify {
         // screen, not something to surface in the notification.
         if (fallbackStatus == null || fallbackStatus.startsWith("Status="))
             return "";
-        return fallbackStatus;
+        return tk.glucodata.drivers.SensorStatusDisplay.localize(app, fallbackStatus);
     }
 
     private static CurrentDisplaySource.Snapshot resolveNotificationCurrentSnapshot() {

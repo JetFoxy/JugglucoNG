@@ -524,7 +524,6 @@ Stlačením OK se v tomto telefonu vytvoří připojení a zobrazí se QR kód, 
     <string name="sensor_reading_age_minutes">%1$dm</string>
     <string name="select_unit">Vybrat jednotku</string>
     <string name="select_theme">Vybrat téma</string>
-    <string name="select_language">Vybrat jazyk</string>
     <string name="system_default">Výchozí podle systému</string>
     <string name="scanner_label">Skener</string>
     <string name="debug_logs_title">Ladicí záznamy</string>
@@ -1419,8 +1418,6 @@ Stlačením OK se v tomto telefonu vytvoří připojení a zobrazí se QR kód, 
     <string name="size_label">Velikost</string>
     <string name="sp_value">%1$d sp</string>
     <string name="font_weight_label">Hrúbka písma</string>
-    <string name="regular">Normální</string>
-    <string name="medium">Střední</string>
     <string name="IOB">IOB</string>
     <string name="active_positions_randomized">Aktivní pozíce (náhodné)</string>
     <string name="add_custom_sound">Přidat vlastní zvuk</string>
@@ -3669,7 +3666,6 @@ Stlačením OK se v tomto telefonu vytvoří připojení a zobrazí se QR kód, 
     <string name="food_reorder">Změnit pořadí potravin</string>
     <string name="food_move_up">Posunout nahor</string>
     <string name="food_move_down">Posunout nadol</string>
-    <string name="spanish">Španělština</string>
     <string name="portuguese_portugal">Portugalština (Portugalsko)</string>
     <string name="portuguese_brazil">Portugalština (Brazílie)</string>
     <string name="floating_layout_reading">Hodnota</string>

@@ -67,6 +67,7 @@ import tk.glucodata.R
 import tk.glucodata.ui.UndoSnackbar
 import tk.glucodata.SensorIdentity
 import tk.glucodata.data.HistoryRepository
+import tk.glucodata.data.calibration.CalibrationDiagnosticNoteText
 import tk.glucodata.data.calibration.CalibrationEntity
 import tk.glucodata.data.calibration.CalibrationManager
 import tk.glucodata.ui.components.CompactSheetDragHandle
@@ -1043,7 +1044,7 @@ private fun CalibrationDiagnosticsPanel(
     ) {
         Column(modifier = Modifier.padding(12.dp)) {
             Text(
-                text = diagnostics.note,
+                text = CalibrationDiagnosticNoteText.resolve(LocalContext.current, diagnostics.note),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )

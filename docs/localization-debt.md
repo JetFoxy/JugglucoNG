@@ -43,13 +43,13 @@ to `constatstatusstr`, and a key reused with a different meaning anywhere but fo
 
 | Where | What | Why it was left |
 |---|---|---|
-| `drivers/aidex/native/ble/AiDexBleManager.kt` | ~26 status literals ("Connected", "Disconnected", "Connecting...", "Scanning for broadcasts...", "Fetching history... n/m", "Waiting for first valid reading") | The driver compares its own status text (`constatstatusstr == "Connected"`, `== CONNECTED_BROADCAST_FALLBACK_STATUS`). Labels need separating from state before translating, or the comparisons break. |
+| `drivers/aidex/native/ble/AiDexBleManager.kt` | ~26 status literals ("Connected", "Disconnected", "Connecting...", "Scanning for broadcasts...", "Fetching history... n/m", "Waiting for first valid reading") | The driver compares its own status text (`constatstatusstr == "Connected"`, `== CONNECTED_BROADCAST_FALLBACK_STATUS`). Labels need separating from state before translating, or the comparisons break. AiDex phase/connection labels are now display-mapped by `SensorStatusDisplay`; the driver literals and comparisons remain unchanged. |
 | `drivers/sibionics/SibionicsBleManager.kt:3011-3039` | Phase labels "Discovering", "Subscribing", "Probing", "Authenticating", "Activating", "Syncing time", "Requesting data", "Reset queued/sent" | Sibionics step texts are owner sign-off territory (#993). |
 | `drivers/mq/` | "Searching", "Idle", "Connecting", "Connected", "Waiting for first packet", follower "Waiting for share approval" | MQ is out of scope. |
 | `drivers/icanhealth/ICanHealthBleManager.kt:5107-5108` | "Missed n reading windows — brute-forcing reconnect", "Still acquiring first stable cadence" | Diagnostic wording; decide whether it is user-facing before translating. |
-| `SensorBluetooth.java:794` | "Searching for sensors" | `ManagedSensorStatusPolicy` and Sibionics match it in English. ("Bluetooth off" here and in AiDex now uses `status_bluetooth_off`; Anytime's end-cycle lines are translated.) |
-| `SuperGattCallback.java:289,440` | "Loss of signal", "Status=<n>" | Compared in logic (`"Loss of signal".equals(…)`, `startsWith("Status=")`); Ottai shows a translated `lossOfSignalText()` instead. |
-| `share/DexcomShareUploader.kt:374` | `Result(true, "Connected")` | Check where the result text is shown. |
+| `SensorBluetooth.java:794` | "Searching for sensors" | `ManagedSensorStatusPolicy` and Sibionics match it in English. The display boundary maps it to `aidex_searching_sensors`; the canonical literal stays for matching. ("Bluetooth off" here and in AiDex now uses `status_bluetooth_off`; Anytime's end-cycle lines are translated.) |
+| `SuperGattCallback.java:289,440` | "Loss of signal", "Status=<n>" | Compared in logic (`"Loss of signal".equals(…)`, `startsWith("Status=")`); display boundaries map them through `SensorStatusDisplay` without changing the markers. Ottai shows a translated `lossOfSignalText()` instead. |
+| `share/DexcomShareUploader.kt:374` | `Result(true, "Connected")` | Success now uses `status_connected`; the settings screen already shows `dexcom_share_test_ok`. |
 
 **Translations.** Of 3491 translatable default strings in `src/main/res`:
 
@@ -80,10 +80,9 @@ purpose because an es value in `src/main/res` would hide the translated HTML hel
 Known mistranslations and untranslated values seen while doing this:
 
 - Fixed in #1127: theme labels and calibration algorithm names no longer fall back to English in the affected locales.
-- `regular` / `medium` are now unused (the font weights have their own keys). Several of their
-  translations meant "regular as in periodic" (be "Рэгулярны", nl "Regelmatig", tr "Düzenli",
-  pl "Regularne"). Left in place so #1048 does not conflict; delete them after it merges.
-  The same goes for `spanish` and `select_language`, used only by the old language dialog.
+- `regular` / `medium` and the old-language-dialog keys `spanish` / `select_language` were unused
+  after the font-weight and language-picker work; they have been removed from the default and all
+  locale resource files.
 - `languagename` was the language's own name in hu ("Magyar") and mn ("Монгол хэл"), a leftover
   of the legacy spinner, so the Settings row read "Magyar" instead of "Language". Fixed here
   ("Nyelv", "Хэл").
@@ -110,9 +109,9 @@ Known mistranslations and untranslated values seen while doing this:
   Windows-1250 "ą"). Android reads it, but tools that parse resources as UTF-8 choke on it.
 - Fixed: `ui/setup/AnytimeSetupWizard.kt` QR validation errors and success summary use resources
   in all shipped locales; the `text_property_literal` baseline is now zero.
-- `ui/calibration/CalibrationListScreen.kt:994` shows `CalibrationDiagnostics.note`, which
-  `CalibrationManager` fills with English ("Waiting for the next calibrated reading" and the
-  computation notes).
+- `ui/calibration/CalibrationListScreen.kt` shows `CalibrationDiagnostics.note`; the stable English
+  notes are mapped at display time by `CalibrationDiagnosticNoteText` to mobile resources. The
+  calibration math and stored/English diagnostic strings are unchanged.
 - `data/calibration/CalibrationManager.kt` import/mirror messages ("Imported n calibration(s)
   for …", "No target sensor found in profile") may reach a toast through
   `import_failed_with_error`.
