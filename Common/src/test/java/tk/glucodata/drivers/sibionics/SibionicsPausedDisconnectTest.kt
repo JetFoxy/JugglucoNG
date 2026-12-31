@@ -82,10 +82,14 @@ class SibionicsPausedDisconnectTest {
         val discoverResults = ArrayDeque<Boolean>()
         var discoverFailure: RuntimeException? = null
         var onDiscoverServices: (() -> Unit)? = null
+        var onServiceLookup: (() -> Unit)? = null
+        var onDescriptorWrite: (() -> Unit)? = null
         val priorities = mutableListOf<Int>()
         @Implementation fun getDevice(): BluetoothDevice = peer
-        @Implementation fun getService(uuid: UUID): BluetoothGattService? =
-            service.takeIf { uuid == it.uuid }
+        @Implementation fun getService(uuid: UUID): BluetoothGattService? {
+            onServiceLookup?.invoke()
+            return service.takeIf { uuid == it.uuid }
+        }
         @Implementation fun discoverServices(): Boolean {
             discoverCalls++
             onDiscoverServices?.invoke()
@@ -101,7 +105,10 @@ class SibionicsPausedDisconnectTest {
             return true
         }
         @Implementation fun setCharacteristicNotification(ch: BluetoothGattCharacteristic, enabled: Boolean): Boolean = true
-        @Implementation fun writeDescriptor(descriptor: BluetoothGattDescriptor): Boolean = true
+        @Implementation fun writeDescriptor(descriptor: BluetoothGattDescriptor): Boolean {
+            onDescriptorWrite?.invoke()
+            return true
+        }
         @Implementation fun writeCharacteristic(ch: BluetoothGattCharacteristic): Boolean = true
         @Implementation fun disconnect() { disconnects++ }
         @Implementation fun close() { closes++ }
@@ -410,6 +417,33 @@ class SibionicsPausedDisconnectTest {
         assertEquals(1, radioB.discoverCalls)
         assertSame(b, gatt())
         assertEquals(SibionicsLinkPhase.DISCOVERING, phase())
+    }
+
+    @Test fun discoveryCallbackSerializesLookupAndSubscriptionWithGattReplacement() {
+        assertTrue(driver.connectDevice(0))
+        val a = awaitAttempt()
+        val radio = Shadow.extract<GattStub>(a)
+        driver.onConnectionStateChange(a, BluetoothGatt.GATT_SUCCESS, BluetoothProfile.STATE_CONNECTED)
+        drain()
+        advance(250L)
+
+        // The replacement connect uses this same monitor. Check at the precise
+        // boundaries where an old callback could otherwise overwrite its phase.
+        var lookedUpService = false
+        var subscribed = false
+        radio.onServiceLookup = {
+            assertTrue("Service lookup must hold the GATT replacement monitor", Thread.holdsLock(driver))
+            lookedUpService = true
+        }
+        radio.onDescriptorWrite = {
+            assertTrue("Subscription must hold the GATT replacement monitor", Thread.holdsLock(driver))
+            assertSame(a, gatt())
+            assertEquals(SibionicsLinkPhase.ENABLING_NOTIFY, phase())
+            subscribed = true
+        }
+        driver.onServicesDiscovered(a, BluetoothGatt.GATT_SUCCESS)
+        assertTrue(lookedUpService)
+        assertTrue(subscribed)
     }
 
     @Test fun refusalOnSupersededGattDoesNotTearDownReplacementConnection() {

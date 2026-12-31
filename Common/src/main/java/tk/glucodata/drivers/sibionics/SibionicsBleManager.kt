@@ -1156,16 +1156,11 @@ class SibionicsBleManager(
     override fun isRssiLinkConnected(gatt: BluetoothGatt): Boolean =
         phase == Phase.STREAMING && super.isRssiLinkConnected(gatt)
 
+    @Synchronized
     override fun onServicesDiscovered(gatt: BluetoothGatt, status: Int) {
-        val current = synchronized(this@SibionicsBleManager) {
-            if (!isCurrentGattCallback(gatt, "services discovered")) {
-                false
-            } else {
-                cancelPendingDiscovery()
-                true
-            }
-        }
-        if (!current) return
+        // Keep validation and the entire setup transition atomic with GATT replacement.
+        if (!isCurrentGattCallback(gatt, "services discovered")) return
+        cancelPendingDiscovery()
         if (status != BluetoothGatt.GATT_SUCCESS) {
             handler.removeCallbacks(setupStageTimeoutRunnable)
             noteLink(SibionicsLinkNotice.SERVICE_MISSING, status)
