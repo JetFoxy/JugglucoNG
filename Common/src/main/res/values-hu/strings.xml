@@ -621,7 +621,8 @@ Az OK megnyomása létrehoz egy kapcsolatot ezen a telefonon, és megjelenít eg
     <string name="libreview_active">Küldés a LibreView-ba</string>
     <string name="libreview_active_desc">LibreView-feltöltés engedélyezése</string>
     <string name="libreview_current">Aktuális glükózérték megjelenítése</string>
-    <string name="libreview_current_desc">Az új értékek feltöltést indíthatnak. Az előzmények mindkét esetben feltöltődnek. A Libre 1/2 mindkét görbéjéhez válaszd a szenzor adatmódjai közül ezt: %1$s.</string>
+    <string name="libreview_current_desc">Az új értékek feltöltést indíthatnak.</string>
+    <string name="libreview_current_history">Az előzmények mindkét esetben feltöltődnek.</string>
     <string name="libreview_is_viewed">Megjelölés megtekintettként</string>
     <string name="libreview_send_numbers">Inzulin/szénhidrát küldése</string>
     <string name="libreview_send_now">Küldés most</string>
@@ -3181,7 +3182,7 @@ Az OK megnyomása létrehoz egy kapcsolatot ezen a telefonon, és megjelenít eg
     <string name="dexcom_share_warning">Nem hivatalos felület: a Dexcom bármikor megváltoztathatja vagy letilthatja. Ez nem orvostechnikai eszköz funkciója.</string>
     <string name="stream_history_mode">Adatfolyam+Előzmények</string>
     <string name="history_stream_mode">Előzmények+Adatfolyam</string>
-    <string name="libre_history_mode_caption">Az előzmény a szenzor saját értéke, 15 percenként tárolva, körülbelül 16 perccel az adatfolyam mögött. Amíg egy perc előzménye meg nem érkezik, az adatfolyam helyettesíti.</string>
+    <string name="libre_history_mode_caption">Az adatfolyam az aktuális értékeket mutatja. A szenzor 15 percenként rögzíti az előzményeket, amelyek körülbelül 16 perccel később érkeznek. Kombinált módban az első forrás az elsődleges. Addig az adatfolyamot használja az alkalmazás.</string>
     <!-- Settings tab -->
     <string name="settings_section_display">Megjelenítés</string>
     <string name="settings_section_sharing">Megosztás</string>

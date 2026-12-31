@@ -836,7 +836,8 @@ Pressing OK will generate a connection on this phone and display a QR code that 
     <string name="libreview_active_desc">Уключыць загрузку LibreView</string>
     <string name="libreview_config">LibreView</string>
     <string name="libreview_current">Паказаць бягучы ўзровень глюкозы</string>
-    <string name="libreview_current_desc">Новыя паказанні могуць запускаць адпраўку. Гісторыя адпраўляецца ў абодвух выпадках. Каб бачыць абедзве лініі Libre 1/2, выберыце %1$s у рэжыме даных сенсара.</string>
+    <string name="libreview_current_desc">Новыя паказанні могуць запускаць адпраўку.</string>
+    <string name="libreview_current_history">Гісторыя адпраўляецца ў абодвух выпадках.</string>
     <string name="libreview_desc">Сінхранізацыя з Abbott LibreView</string>
     <string name="libreview_email">Электронная пошта</string>
     <string name="libreview_get_account_id">Атрымаць ідэнтыфікатар уліковага запісу</string>
@@ -3190,7 +3191,7 @@ Pressing OK will generate a connection on this phone and display a QR code that 
     <string name="dexcom_share_warning">Неафіцыйны інтэрфейс: Dexcom можа змяніць або заблакаваць яго ў любы момант. Гэта не функцыя медыцынскай прылады.</string>
     <string name="stream_history_mode">Паток+Гісторыя</string>
     <string name="history_stream_mode">Гісторыя+Паток</string>
-    <string name="libre_history_mode_caption">Гісторыя — уласнае значэнне сэнсара, якое захоўваецца кожныя 15 хвілін і адстае ад патоку прыкладна на 16 хвілін. Пакуль гісторыя за хвіліну не прыйшла, замест яе выкарыстоўваецца паток.</string>
+    <string name="libre_history_mode_caption">Паток паказвае бягучыя паказанні. Гісторыя сенсара запісваецца кожныя 15 хвілін і паступае прыкладна на 16 хвілін пазней. У камбінаваных рэжымах першая крыніца — асноўная. Да атрымання гісторыі выкарыстоўваецца паток.</string>
     <!-- Settings tab -->
     <string name="settings_section_display">Адлюстраванне</string>
     <string name="settings_section_sharing">Абмен данымі</string>

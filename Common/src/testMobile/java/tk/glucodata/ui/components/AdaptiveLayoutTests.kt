@@ -43,6 +43,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import tk.glucodata.R
+import tk.glucodata.ui.SensorDataModeChoices
 import tk.glucodata.ui.setup.PinnedOrScrollingList
 import tk.glucodata.ui.setup.ScanFilterHeader
 import tk.glucodata.ui.theme.AppTypography
@@ -438,6 +439,36 @@ class AdaptiveLayoutTests {
         assertTrue(second.top >= first.bottom)
         assertEquals(160f, first.width, 1f)
         assertEquals(160f, second.width, 1f)
+    }
+
+    @Test
+    fun libreDataModeChoicesKeepFourDistinctReadableAndAccessibleLabels() {
+        var selected by mutableIntStateOf(0)
+        compose.setContent {
+            CompositionLocalProvider(LocalDensity provides Density(1f, 1.3f)) {
+                MaterialTheme(typography = AppTypography) {
+                    Box(Modifier.width(288.dp)) {
+                        SensorDataModeChoices(
+                            isLibreStreamHistory = true,
+                            selectedMode = selected,
+                            onModeSelected = { selected = it },
+                        )
+                    }
+                }
+            }
+        }
+        // This fixture uses Russian; the invisible wrap opportunity after '+' must not
+        // replace either lane in the rendered or merged accessibility label.
+        val labels = listOf("Поток", "История", "Поток+\u200BИстория", "История+\u200BПоток")
+        labels.forEachIndexed { index, text ->
+            val button = compose.onNodeWithText(text)
+            button.assertHasClickAction().assertIsDisplayed()
+            val label = compose.onNodeWithText(text, useUnmergedTree = true)
+            assertEquals(text, label.textLayout().layoutInput.text.text)
+            label.assertTextFits()
+            button.performClick().assertIsOn()
+            compose.runOnIdle { assertEquals(index, selected) }
+        }
     }
 
     @Test

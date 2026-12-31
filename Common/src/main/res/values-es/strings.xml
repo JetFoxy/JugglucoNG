@@ -676,7 +676,8 @@ Al tocar OK se generará una conexión en este teléfono y se mostrará un códi
      <string name="libreview_active">Enviar a LibreView</string>
      <string name="libreview_active_desc">Activar subida a LibreView</string>
      <string name="libreview_current">Mostrar glucosa actual</string>
-    <string name="libreview_current_desc">Las nuevas lecturas pueden iniciar el envío. El historial se envía en ambos casos. Para ver ambas líneas en Libre 1/2, elige %1$s en el modo de datos del sensor.</string>
+    <string name="libreview_current_desc">Las nuevas lecturas pueden iniciar el envío.</string>
+    <string name="libreview_current_history">El historial se envía en ambos casos.</string>
      <string name="libreview_is_viewed">Marcar como visto</string>
      <string name="libreview_send_numbers">Enviar insulina/carbohidratos</string>
      <string name="libreview_send_now">Enviar ahora</string>
@@ -3311,7 +3312,7 @@ Al tocar OK se generará una conexión en este teléfono y se mostrará un códi
      <string name="alert_sound_volume">Volumen del sonido de alerta</string>
      <string name="stream_history_mode">Transmisión+Historial</string>
      <string name="history_stream_mode">Historial+Transmisión</string>
-     <string name="libre_history_mode_caption">El historial es el propio valor del sensor, almacenado cada 15 minutos y unos 16 minutos por detrás de la transmisión. Hasta que llegue el historial de un minuto, la transmisión lo sustituye.</string>
+     <string name="libre_history_mode_caption">La transmisión muestra lecturas en directo. El sensor registra el historial cada 15 minutos y llega unos 16 minutos después. En los modos combinados, la primera fuente es la principal. Hasta que llegue el historial, se usa la transmisión.</string>
      <string name="watch_forwarding_section">A través de las notificaciones del teléfono</string>
      <string name="watch_forwarding_title">Reenvío de notificaciones</string>
      <string name="watch_forwarding_standard">Android estándar</string>

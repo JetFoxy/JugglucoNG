@@ -776,7 +776,8 @@
     <string name="libreview_active_desc">Ativar upload do LibreView</string>
     <string name="libreview_config">LibreView</string>
     <string name="libreview_current">Mostrar glicose atual</string>
-    <string name="libreview_current_desc">Novas leituras podem iniciar o envio. O histórico é enviado nos dois casos. Para ver as duas linhas no Libre 1/2, selecione %1$s no modo de dados do sensor.</string>
+    <string name="libreview_current_desc">Novas leituras podem iniciar o envio.</string>
+    <string name="libreview_current_history">O histórico é enviado nos dois casos.</string>
     <string name="libreview_desc">Sincronizar com Abbott LibreView</string>
     <string name="libreview_email">E-mail</string>
     <string name="libreview_get_account_id">Obter ID da conta</string>
@@ -3068,7 +3069,7 @@
     <string name="dexcom_share_warning">Interface não oficial: a Dexcom pode alterá-la ou bloqueá-la a qualquer momento. Este não é um recurso de dispositivo médico.</string>
     <string name="stream_history_mode">Stream+Histórico</string>
     <string name="history_stream_mode">Histórico+Stream</string>
-    <string name="libre_history_mode_caption">O histórico é o valor do próprio sensor, salvo a cada 15 minutos e cerca de 16 minutos atrasado em relação ao stream. Até o histórico de um minuto chegar, o stream ocupa o lugar dele.</string>
+    <string name="libre_history_mode_caption">O stream mostra leituras em tempo real. O sensor registra o histórico a cada 15 minutos, e ele chega cerca de 16 minutos depois. Nos modos combinados, a primeira fonte é a principal. Até o histórico chegar, usa-se o stream.</string>
     <!-- Settings tab -->
     <string name="settings_section_display">Exibição</string>
     <string name="settings_section_sharing">Compartilhamento</string>

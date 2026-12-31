@@ -631,7 +631,8 @@ Stlačením OK sa v tomto telefóne vytvorí pripojenie a zobrazí sa QR kód, k
     <string name="libreview_active">Odosielať do LibreView</string>
     <string name="libreview_active_desc">Zapnúť nahrávanie do LibreView</string>
     <string name="libreview_current">Zobraziť aktuálnu glukózu</string>
-    <string name="libreview_current_desc">Nové hodnoty môžu spustiť odosielanie. História sa odosiela v oboch prípadoch. Ak chcete vidieť obe krivky Libre 1/2, v režime údajov senzora vyberte %1$s.</string>
+    <string name="libreview_current_desc">Nové hodnoty môžu spustiť odosielanie.</string>
+    <string name="libreview_current_history">História sa odosiela v oboch prípadoch.</string>
     <string name="libreview_is_viewed">Označiť ako zobrazené</string>
     <string name="libreview_send_numbers">Odosielať inzulín/sacharidy</string>
     <string name="libreview_send_now">Odoslať teraz</string>
@@ -3298,7 +3299,7 @@ Stlačením OK sa v tomto telefóne vytvorí pripojenie a zobrazí sa QR kód, k
     <string name="alert_sound_volume">Hlasitosť zvuku upozornenia</string>
     <string name="stream_history_mode">Stream+História</string>
     <string name="history_stream_mode">História+Stream</string>
-    <string name="libre_history_mode_caption">História je vlastná hodnota senzora, uložená každých 15 minút a približne o 16 minút oneskorená oproti streamu. Kým história danej minúty nedorazí, zastupuje ju stream.</string>
+    <string name="libre_history_mode_caption">Stream zobrazuje aktuálne hodnoty. Senzor zaznamenáva históriu každých 15 minút a prichádza asi o 16 minút neskôr. V kombinovaných režimoch je prvý zdroj hlavný. Kým história nepríde, používa sa stream.</string>
     <string name="watch_forwarding_section">Cez upozornenia telefónu</string>
     <string name="watch_forwarding_title">Preposielanie oznámení</string>
     <string name="watch_forwarding_standard">Štandardné Android</string>

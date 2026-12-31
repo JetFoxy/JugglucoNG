@@ -424,7 +424,8 @@
     <string name="libreview_active">Отправлять в LibreView</string>
     <string name="libreview_active_desc">Включить загрузку в LibreView</string>
     <string name="libreview_current">Показывать текущую глюкозу</string>
-    <string name="libreview_current_desc">Новые показания могут запускать отправку. История отправляется в обоих случаях. Чтобы видеть обе линии Libre 1/2, выберите %1$s в режиме данных сенсора.</string>
+    <string name="libreview_current_desc">Новые показания могут запускать отправку.</string>
+    <string name="libreview_current_history">История отправляется в обоих случаях.</string>
     <string name="libreview_is_viewed">Отмечать как просмотренные</string>
     <string name="libreview_send_numbers">Отправлять инсулин/углеводы</string>
     <string name="libreview_send_now">Отправить сейчас</string>
@@ -3157,7 +3158,7 @@ Pressing OK will generate a connection on this phone and display a QR code that 
     <string name="alert_sound_volume">Громкость звука тревоги</string>
     <string name="stream_history_mode">Поток+История</string>
     <string name="history_stream_mode">История+Поток</string>
-    <string name="libre_history_mode_caption">История — собственное значение датчика, сохраняется каждые 15 минут и отстаёт от потока примерно на 16 минут. Пока история за минуту не пришла, вместо неё используется поток.</string>
+    <string name="libre_history_mode_caption">Поток показывает текущие показания. История датчика записывается каждые 15 минут и поступает с задержкой около 16 минут. В комбинированных режимах первый источник — основной. Пока история не поступила, используется поток.</string>
     <string name="watch_forwarding_section">Через уведомления телефона</string>
     <string name="watch_forwarding_title">Пересылка уведомлений</string>
     <string name="watch_forwarding_standard">Стандартный Android</string>

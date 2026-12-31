@@ -921,7 +921,8 @@ Als je op OK drukt, wordt er een verbinding gemaakt op deze telefoon en wordt er
     <string name="libreview_active_desc">Schakel LibreView-upload in</string>
     <string name="libreview_config">LibreView</string>
     <string name="libreview_current">Toon huidige glucose</string>
-    <string name="libreview_current_desc">Nieuwe metingen kunnen een upload starten. De geschiedenis wordt in beide gevallen verzonden. Kies %1$s in de gegevensmodus van de sensor om beide lijnen voor Libre 1/2 te zien.</string>
+    <string name="libreview_current_desc">Nieuwe metingen kunnen een upload starten.</string>
+    <string name="libreview_current_history">De geschiedenis wordt in beide gevallen verzonden.</string>
     <string name="libreview_desc">Synchroniseren met Abbott LibreView</string>
     <string name="libreview_email">E-mail</string>
     <string name="libreview_get_account_id">Account-ID ophalen</string>
@@ -3153,7 +3154,7 @@ Als je op OK drukt, wordt er een verbinding gemaakt op deze telefoon en wordt er
     <string name="dexcom_share_warning">Onofficiële interface: Dexcom kan deze op elk moment wijzigen of blokkeren. Dit is geen functie van een medisch hulpmiddel.</string>
     <string name="stream_history_mode">Stream+Geschiedenis</string>
     <string name="history_stream_mode">Geschiedenis+Stream</string>
-    <string name="libre_history_mode_caption">De geschiedenis is de eigen waarde van de sensor, elke 15 minuten opgeslagen en ongeveer 16 minuten achter op de stream. Tot de geschiedenis van een minuut binnen is, neemt de stream haar plaats in.</string>
+    <string name="libre_history_mode_caption">De stream toont actuele metingen. De sensor slaat de geschiedenis elke 15 minuten op; die komt ongeveer 16 minuten later binnen. In gecombineerde modi is de eerste bron de hoofdbron. Tot de geschiedenis binnenkomt, wordt de stream gebruikt.</string>
     <!-- Settings tab -->
     <string name="settings_section_display">Weergave</string>
     <string name="settings_section_sharing">Delen</string>

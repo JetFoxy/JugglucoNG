@@ -880,7 +880,8 @@ Tamam\'a basmak bağlantı için QR kod görüntüleyecektir. QR kodu diğer tel
     <string name="libreview_active_desc">LibreView yüklemesini etkinleştir</string>
     <string name="libreview_config">LibreView</string>
     <string name="libreview_current">Mevcut Glikozu Göster</string>
-    <string name="libreview_current_desc">Yeni ölçümler yüklemeyi başlatabilir. Geçmiş her iki durumda da yüklenir. Libre 1/2 için iki çizgiyi de görmek üzere sensörün veri modunda %1$s seçin.</string>
+    <string name="libreview_current_desc">Yeni ölçümler yüklemeyi başlatabilir.</string>
+    <string name="libreview_current_history">Geçmiş her iki durumda da yüklenir.</string>
     <string name="libreview_desc">Abbott LibreView ile senkronizasyon</string>
     <string name="libreview_email">E-posta</string>
     <string name="libreview_get_account_id">Hesap Kimliğini Alın</string>
@@ -3138,7 +3139,7 @@ Tamam\'a basmak bağlantı için QR kod görüntüleyecektir. QR kodu diğer tel
     <string name="dexcom_share_warning">Resmi olmayan arayüz: Dexcom bunu istediği zaman değiştirebilir veya engelleyebilir. Bu bir tıbbi cihaz özelliği değildir.</string>
     <string name="stream_history_mode">Akış+Geçmiş</string>
     <string name="history_stream_mode">Geçmiş+Akış</string>
-    <string name="libre_history_mode_caption">Geçmiş, sensörün kendi değeridir; 15 dakikada bir kaydedilir ve akışın yaklaşık 16 dakika gerisindedir. Bir dakikanın geçmişi gelene kadar yerine akış kullanılır.</string>
+    <string name="libre_history_mode_caption">Akış anlık ölçümleri gösterir. Sensör geçmişi 15 dakikada bir kaydeder; veriler yaklaşık 16 dakika sonra gelir. Birleşik modlarda ilk kaynak önceliklidir. Geçmiş gelene kadar akış kullanılır.</string>
     <!-- Settings tab -->
     <string name="settings_section_display">Görünüm</string>
     <string name="settings_section_sharing">Paylaşım</string>

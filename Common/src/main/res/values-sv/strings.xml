@@ -842,7 +842,8 @@ Pressing OK will generate a connection on this phone and display a QR code that 
     <string name="libreview_active_desc">Aktivera LibreView-uppladdning</string>
     <string name="libreview_config">LibreView</string>
     <string name="libreview_current">Visa aktuell glukos</string>
-    <string name="libreview_current_desc">Nya värden kan starta en uppladdning. Historiken laddas upp i båda fallen. Välj %1$s i sensorns dataläge för att se båda kurvorna för Libre 1/2.</string>
+    <string name="libreview_current_desc">Nya värden kan starta en uppladdning.</string>
+    <string name="libreview_current_history">Historiken laddas upp i båda fallen.</string>
     <string name="libreview_desc">Synkronisera med Abbott LibreView</string>
     <string name="libreview_email">E-post</string>
     <string name="libreview_get_account_id">Få konto-ID</string>
@@ -3111,7 +3112,7 @@ Pressing OK will generate a connection on this phone and display a QR code that 
     <string name="dexcom_share_warning">Inofficiellt gränssnitt: Dexcom kan ändra eller blockera det när som helst. Detta är inte en funktion i en medicinteknisk produkt.</string>
     <string name="stream_history_mode">Strömmade+Historiska</string>
     <string name="history_stream_mode">Historiska+Strömmade</string>
-    <string name="libre_history_mode_caption">Historiken är sensorns eget värde, sparat var 15:e minut och cirka 16 minuter efter strömmen. Tills en minuts historik har kommit används strömmen i dess ställe.</string>
+    <string name="libre_history_mode_caption">Strömmade värden visas i realtid. Sensorn sparar historiken var 15:e minut; den kommer cirka 16 minuter senare. I kombinerade lägen är den första källan den primära. Strömmade värden används tills historiken kommer.</string>
     <!-- Settings tab -->
     <string name="settings_section_display">Visning</string>
     <string name="settings_section_sharing">Delning</string>

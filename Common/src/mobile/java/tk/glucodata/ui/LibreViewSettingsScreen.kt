@@ -435,16 +435,19 @@ fun LibreViewSettingsScreen(navController: NavController) {
                 )
                 SettingsSwitchItem(
                     title = stringResource(R.string.libreview_current),
-                    subtitle = stringResource(
-                        R.string.libreview_current_desc,
-                        stringResource(R.string.stream_history_mode)
-                    ),
+                    subtitle = stringResource(R.string.libreview_current_desc),
                     searchAnchor = SettingsSearchAnchors.forRow(R.string.libreview_current),
                     checked = libreCurrent,
                     onCheckedChange = { libreCurrent = it },
                     icon = Symbols.ShowChartFilled,
                     iconTint = MaterialTheme.colorScheme.secondary,
-                    position = CardPosition.MIDDLE
+                    position = CardPosition.BOTTOM
+                )
+                Text(
+                    text = stringResource(R.string.libreview_current_history),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
                 )
                 SettingsSwitchItem(
                     title = stringResource(R.string.libreview_is_viewed),
@@ -453,7 +456,7 @@ fun LibreViewSettingsScreen(navController: NavController) {
                     onCheckedChange = { libreIsViewed = it },
                     icon = Symbols.VisibilityFilled,
                     iconTint = MaterialTheme.colorScheme.secondary,
-                    position = CardPosition.MIDDLE
+                    position = CardPosition.TOP
                 )
                 SettingsSwitchItem(
                     title = stringResource(R.string.libreview_send_numbers),

@@ -974,7 +974,8 @@ Durch Drücken von „OK“ wird eine Verbindung auf diesem Telefon hergestellt 
     <string name="libreview_active_desc">LibreView-Upload aktivieren</string>
     <string name="libreview_config">LibreView</string>
     <string name="libreview_current">Aktuellen Glukosewert anzeigen</string>
-    <string name="libreview_current_desc">Neue Messwerte können Uploads auslösen. Der Verlauf wird in beiden Fällen übertragen. Für beide Kurven bei Libre 1/2 im Datenmodus des Sensors %1$s wählen.</string>
+    <string name="libreview_current_desc">Neue Messwerte können Uploads auslösen.</string>
+    <string name="libreview_current_history">Der Verlauf wird in beiden Fällen übertragen.</string>
     <string name="libreview_desc">Synchronisierung mit Abbott LibreView</string>
     <string name="libreview_email">E-Mail</string>
     <string name="libreview_get_account_id">Konto-ID anfordern</string>
@@ -3225,7 +3226,7 @@ Durch Drücken von „OK“ wird eine Verbindung auf diesem Telefon hergestellt 
     <string name="dexcom_share_warning">Inoffizielle Schnittstelle: Dexcom kann sie jederzeit ändern oder sperren. Dies ist keine Funktion eines Medizinprodukts.</string>
     <string name="stream_history_mode">Stream+Verlauf</string>
     <string name="history_stream_mode">Verlauf+Stream</string>
-    <string name="libre_history_mode_caption">Der Verlauf ist der eigene Wert des Sensors, alle 15 Minuten gespeichert und etwa 16 Minuten hinter dem Stream. Bis der Verlaufswert einer Minute eintrifft, steht der Stream dafür ein.</string>
+    <string name="libre_history_mode_caption">Der Stream zeigt aktuelle Messwerte. Der Sensor speichert den Verlauf alle 15 Minuten; er trifft etwa 16 Minuten später ein. In kombinierten Modi ist die erste Quelle die Hauptquelle. Bis zum Eintreffen des Verlaufs wird der Stream verwendet.</string>
     <!-- Settings tab -->
     <string name="settings_section_display">Anzeige</string>
     <string name="settings_section_sharing">Teilen</string>

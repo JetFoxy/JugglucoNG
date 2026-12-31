@@ -679,7 +679,8 @@ Pressing OK will generate a connection on this phone and display a QR code that 
     <string name="libreview_active">Send to LibreView</string>
     <string name="libreview_active_desc">Enable LibreView upload</string>
     <string name="libreview_current">Show current glucose</string>
-    <string name="libreview_current_desc">New readings can trigger uploads. History uploads either way. To see both lines on Libre 1/2, choose %1$s in the sensor’s data mode.</string>
+    <string name="libreview_current_desc">New readings can trigger uploads.</string>
+    <string name="libreview_current_history">History uploads either way.</string>
     <string name="libreview_is_viewed">Mark as Viewed</string>
     <string name="libreview_send_numbers">Send Insulin/Carbs</string>
     <string name="libreview_send_now">Send now</string>
@@ -3445,7 +3446,7 @@ Pressing OK will generate a connection on this phone and display a QR code that 
     <string name="alert_sound_volume">Alert sound volume</string>
     <string name="stream_history_mode">Stream+History</string>
     <string name="history_stream_mode">History+Stream</string>
-    <string name="libre_history_mode_caption">History is the sensor\'s own value, stored every 15 minutes and about 16 minutes behind the stream. Until a minute\'s history arrives, the stream stands in for it.</string>
+    <string name="libre_history_mode_caption">Stream shows live readings. Sensor history is recorded every 15 minutes and arrives about 16 minutes later. In combined modes, the first is primary. Stream substitutes until history arrives.</string>
     <string name="watch_forwarding_section">Via phone notifications</string>
     <string name="watch_forwarding_title">Notification forwarding</string>
     <string name="watch_forwarding_standard">Standard Android</string>

@@ -899,7 +899,8 @@
     <string name="libreview_active_desc">Włącz przesyłanie LibreView</string>
     <string name="libreview_config">LibreView</string>
     <string name="libreview_current">Pokaż aktualną glukozę</string>
-    <string name="libreview_current_desc">Nowe odczyty mogą uruchamiać wysyłanie. Historia jest wysyłana w obu przypadkach. Aby zobaczyć obie linie na Libre 1/2, wybierz %1$s w trybie danych sensora.</string>
+    <string name="libreview_current_desc">Nowe odczyty mogą uruchamiać wysyłanie.</string>
+    <string name="libreview_current_history">Historia jest wysyłana w obu przypadkach.</string>
     <string name="libreview_desc">Synchronizuj z Abbott LibreView</string>
     <string name="libreview_email">E-mail</string>
     <string name="libreview_get_account_id">Uzyskaj identyfikator konta</string>
@@ -3158,7 +3159,7 @@
     <string name="dexcom_share_warning">Nieoficjalny interfejs: Dexcom może go w każdej chwili zmienić lub zablokować. To nie jest funkcja wyrobu medycznego.</string>
     <string name="stream_history_mode">Strumień+Historia</string>
     <string name="history_stream_mode">Historia+Strumień</string>
-    <string name="libre_history_mode_caption">Historia to własna wartość sensora, zapisywana co 15 minut i opóźniona względem strumienia o około 16 minut. Dopóki historia danej minuty nie dotrze, zastępuje ją strumień.</string>
+    <string name="libre_history_mode_caption">Strumień pokazuje bieżące odczyty. Sensor zapisuje historię co 15 minut, a dane docierają około 16 minut później. W trybach łączonych pierwsze źródło jest główne. Do czasu otrzymania historii używany jest strumień.</string>
     <!-- Settings tab -->
     <string name="settings_section_display">Wyświetlanie</string>
     <string name="settings_section_sharing">Udostępnianie</string>

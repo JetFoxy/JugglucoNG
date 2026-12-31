@@ -135,6 +135,48 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import tk.glucodata.ui.symbols.Symbols
 
+@Composable
+internal fun SensorDataModeChoices(
+    isLibreStreamHistory: Boolean,
+    selectedMode: Int,
+    onModeSelected: (Int) -> Unit
+) {
+    val modeLabels = if (isLibreStreamHistory) listOf(
+        stringResource(R.string.streamname),
+        stringResource(R.string.historyname),
+        stringResource(R.string.stream_history_mode),
+        stringResource(R.string.history_stream_mode)
+    ) else listOf(
+        stringResource(R.string.auto),
+        stringResource(R.string.raw),
+        stringResource(R.string.auto_raw),
+        stringResource(R.string.raw_auto)
+    )
+    ConnectedButtonGroup(
+        options = modeLabels.indices.toList(),
+        selectedOption = selectedMode,
+        onOptionSelected = onModeSelected,
+        // The group uses labelText as its actual single-line label; use the wrapping slot for Libre.
+        labelText = if (isLibreStreamHistory) null else { mode: Int -> modeLabels[mode] },
+        label = {
+            Text(
+                text = if (isLibreStreamHistory) modeLabels[it].replace("+", "+\u200B") else modeLabels[it],
+                maxLines = if (isLibreStreamHistory) Int.MAX_VALUE else 1,
+                softWrap = isLibreStreamHistory,
+                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                // Center in the available segment, rather than a rounded intrinsic text width.
+                modifier = if (isLibreStreamHistory) Modifier.fillMaxWidth() else Modifier
+            )
+        },
+        modifier = Modifier.fillMaxWidth(),
+        selectedContainerColor = MaterialTheme.colorScheme.primary,
+        selectedContentColor = MaterialTheme.colorScheme.onPrimary,
+        unselectedContainerColor = MaterialTheme.colorScheme.surfaceContainer,
+        unselectedContentColor = MaterialTheme.colorScheme.onSurface
+    )
+}
+
 private fun formatSibionicsSensitivity(value: Float): String =
     String.format(Locale.getDefault(), "%.2f", value)
 
@@ -3037,73 +3079,45 @@ fun SensorCard(
             // 15-minute History (Raw), so the same four modes switch between them.
             val isLibreStreamHistory = sensor.hasLibreHistoryLane
             if (sensor.supportsDisplayModes || isLibreStreamHistory) {
-                Text(
-                    stringResource(R.string.data_mode),
-                    style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.primary
-                )
-                Spacer(modifier = Modifier.height(16.dp))
-                val modeLabels = if (isLibreStreamHistory) listOf(
-                    stringResource(R.string.streamname),
-                    stringResource(R.string.historyname),
-                    stringResource(R.string.stream_history_mode),
-                    stringResource(R.string.history_stream_mode)
-                ) else listOf(
-                    stringResource(R.string.auto),
-                    stringResource(R.string.raw),
-                    stringResource(R.string.auto_raw),
-                    stringResource(R.string.raw_auto)
-                )
-                if (isLibreStreamHistory) {
-                    Column(Modifier.selectableGroup()) {
-                        modeLabels.forEachIndexed { mode, label ->
-                            val selected = sensor.viewMode == mode
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .heightIn(min = 48.dp)
-                                    .selectable(
-                                        selected = selected,
-                                        role = Role.RadioButton,
-                                        onClick = { viewModel.setCalibrationMode(sensor.serial, mode) }
-                                    ),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(12.dp)
-                            ) {
-                                RadioButton(selected = selected, onClick = null)
-                                Text(label, style = MaterialTheme.typography.bodyLarge)
+                var showDataModeHelp by remember(sensor.serial) { mutableStateOf(false) }
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        stringResource(R.string.data_mode),
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.weight(1f)
+                    )
+                    if (isLibreStreamHistory) {
+                        IconButtonTooltip(stringResource(R.string.helpname)) {
+                            IconButton(onClick = { showDataModeHelp = true }, shapes = IconButtonDefaults.shapes()) {
+                                Icon(Symbols.Info, contentDescription = stringResource(R.string.helpname))
                             }
                         }
                     }
-                    Spacer(modifier = Modifier.height(8.dp))
-                    Text(
-                        stringResource(R.string.libre_history_mode_caption),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                } else {
-                    ConnectedButtonGroup(
-                        options = modeLabels.indices.toList(),
-                        selectedOption = sensor.viewMode,
-                        onOptionSelected = { viewModel.setCalibrationMode(sensor.serial, it) },
-                        labelText = { modeLabels[it] },
-                        label = {
-                            Text(
-                                text = modeLabels[it],
-                                maxLines = 1,
-                                softWrap = false,
-                                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
-                                textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-                                modifier = Modifier
-                            )
-                        },
-                        modifier = Modifier.fillMaxWidth(),
-                        selectedContainerColor = MaterialTheme.colorScheme.primary,
-                        selectedContentColor = MaterialTheme.colorScheme.onPrimary,
-                        unselectedContainerColor = MaterialTheme.colorScheme.surfaceContainer,
-                        unselectedContentColor = MaterialTheme.colorScheme.onSurface
+                }
+                if (!isLibreStreamHistory) Spacer(modifier = Modifier.height(16.dp))
+                if (isLibreStreamHistory && showDataModeHelp) {
+                    AlertDialog(
+                        onDismissRequest = { showDataModeHelp = false },
+                        title = { Text(stringResource(R.string.data_mode)) },
+                        text = { Text(stringResource(R.string.libre_history_mode_caption)) },
+                        confirmButton = {
+                            TextButton(
+                                onClick = { showDataModeHelp = false },
+                                shapes = ButtonDefaults.shapes(),
+                                contentPadding = ButtonDefaults.TextButtonContentPadding
+                            ) { Text(stringResource(R.string.close)) }
+                        }
                     )
                 }
+                SensorDataModeChoices(
+                    isLibreStreamHistory = isLibreStreamHistory,
+                    selectedMode = sensor.viewMode,
+                    onModeSelected = { viewModel.setCalibrationMode(sensor.serial, it) }
+                )
                 Spacer(modifier = Modifier.height(20.dp))
 
                 // Both managed algorithms replace the Auto lane; pure Raw hides this entry.

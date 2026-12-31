@@ -654,7 +654,8 @@ Marka la cadaadiyo OK waxay dhalin doontaa xidhiidh teleefankan oo waxa ay soo b
     <string name="libreview_active">U dir LibreView</string>
     <string name="libreview_active_desc">Daar gelinta LibreView</string>
     <string name="libreview_current">Muuji Gulukooska Hadda</string>
-    <string name="libreview_current_desc">Akhrisyada cusub ayaa bilaabi kara dirista. Labada xaaladoodba taariikhda waa la diraa. Si aad u aragto labada xariiq ee Libre 1/2, ka dooro %1$s habka xogta dareemaha.</string>
+    <string name="libreview_current_desc">Akhrisyada cusub ayaa bilaabi kara dirista.</string>
+    <string name="libreview_current_history">Labada xaaladoodba taariikhda waa la diraa.</string>
     <string name="libreview_is_viewed">U calaamadee sidii loo arkay</string>
     <string name="libreview_send_numbers">Soo dir Insulin/Carbs</string>
     <string name="libreview_send_now">Hadda dir</string>
@@ -3295,7 +3296,7 @@ Marka la cadaadiyo OK waxay dhalin doontaa xidhiidh teleefankan oo waxa ay soo b
     <string name="dexcom_share_warning">Interface aan rasmi ahayn: Dexcom wuu beddeli karaa ama xannibi karaa wakhti kasta. Tani maaha hawl qalab caafimaad.</string>
     <string name="stream_history_mode">Gudbin+Taariikh</string>
     <string name="history_stream_mode">Taariikh+Gudbin</string>
-    <string name="libre_history_mode_caption">Taariikhdu waa qiimaha dareemaha laftiisa, oo la kaydiyo 15-kii daqiiqo kasta, kana dambeeya gudbinta qiyaastii 16 daqiiqo. Ilaa taariikhda daqiiqad timaado, gudbintu ayaa meesheeda gasha.</string>
+    <string name="libre_history_mode_caption">Gudbintu waxay muujisaa akhrisyada hadda. Dareemuhu wuxuu kaydiyaa taariikhda 15-kii daqiiqoba; waxay timaaddaa qiyaastii 16 daqiiqo ka dib. Hababka la isku daray, isha koowaad ayaa ugu muhiimsan. Gudbinta ayaa la isticmaalaa ilaa taariikhdu timaaddo.</string>
     <!-- Settings tab -->
     <string name="settings_section_display">Muuqaal</string>
     <string name="settings_section_sharing">Wadaagid</string>
