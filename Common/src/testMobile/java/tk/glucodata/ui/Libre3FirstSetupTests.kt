@@ -124,7 +124,7 @@ class Libre3FirstSetupTests {
         compose.onNodeWithText(app.getString(R.string.libre3_managed_source_url)).assertExists()
     }
 
-    @Test fun scanStaysInWizardAndAdvancedSwitchControlsOnlyGlobalScanning() {
+    @Test fun scanStaysInWizardAndGlobalSwitchIsVisibleOutsideAdvanced() {
         var complete: Runnable? = null
         var dismissed = false
         val host = object : MainActivity() {
@@ -138,13 +138,13 @@ class Libre3FirstSetupTests {
             }
         }
         val global = compose.onNodeWithText(app.getString(R.string.libre2_global_nfc))
-        global.assertDoesNotExist()
+        global.performScrollTo().assertIsOn()
+        compose.onNodeWithText(app.getString(R.string.libre3_nfc_command_activate)).assertDoesNotExist()
         compose.onNodeWithText(app.getString(R.string.scan_libre_sensor)).performScrollTo().performClick()
         compose.runOnIdle {
             assertFalse(dismissed)
             assertNotNull(complete)
         }
-        compose.onNodeWithText(app.getString(R.string.advanced)).performScrollTo().performClick()
         global.performScrollTo().assertIsOn().performClick()
         global.assertIsOff()
         compose.runOnIdle {

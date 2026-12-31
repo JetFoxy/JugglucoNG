@@ -296,7 +296,12 @@ fun LibreSetupWizard(
                         modifier = Modifier
                             .fillMaxSize()
                             .verticalScroll(rememberScrollState().scrollsUnderTopBar())
-                            .padding(horizontal = ui.horizontalPadding, vertical = ui.spacerSmall),
+                            .padding(
+                                start = ui.horizontalPadding,
+                                end = ui.horizontalPadding,
+                                top = ui.spacerSmall,
+                                bottom = ui.spacerLarge,
+                            ),
                         verticalArrangement = Arrangement.spacedBy(ui.spacerMedium)
                     ) {
                         SensorWizardHero(
@@ -360,6 +365,18 @@ fun LibreSetupWizard(
                                 onClick = { showLibre3Settings = true }
                             )
 
+                            var global by remember(context) { mutableStateOf(LibreNfc.globalEnabled(context)) }
+                            SettingsSwitchItem(
+                                title = stringResource(R.string.libre2_global_nfc),
+                                subtitle = stringResource(R.string.libre2_global_nfc_desc),
+                                checked = global,
+                                onCheckedChange = {
+                                    LibreNfc.setGlobalEnabled(context, it)
+                                    global = LibreNfc.globalEnabled(context)
+                                },
+                                icon = Symbols.NfcFilled,
+                            )
+
                             LibreSetupAdvancedSection(
                                 expanded = showAdvancedNfc,
                                 onExpandedChange = { showAdvancedNfc = it },
@@ -376,19 +393,6 @@ fun LibreSetupWizard(
                                 nfcActivateDescription = nfcActivateDescription,
                                 nfcSwitchReceiverDescription = nfcSwitchReceiverDescription
                             )
-                            if (showAdvancedNfc) {
-                                var global by remember(context) { mutableStateOf(LibreNfc.globalEnabled(context)) }
-                                SettingsSwitchItem(
-                                    title = stringResource(R.string.libre2_global_nfc),
-                                    subtitle = stringResource(R.string.libre2_global_nfc_desc),
-                                    checked = global,
-                                    onCheckedChange = {
-                                        LibreNfc.setGlobalEnabled(context, it)
-                                        global = LibreNfc.globalEnabled(context)
-                                    },
-                                    icon = Symbols.NfcFilled,
-                                )
-                            }
                         }
                     }
                 }
@@ -401,7 +405,12 @@ fun LibreSetupWizard(
                         modifier = Modifier
                             .fillMaxSize()
                             .verticalScroll(rememberScrollState().scrollsUnderTopBar())
-                            .padding(horizontal = ui.horizontalPadding, vertical = ui.spacerSmall),
+                            .padding(
+                                start = ui.horizontalPadding,
+                                end = ui.horizontalPadding,
+                                top = ui.spacerSmall,
+                                bottom = ui.spacerLarge,
+                            ),
                         verticalArrangement = Arrangement.spacedBy(ui.spacerMedium)
                     ) {
                         Text(
