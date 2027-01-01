@@ -4,6 +4,7 @@ import java.io.File
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import tk.glucodata.alerts.AlertType
 
 class PersistentAlarmSourceTests {
     private val root: File by lazy {
@@ -30,17 +31,33 @@ class PersistentAlarmSourceTests {
 
     @Test fun alertPathIsPersistent() {
         assertTrue(body("void mksound(int kind)").contains(
-            "kind, hapticProfileName, effectDurationMs, false, true);"))
+            "effectDurationMs, false, !isWearable && !AlertType.Companion.isLegacyOnlyId(kind));"))
     }
 
     @Test fun customAlertPathIsPersistent() {
         assertTrue(body("private static void presentCustomAlert(").contains(
-            "hapticProfile, effectDurationMs, true, true);"))
+            "hapticProfile, effectDurationMs, true, !isWearable);"))
     }
 
     @Test fun repeatingVibrationHasNoLeadInSilence() {
         val body = body("boolean customAlert, boolean persistentRequested)")
         assertTrue(body.contains("vibratealarm(kind, resolvedHapticProfile, duration, persistent ? 0 : soundDelaySeconds, tk.glucodata.alerts.AlertPersistencePolicy.INSTANCE.vibrationRepeatIndex(persistent));"))
+    }
+
+    @Test fun medicationRemindersStayTimed() {
+        assertTrue(AlertType.isLegacyOnlyId(AlertType.AMOUNT.id))
+        assertTrue(body("void mksound(int kind)").contains("isLegacyOnlyId(kind)"))
+    }
+
+    @Test fun headsetButtonsCannotStopAPersistentAlert() {
+        val body = body("private void startMediaButtons()")
+        assertTrue(body.contains("allowsMediaButtonStop(looping)"))
+        assertFalse(body.contains("allowsMediaButtonStop(!looping)"))
+    }
+
+    @Test fun leavingATestRestoresItsNotificationAsATest() {
+        val body = body("public static void restoreAlarmNotificationIfUnacknowledged()")
+        assertTrue(body.contains("asTestAlarm(() -> onenot.makeseparatenotification("))
     }
 
     @Test fun settingsPreviewStaysTimed() {

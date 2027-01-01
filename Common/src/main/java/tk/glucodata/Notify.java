@@ -255,7 +255,7 @@ public class Notify {
 
         private void startMediaButtons() {
             if (!isWearable && mediaButtons == null
-                    && tk.glucodata.alerts.AlertPersistencePolicy.INSTANCE.allowsMediaButtonStop(!looping)) {
+                    && tk.glucodata.alerts.AlertPersistencePolicy.INSTANCE.allowsMediaButtonStop(looping)) {
                 // Stop only this tone. The alert, vibration and retry schedule keep their owners.
                 mediaButtons = tk.glucodata.alerts.AlertMediaButtons.start(
                         ringtone == null ? null : ringtone::isPlaying, this::stop);
@@ -2159,12 +2159,22 @@ public class Notify {
         final boolean live = delivered.customAlertId != null ? presentedCustomAlert
                 : presentedStandardAlertKind == delivered.kind;
         if (!live) return;
-        final AlertType alertType = AlertType.Companion.fromId(delivered.kind);
-        if (alertType != null && (AlertStateTracker.INSTANCE.isManualTestActive(alertType)
-                || SnoozeManager.INSTANCE.isSnoozed(alertType))) return;
+        final boolean test;
+        if (delivered.customAlertId == null) {
+            final AlertType alertType = AlertType.Companion.fromId(delivered.kind);
+            if (alertType != null && SnoozeManager.INSTANCE.isSnoozed(alertType)) return;
+            test = alertType != null && AlertStateTracker.INSTANCE.isManualTestActive(alertType);
+        } else {
+            test = false;
+        }
         if (!getisalarm()) return;
-        onenot.makeseparatenotification(delivered.glvalue, delivered.message, delivered.glucose, delivered.type,
-                delivered.kind, delivered.deliveryMode, delivered.customAlertId);
+        if (test) {
+            asTestAlarm(() -> onenot.makeseparatenotification(delivered.glvalue, delivered.message,
+                    delivered.glucose, delivered.type, delivered.kind, delivered.deliveryMode, null));
+        } else {
+            onenot.makeseparatenotification(delivered.glvalue, delivered.message, delivered.glucose, delivered.type,
+                    delivered.kind, delivered.deliveryMode, delivered.customAlertId);
+        }
     }
 
     public static boolean isPresentedStandardAlert(int kind) {
@@ -3339,7 +3349,8 @@ public class Notify {
         final String hapticProfileName = getHapticProfile(kind);
         final long effectDurationMs = estimateAlertEffectDurationMs(ringUri, kind, sound, flash, vibration,
                 hapticProfileName, duration);
-        playringhier(soundHandle, duration, sound, flash, vibration, dist, kind, hapticProfileName, effectDurationMs, false, true);
+        playringhier(soundHandle, duration, sound, flash, vibration, dist, kind, hapticProfileName, effectDurationMs, false,
+                !isWearable && !AlertType.Companion.isLegacyOnlyId(kind));
     }
 
     /**
@@ -3541,7 +3552,7 @@ public class Notify {
                             vibrate, hapticProfile, finalDuration);
 
                     onenot.playringhier(soundHandle, finalDuration, sound, flash, vibrate, disturb, kind,
-                            hapticProfile, effectDurationMs, true, true);
+                            hapticProfile, effectDurationMs, true, !isWearable);
 
                     if (doLog)
                         Log.i(LOG_ID, "Custom Alert: sound=" + sound + " flash=" + flash + " vibrate=" + vibrate
