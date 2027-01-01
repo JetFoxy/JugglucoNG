@@ -45,13 +45,13 @@ class AlertNotificationLifetimeTests {
             // Android's notification timeout is independent of the sound duration.
             if (timeout(notification) in 1..elapsedMs) {
                 assertEquals(4, compiled.getField("deleteRequest").getInt(notification))
-                assertEquals("tk.glucodata.ACTION_DISMISS", action(notification, 4))
+                assertEquals("tk.glucodata.ACTION_REPOST", action(notification, 4))
                 AlertStateTracker.onAlertDismissed(AlertType.LOW)
             }
             assertFalse("Unattended alert acknowledged at ${elapsedMs}ms", dismissed())
         }
         assertEquals(4, compiled.getField("deleteRequest").getInt(notification))
-        assertEquals("tk.glucodata.ACTION_DISMISS", action(notification, 4))
+        assertEquals("tk.glucodata.ACTION_REPOST", action(notification, 4))
         AlertStateTracker.onAlertDismissed(AlertType.LOW)
         assertTrue("Explicit acknowledgement must still work", dismissed())
     }
@@ -70,7 +70,7 @@ class AlertNotificationLifetimeTests {
         }
     }
 
-    @Test fun explicitButtonsAndConfiguredSwipeKeepTheirActionsAndAlertIdentity() {
+    @Test fun explicitButtonsKeepTheirActionsAndTheSwipeOnlyReposts() {
         for (snooze in listOf(false, true)) {
             for (kind in listOf(AlertType.LOW.id, AlertType.VERY_LOW.id, AlertType.HIGH.id)) {
                 for (customId in listOf(null, "custom-low")) {
@@ -78,8 +78,8 @@ class AlertNotificationLifetimeTests {
                     assertEquals(4, compiled.getField("deleteRequest").getInt(notification))
                     assertEquals("tk.glucodata.ACTION_SNOOZE", action(notification, 1))
                     assertEquals("tk.glucodata.ACTION_DISMISS", action(notification, 2))
-                    assertEquals(if (snooze) action(notification, 1) else action(notification, 2), action(notification, 4))
-                    for (request in listOf(1, 2, 4)) {
+                    assertEquals("tk.glucodata.ACTION_REPOST", action(notification, 4))
+                    for (request in listOf(1, 2)) {
                         assertEquals(kind, compiled.getMethod("extra", Int::class.javaPrimitiveType, String::class.java)
                             .invoke(notification, request, "alert_type_id"))
                         assertEquals(customId, compiled.getMethod("extra", Int::class.javaPrimitiveType, String::class.java)
@@ -127,6 +127,7 @@ class AlertNotificationLifetimeTests {
                     public class AlarmActionReceiver {
                         public static final String ACTION_SNOOZE = "tk.glucodata.ACTION_SNOOZE";
                         public static final String ACTION_DISMISS = "tk.glucodata.ACTION_DISMISS";
+                        public static final String ACTION_REPOST = "tk.glucodata.ACTION_REPOST";
                     }
                 """.trimIndent())
             }
@@ -149,8 +150,8 @@ class AlertNotificationLifetimeTests {
                         }
                         static class Applic { static Object app = new Object(); }
                         static class Log { static void i(String a, String b) {} static void e(String a, String b) {} }
-                        // Upstream uses the global swipe preference; local integration
-                        // uses the per-alert default. Both supply the same two actions.
+                        // The swipe intent only re-posts the notification; the two
+                        // explicit buttons keep their own actions.
                         enum AlertNotificationDismissAction { SNOOZE, DISMISS }
                         enum AlertDefaultAction { SNOOZE, DISMISS }
                         static class AlertRepository {
@@ -185,6 +186,8 @@ class AlertNotificationLifetimeTests {
                             static final String CATEGORY_ALARM = "alarm";
                             class Builder {
                                 void setDeleteIntent(PendingIntent value) { deleteRequest = value.request; }
+                                void setOngoing(boolean value) {}
+                                void setAutoCancel(boolean value) {}
                                 void setTimeoutAfter(long value) { timeoutMs = value; }
                                 void setPriority(int value) {}
                                 void setCategory(String value) {}

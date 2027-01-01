@@ -526,6 +526,8 @@ class AlertRetryAcknowledgementTests {
                     public void loss() { lossofsignalalarm(4, 0, "No reading", "LOSS", true, false); }
                     public boolean lossCanBeAcknowledged() { return isPresentedStandardAlert(4) && isCurrentStandardAlert(4); }
                     static void cancelQueuedAlarmActivityLaunch(int kind, String id, String reason) {}
+                    static void recordDeliveredAlert(int kind, float glvalue, String message, notGlucose glucose,
+                            String type, String deliveryMode, String customAlertId) {}
                     static void supersedeAlarmWindowFallback() {}
                     static String format(Object locale, String format, float value) { return "" + value; }
                     static notGlucose copyGlucoseSnapshot(notGlucose original, float value) { return new notGlucose(); }
