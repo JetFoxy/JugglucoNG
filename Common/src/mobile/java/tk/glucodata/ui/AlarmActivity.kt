@@ -10,6 +10,7 @@ import android.os.Looper
 import android.text.format.DateFormat
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
+import androidx.activity.addCallback
 import androidx.activity.compose.setContent
 import androidx.core.view.WindowCompat
 import java.text.DecimalFormat
@@ -36,6 +37,7 @@ class AlarmActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        onBackPressedDispatcher.addCallback(this) { }
 
         WindowCompat.setDecorFitsSystemWindows(window, false)
         turnScreenOnAndKeyguard()

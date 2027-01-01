@@ -615,41 +615,29 @@ public class MainActivity extends AppCompatActivity implements NfcAdapter.Reader
             }
         }
         if (extras != null) {
-            if (extras.getBoolean(Notify.fromnotification, false)) {
-                {
-                    if (doLog) {
-                        Log.i(LOG_ID, "fromnotification");
-                    }
-                    ;
+            {
+                if (doLog) {
+                    Log.i(LOG_ID, "not fromnotification");
                 }
                 ;
-                Notify.acknowledgeCurrentAlert(extras.getString(Notify.EXTRA_CUSTOM_ALERT_ID));
+            }
+            ;
+            if (extras.containsKey(setbluetoothon)) {
+                Applic.setbluetooth(this, extras.getBoolean(setbluetoothon, false));
                 return;
-            } else {
+            }
+            var message = extras.getString("alarmMessage");
+            if (message != null) {
+                var cancel = extras.getBoolean("Cancel", false);
                 {
                     if (doLog) {
-                        Log.i(LOG_ID, "not fromnotification");
+                        Log.i(LOG_ID, "alarmMessage " + message + " cancel=" + cancel);
                     }
                     ;
                 }
                 ;
-                if (extras.containsKey(setbluetoothon)) {
-                    Applic.setbluetooth(this, extras.getBoolean(setbluetoothon, false));
-                    return;
-                }
-                var message = extras.getString("alarmMessage");
-                if (message != null) {
-                    var cancel = extras.getBoolean("Cancel", false);
-                    {
-                        if (doLog) {
-                            Log.i(LOG_ID, "alarmMessage " + message + " cancel=" + cancel);
-                        }
-                        ;
-                    }
-                    ;
-                    showindialog(message, cancel);
-                    return;
-                }
+                showindialog(message, cancel);
+                return;
             }
         }
         var action = intent.getAction();

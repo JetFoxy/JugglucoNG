@@ -89,7 +89,6 @@ import tk.glucodata.alerts.AlertTestSample;
 import tk.glucodata.alerts.AlertType;
 import tk.glucodata.alerts.SnoozeManager;
 import tk.glucodata.alerts.AlertConfig;
-import tk.glucodata.alerts.AlertNotificationDismissAction;
 import tk.glucodata.alerts.AlertRepository;
 import tk.glucodata.alerts.AlertStateTracker;
 import tk.glucodata.alerts.QuietWindow;
@@ -172,10 +171,6 @@ public class Notify {
             uri = Uri.parse(uristr);
             ring = RingtoneManager.getRingtone(Applic.app, uri);
         }
-        // NOTE: Do NOT set looping here - the scheduled stop via runstopalarm handles
-        // duration.
-        // setLooping(true) causes the ringtone to loop forever and prevents proper
-        // stopping.
         return ring;
     }
 
@@ -186,6 +181,7 @@ public class Notify {
         private final MediaPlayer mediaPlayer;
         private final String title;
         private boolean released = false;
+        private boolean looping;
         private int playGeneration = 0;
         private int volumePercent = tk.glucodata.alerts.AlertSoundVolume.DEFAULT_PERCENT;
         private String intensityProfile = "STRONG";
@@ -216,6 +212,10 @@ public class Notify {
         synchronized void configureVolume(int percent, String profile) {
             volumePercent = tk.glucodata.alerts.AlertSoundVolume.sanitize(percent);
             intensityProfile = profile;
+        }
+
+        void setLooping(boolean value) {
+            looping = value;
         }
 
         private synchronized void setVolume(float volume) {
@@ -254,7 +254,8 @@ public class Notify {
         private tk.glucodata.alerts.AlertMediaButtons mediaButtons;
 
         private void startMediaButtons() {
-            if (!isWearable && mediaButtons == null) {
+            if (!isWearable && mediaButtons == null
+                    && tk.glucodata.alerts.AlertPersistencePolicy.INSTANCE.allowsMediaButtonStop(!looping)) {
                 // Stop only this tone. The alert, vibration and retry schedule keep their owners.
                 mediaButtons = tk.glucodata.alerts.AlertMediaButtons.start(
                         ringtone == null ? null : ringtone::isPlaying, this::stop);
@@ -269,6 +270,9 @@ public class Notify {
                 final int generation = ++playGeneration;
                 setVolume(tk.glucodata.alerts.AlertSoundVolume.fadeGain(volumePercent, intensityProfile, 0.0f));
                 if (ringtone != null) {
+                    if (looping && Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                        ringtone.setLooping(true);
+                    }
                     ringtone.play();
                     scheduleFadeIn(generation);
                     startMediaButtons();
@@ -1080,6 +1084,7 @@ public class Notify {
     private static volatile int presentedStandardAlertKind = -1;
     private static volatile boolean presentedCustomAlert = false;
     private static volatile boolean alarmUiVisible = false;
+    private static DeliveredAlert lastDeliveredAlert;
     private static final long ALARM_WINDOW_CONFIRM_MS = 2000L;
     private static final Handler alarmWindowCheckHandler = new Handler(Looper.getMainLooper());
     private static volatile int alarmWindowCheckGeneration = 0;
@@ -1095,6 +1100,27 @@ public class Notify {
     // Distinct from the anti-overlap debounce above; cancelled on any stop.
     private static ScheduledFuture<?> delayedSoundSchedule = null;
     private static long delayedSoundGeneration = 0L;
+
+    private static final class DeliveredAlert {
+        final int kind;
+        final float glvalue;
+        final String message;
+        final notGlucose glucose;
+        final String type;
+        final String deliveryMode;
+        final String customAlertId;
+
+        DeliveredAlert(int kind, float glvalue, String message, notGlucose glucose, String type,
+                String deliveryMode, String customAlertId) {
+            this.kind = kind;
+            this.glvalue = glvalue;
+            this.message = message;
+            this.glucose = glucose;
+            this.type = type;
+            this.deliveryMode = deliveryMode;
+            this.customAlertId = customAlertId;
+        }
+    }
 
     private static final class AlertRetrySession {
         int kind;
@@ -2121,12 +2147,24 @@ public class Notify {
         }
     }
 
-    public static void acknowledgeCurrentAlert() {
-        acknowledgeCurrentAlert(null);
+    public static void recordDeliveredAlert(int kind, float glvalue, String message, notGlucose glucose, String type,
+            String deliveryMode, String customAlertId) {
+        lastDeliveredAlert = new DeliveredAlert(kind, glvalue, message, copyGlucoseSnapshot(glucose, glvalue),
+                type, deliveryMode, customAlertId);
     }
 
-    public static void acknowledgeCurrentAlert(String customAlertId) {
-        tk.glucodata.alerts.AlertActions.handle(resolveAlertKind(-1), customAlertId);
+    public static void restoreAlarmNotificationIfUnacknowledged() {
+        final DeliveredAlert delivered = lastDeliveredAlert;
+        if (delivered == null || onenot == null || isWearable) return;
+        final boolean live = delivered.customAlertId != null ? presentedCustomAlert
+                : presentedStandardAlertKind == delivered.kind;
+        if (!live) return;
+        final AlertType alertType = AlertType.Companion.fromId(delivered.kind);
+        if (alertType != null && (AlertStateTracker.INSTANCE.isManualTestActive(alertType)
+                || SnoozeManager.INSTANCE.isSnoozed(alertType))) return;
+        if (!getisalarm()) return;
+        onenot.makeseparatenotification(delivered.glvalue, delivered.message, delivered.glucose, delivered.type,
+                delivered.kind, delivered.deliveryMode, delivered.customAlertId);
     }
 
     public static boolean isPresentedStandardAlert(int kind) {
@@ -2482,6 +2520,7 @@ public class Notify {
 
     public static void setAlarmUiVisible(boolean visible) {
         alarmUiVisible = visible;
+        if (!visible) restoreAlarmNotificationIfUnacknowledged();
         if (doLog) {
             Log.i(LOG_ID, "Alert Debug: alarm window visible=" + visible);
         }
@@ -2678,6 +2717,11 @@ public class Notify {
     }
 
     private void vibratealarm(int kind, String hapticProfileName, int durationSeconds, int soundDelayLeadInSeconds) {
+        vibratealarm(kind, hapticProfileName, durationSeconds, soundDelayLeadInSeconds, -1);
+    }
+
+    private void vibratealarm(int kind, String hapticProfileName, int durationSeconds, int soundDelayLeadInSeconds,
+            int repeatIndex) {
         var context = Applic.app;
         if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S) {
             vibrator = ((VibratorManager) (context.getSystemService(Context.VIBRATOR_MANAGER_SERVICE)))
@@ -2748,11 +2792,11 @@ public class Notify {
             }
             final AlertVibrationPattern finitePattern = AlertVibrationPattern.buildFinite(timings, amplitudes,
                     durationSeconds, soundDelayLeadInSeconds);
-            vibrateWaveform(vibrator, finitePattern.timings, finitePattern.amplitudes, -1);
+            vibrateWaveform(vibrator, finitePattern.timings, finitePattern.amplitudes, repeatIndex);
         } else {
             final AlertVibrationPattern finitePattern = AlertVibrationPattern.buildFinite(timings, amplitudes,
                     durationSeconds, soundDelayLeadInSeconds);
-            vibrator.vibrate(finitePattern.timings, -1);
+            vibrator.vibrate(finitePattern.timings, repeatIndex);
         }
 
         if (doLog) {
@@ -2800,18 +2844,18 @@ public class Notify {
     private synchronized void playringhier(Ringtone ring, int duration, boolean sound, boolean flash, boolean vibrate,
             boolean disturb, int kind) {
         playringhier(new AlertSoundHandle(ring, null, resolveSoundTitle(null, ring)),
-                duration, sound, flash, vibrate, disturb, kind, null, -1L);
+                duration, sound, flash, vibrate, disturb, kind, null, -1L, false, false);
     }
 
     private synchronized void playringhier(AlertSoundHandle soundHandle, int duration, boolean sound, boolean flash,
             boolean vibrate, boolean disturb, int kind) {
-        playringhier(soundHandle, duration, sound, flash, vibrate, disturb, kind, null, -1L);
+        playringhier(soundHandle, duration, sound, flash, vibrate, disturb, kind, null, -1L, false, false);
     }
 
     private synchronized void playringhier(AlertSoundHandle soundHandle, int duration, boolean sound, boolean flash,
             boolean vibrate, boolean disturb, int kind, String hapticProfile, long effectDurationMs) {
         playringhier(soundHandle, duration, sound, flash, vibrate, disturb, kind, hapticProfile, effectDurationMs,
-                false);
+                false, false);
     }
 
     /**
@@ -2823,7 +2867,8 @@ public class Notify {
      */
     private synchronized void playringhier(AlertSoundHandle soundHandle, int duration, boolean sound, boolean flash,
             boolean vibrate, boolean disturb, int kind, String hapticProfile, long effectDurationMs,
-            boolean customAlert) {
+            boolean customAlert, boolean persistentRequested) {
+        final boolean persistent = customAlert || persistentRequested;
         final int sanitizedDuration = sanitizeAlarmDurationSeconds(duration);
         if (sanitizedDuration != duration) {
             duration = sanitizedDuration;
@@ -2867,7 +2912,7 @@ public class Notify {
                         delayedAlertEffectPriority = Integer.MIN_VALUE;
                     }
                     target.playringhier(soundHandle, finalDuration, sound, flash, vibrate, disturb, kind,
-                            hapticProfile, effectDurationMs, customAlert);
+                            hapticProfile, effectDurationMs, customAlert, persistentRequested);
                 }), delayMs, TimeUnit.MILLISECONDS);
                 if (doLog) {
                     Log.i(LOG_ID, "Delaying alert effects kind=" + kind + " by " + delayMs + "ms");
@@ -3077,6 +3122,9 @@ public class Notify {
         final int soundDelaySeconds = AlertDeliveryPolicy.shouldDelaySound(sound, vibrate, quietSilencesSound,
                 dndBlocksEffects) ? getSoundDelaySeconds(kind) : 0;
         final long soundDelayMs = TimeUnit.SECONDS.toMillis(soundDelaySeconds);
+        if (soundHandle != null) {
+            soundHandle.setLooping(persistent);
+        }
         final boolean canPlaySound = sound && doplaysound[0] && hasSoundHandle && soundHandle != null;
 
         if (!isWearable) {
@@ -3088,8 +3136,10 @@ public class Notify {
         // no vibration either.
         if (willVibrate) {
             // The finite pattern must also span the silent delay phase
-            // ("vibrate first"), else it runs out before the sound starts.
-            vibratealarm(kind, resolvedHapticProfile, duration, soundDelaySeconds);
+            // ("vibrate first"), else it runs out before the sound starts. A repeating
+            // pattern has no silent lead-in, else every loop would pause again.
+            vibratealarm(kind, resolvedHapticProfile, duration, persistent ? 0 : soundDelaySeconds,
+                    tk.glucodata.alerts.AlertPersistencePolicy.INSTANCE.vibrationRepeatIndex(persistent));
         }
 
         if (canPlaySound) {
@@ -3130,10 +3180,14 @@ public class Notify {
 
         // Auto-stop counts the sound's play time from when it actually begins, so
         // a delayed sound still plays for its full duration.
-        final Runnable expectedStop = runstopalarm;
-        stopschedule = Applic.scheduler.schedule(() -> runOnAlertThread(() -> {
-            if (runstopalarm == expectedStop) expectedStop.run();
-        }), stopDelayMs + soundDelayMs, TimeUnit.MILLISECONDS);
+        if (tk.glucodata.alerts.AlertPersistencePolicy.INSTANCE.schedulesAutomaticStop(persistent)) {
+            final Runnable expectedStop = runstopalarm;
+            stopschedule = Applic.scheduler.schedule(() -> runOnAlertThread(() -> {
+                if (runstopalarm == expectedStop) expectedStop.run();
+            }), stopDelayMs + soundDelayMs, TimeUnit.MILLISECONDS);
+        } else {
+            stopschedule = null;
+        }
 
     }
 
@@ -3285,7 +3339,7 @@ public class Notify {
         final String hapticProfileName = getHapticProfile(kind);
         final long effectDurationMs = estimateAlertEffectDurationMs(ringUri, kind, sound, flash, vibration,
                 hapticProfileName, duration);
-        playringhier(soundHandle, duration, sound, flash, vibration, dist, kind, hapticProfileName, effectDurationMs);
+        playringhier(soundHandle, duration, sound, flash, vibration, dist, kind, hapticProfileName, effectDurationMs, false, true);
     }
 
     /**
@@ -3428,6 +3482,8 @@ public class Notify {
 
                 // Delivery Mode Logic
                 String mode = normalizeDeliveryMode(deliveryMode);
+                recordDeliveredAlert(kind, glucoseValue, message, glucoseStr, typeStr, normalizeDeliveryMode(mode),
+                        customAlertId);
                 AlarmLaunchResult alarmLaunchResult = new AlarmLaunchResult(false, false, false);
 
                 // When the phone is idle/locked, background activity starts are not a
@@ -3485,7 +3541,7 @@ public class Notify {
                             vibrate, hapticProfile, finalDuration);
 
                     onenot.playringhier(soundHandle, finalDuration, sound, flash, vibrate, disturb, kind,
-                            hapticProfile, effectDurationMs, true);
+                            hapticProfile, effectDurationMs, true, true);
 
                     if (doLog)
                         Log.i(LOG_ID, "Custom Alert: sound=" + sound + " flash=" + flash + " vibrate=" + vibrate
@@ -3730,6 +3786,7 @@ public class Notify {
     }
 
     private void deliverTriggeredAlert(int kind, float glvalue, String message, notGlucose strglucose, String type) {
+        recordDeliveredAlert(kind, glvalue, message, strglucose, type, getDeliveryMode(kind), null);
         presentedStandardAlertKind = kind;
         presentedCustomAlert = false;
         supersedeAlarmWindowFallback();
@@ -3790,6 +3847,8 @@ public class Notify {
             presentedStandardAlertKind = kind;
             presentedCustomAlert = false;
             supersedeAlarmWindowFallback();
+            recordDeliveredAlert(kind, Float.NaN, message, new notGlucose(System.currentTimeMillis(), "", Float.NaN, 0),
+                    alertChannelForKind(kind), getDeliveryMode(kind), null);
         }
         {
             if (doLog) {
@@ -4068,32 +4127,18 @@ public class Notify {
                 // notificationManager.cancel(glucosealarmid); // Performance optimization:
                 // Don't cancel, just overwrite
                 PendingIntent intent;
-                if (AlertDeliveryPolicy.shouldAttemptAlarmWindow(currentDeliveryMode)) {
-                    try {
-                        intent = mkAlarmPendingIntent(alarmGlucoseValue, message, glucose.rate, alertTypeId,
-                                customAlertId, currentDeliveryMode);
-                    } catch (Throwable e) {
-                        if (doLog) {
-                            Log.e(LOG_ID, "alarm content intent setup failed: " + e.toString());
-                        }
-                        intent = mkpending(customAlertId);
+                try {
+                    intent = mkAlarmPendingIntent(alarmGlucoseValue, message, glucose.rate, alertTypeId,
+                            customAlertId, currentDeliveryMode);
+                } catch (Throwable e) {
+                    if (doLog) {
+                        Log.e(LOG_ID, "alarm content intent setup failed: " + e.toString());
                     }
-                } else {
                     intent = mkpending(customAlertId);
                 }
                 var GluNotBuilder = mkbuilderintent(type, intent, false);
-                // Wearables and companion apps often map "dismiss" to the notification's
-                // delete intent. The explicit notification buttons keep their fixed
-                // behavior; this preference only controls generic swipe/close events.
                 Intent swipeDismissIntent = new Intent(Applic.app, tk.glucodata.receivers.AlarmActionReceiver.class);
-                AlertNotificationDismissAction deleteAction = AlertRepository.INSTANCE.loadNotificationDismissAction();
-                swipeDismissIntent.setAction(deleteAction == AlertNotificationDismissAction.SNOOZE
-                        ? tk.glucodata.receivers.AlarmActionReceiver.ACTION_SNOOZE
-                        : tk.glucodata.receivers.AlarmActionReceiver.ACTION_DISMISS);
-                swipeDismissIntent.putExtra("alert_type_id", alertTypeId);
-                if (customAlertId != null && !customAlertId.isEmpty()) {
-                    swipeDismissIntent.putExtra(EXTRA_CUSTOM_ALERT_ID, customAlertId);
-                }
+                swipeDismissIntent.setAction(tk.glucodata.receivers.AlarmActionReceiver.ACTION_REPOST);
                 PendingIntent swipeDismissPendingIntent = PendingIntent.getBroadcast(Applic.app, 4, swipeDismissIntent,
                         PendingIntent.FLAG_UPDATE_CURRENT | penmutable);
                 GluNotBuilder.setDeleteIntent(swipeDismissPendingIntent);
@@ -4110,6 +4155,8 @@ public class Notify {
                 // intent on timeout, which would falsely dismiss/snooze the episode and
                 // cancel its retries. The sound/vibration timer is independent.
                 GluNotBuilder.setPriority(Notification.PRIORITY_HIGH);
+                GluNotBuilder.setOngoing(true);
+                GluNotBuilder.setAutoCancel(false);
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
                     GluNotBuilder.setCategory(Notification.CATEGORY_ALARM);
                 }

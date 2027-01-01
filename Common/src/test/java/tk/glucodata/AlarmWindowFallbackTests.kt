@@ -146,6 +146,7 @@ class AlarmWindowFallbackTests {
                     public static List<String> posted = new ArrayList<>();
                     public static List<Runnable> delayed = new ArrayList<>();
                     public static boolean alarmUiVisible;
+                    static void restoreAlarmNotificationIfUnacknowledged() {}
                     public static List<String> cancelledLaunches = new ArrayList<>();
                     static void cancelQueuedAlarmActivityLaunch(int kind, String id, String reason) {
                         cancelledLaunches.add(kind + ":" + id);

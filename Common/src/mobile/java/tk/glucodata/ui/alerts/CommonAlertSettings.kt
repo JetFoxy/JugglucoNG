@@ -21,8 +21,6 @@ import tk.glucodata.R
 import tk.glucodata.alerts.AlertConfig
 import tk.glucodata.alerts.AlertDeliveryMode
 import tk.glucodata.alerts.AlertType
-import tk.glucodata.alerts.MAX_ALERT_DURATION_SECONDS
-import tk.glucodata.alerts.MIN_ALERT_DURATION_SECONDS
 import tk.glucodata.alerts.HapticProfile
 import tk.glucodata.alerts.maxSoundDelaySecondsFor
 import tk.glucodata.ui.components.StyledSwitch
@@ -270,19 +268,6 @@ fun CommonAlertSettings(
                         )
                     }
 
-                    // === Duration ===
-                    AnimatedVisibility(visible = config.soundEnabled || config.vibrationEnabled || config.flashEnabled) {
-                        DurationSlider(
-                            label = stringResource(R.string.duration_label),
-                            value = config.alarmDurationSeconds,
-                            range = MIN_ALERT_DURATION_SECONDS..MAX_ALERT_DURATION_SECONDS,
-                            stepSize = 1,
-                            onValueChange = { onConfigChange(config.copy(alarmDurationSeconds = it)) },
-                            modifier = Modifier.padding(horizontal = sectionHorizontalPadding),
-                            valueText = { seconds -> "$seconds ${stringResource(R.string.sec)}" }
-                        )
-                    }
-
                     Column {
                     // === Sound delay (vibrate first, audio after N seconds) ===
                     // Only meaningful when both sound and vibration are on: otherwise there
@@ -331,15 +316,6 @@ fun CommonAlertSettings(
                         }
                     }
 
-                    // === Retry ===
-                    RetrySettings(
-                        enabled = config.retryEnabled,
-                        intervalMinutes = config.retryIntervalMinutes,
-                        retryCount = config.retryCount,
-                        onEnabledChange = { onConfigChange(config.copy(retryEnabled = it)) },
-                        onIntervalChange = { onConfigChange(config.copy(retryIntervalMinutes = it)) },
-                        onCountChange = { onConfigChange(config.copy(retryCount = it)) }
-                    )
                     }
 
                     // === Snooze ===

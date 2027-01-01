@@ -21,6 +21,7 @@ class AlarmActionReceiver : BroadcastReceiver() {
         const val ACTION_SNOOZE = "tk.glucodata.ACTION_SNOOZE"
         const val ACTION_DISMISS = "tk.glucodata.ACTION_DISMISS"
         const val ACTION_IGNORE = "tk.glucodata.ACTION_IGNORE"
+        const val ACTION_REPOST = "tk.glucodata.ACTION_REPOST"
         const val EXTRA_ALERT_TYPE_ID = "alert_type_id"
         const val EXTRA_SNOOZE_MINUTES = "snooze_minutes"
     }
@@ -55,6 +56,8 @@ class AlarmActionReceiver : BroadcastReceiver() {
                 }
                 Notify.cancelAlertNotification()
             }
+
+            ACTION_REPOST -> Notify.restoreAlarmNotificationIfUnacknowledged()
         }
     }
 }
