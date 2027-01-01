@@ -209,6 +209,16 @@ class SmoothedRecordedHistoryTests {
             database.historyDao().getSensorReadingsInTimeRange(serial, at, at + 1L).single().rate ?: Float.NaN, 0f)
     }
 
+    @Test fun replacingABucketClearsTheStoredRateWhenValuesChange() = runBlocking {
+        val at = base + 401 * 60_000L
+        val live = HistoryReading(timestamp = at, sensorSerial = serial, value = 120f, rawValue = 120f, rate = 1.5f)
+        assertTrue(repository.storeReadingsReplacingSensorBuckets(serial, listOf(live), 60_000L))
+        val rebuilt = live.copy(value = 140f, rawValue = 140f, rate = null)
+        assertTrue(repository.storeReadingsReplacingSensorBuckets(serial, listOf(rebuilt), 60_000L))
+        assertEquals(null,
+            database.historyDao().getSensorReadingsInTimeRange(serial, at, at + 1L).single().rate)
+    }
+
     @Test fun replayingUnchangedSensorNumbersMustKeepSmoothedRecords() = runBlocking {
         assertTrue(repository.storeReadingsReplacingSensorBuckets(serial, readings, 60_000L,
             invalidateAutoDisplayRecords = true))
